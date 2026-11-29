@@ -7,3 +7,5 @@ resources/
 *.net
 *.plt
 *.patch
+.idea/
+.hugo_build.lock

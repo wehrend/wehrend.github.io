@@ -1,12 +1,12 @@
 {{ define "main" }}
 <article class="book-article">
-  <h1>Welcome</h1>
-  <b
-    >So, you want to learn about electronics, digital logic and how a cpu is
-    able to do what she is doing?</b
-  >
+  {{ $de := eq .Site.Language.Lang "de" }}
+  <h1>{{ cond $de "Willkommen" "Welcome" }}</h1>
+  <b>{{ cond $de
+    "Sie möchten also etwas über Elektronik, digitale Logik und darüber lernen, wie eine CPU das tut, was sie tut?"
+    "So, you want to learn about electronics, digital logic and how a CPU is able to do what it is doing?" }}</b>
 
-  <b>We'll get you started here</b>
+  <b>{{ cond $de "Hier geht es los." "We'll get you started here." }}</b>
 
   {{/* --- helpers: get roots (language-aware) --- */}} {{ $pagesRoot :=
   .Site.GetPage (printf "/%s/pages" .Site.Language.Lang) }} {{ if not $pagesRoot
