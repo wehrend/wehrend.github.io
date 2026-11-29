@@ -1,6 +1,6 @@
 ---
 title: "From Code to Chip"
-date: 2026-11-25
+date: 2026-11-29
 weight: 270
 tags: ["verilog", "FPGA", "iCE40"]
 category: "digital_logic_3"
@@ -16,10 +16,13 @@ menu:
 
 == From Code to Chip
 
-// TODO intro
-// - Chapter 26 ended with: works in simulation, but needs >3x the logic cells of the HX1K.
-// - This chapter: what happens between Verilog code and a configured chip, and how we make the CPU fit.
-// - Goal at the end: the counter program runs on the Go Board, x1 visible on the 7-segment display.
+At the end of link:/pages/26_cpu_verilog/[chapter 26], our CPU counted to 10 - in simulation. We also saw that this is not
+the end of the story: when we tried to load the CPU onto an FPGA, it needed more than three times as many logic cells
+as the chip has.
+
+In this chapter we close the gap between the Verilog code and a configured chip. We look at what an FPGA consists of,
+which tools turn our code into a configuration, and what each of these tools reports. Step by step we go from a blinking LED
+to the 7-segment decoder from chapter 23 and finally to the CPU, which counts on the displays of a real board.
 
 [TIP]
 ====
@@ -28,142 +31,448 @@ which we cloned in link:/pages/21_hdl/[chapter 21]: `00-blinky`, `01-synthesis`,
 If you cloned it earlier, `git pull` fetches the latest version. The README of the repository lists the commands for each example.
 ====
 
+[NOTE]
+.Status of this chapter
+====
+Synthesis, place & route, timing analysis and the simulation of the complete board design were run and are shown here
+with their real output. The test on the Go Board itself is still pending.
+====
+
 === What is an FPGA?
 
-// TODO
-// - Link back to programmable logic (part 1/2): a chip whose function is configured, not fixed.
-// - Building blocks of the iCE40:
-//   * logic cell = 4-input LUT (truth table in 16 bits of SRAM) + D flip-flop + carry logic
-//   * block RAM (SB_RAM40_4K, 4 kbit each, synchronous read!)
-//   * I/O cells, global clock network, programmable routing
-// - Key idea: a LUT can implement ANY function of 4 inputs -> connect to truth tables from chapter 00/01.
-// - Picture: one logic cell (SVG to draw).
-// - Table: iCE40 HX1K = 1280 logic cells, 16 block RAMs (64 kbit), package VQ100.
+So far we have built circuits from gates whose function was fixed: an AND gate is an AND gate.
+An *FPGA* (Field-Programmable Gate Array) is a chip whose function is not fixed at manufacturing. It contains thousands of small,
+identical building blocks, and a configuration decides what each of them does and how they are wired.
+Loading a new configuration turns the same chip into a different circuit.
+
+How does this compare to the other ways of building digital hardware? The following picture compares a DSP, an FPGA and an ASIC:
+
+image:./fpga_dsp_asic.svg[width="100%"]
+
+A DSP is a processor: it executes instructions one after the other, like our CPU. An ASIC is a custom chip: it contains
+exactly the circuit that is needed, but it can never be changed. The FPGA lies in between: it computes in parallel,
+like an ASIC, but it can be reconfigured as often as we like.
+
+==== The logic cell
+
+The most important building block of an FPGA is the *logic cell*. On the Lattice iCE40, which we use in this chapter,
+it looks like this:
+
+image:./logic_cell.svg[width="100%"]
+
+* The *LUT4* (look-up table with 4 inputs) is a tiny memory with 16 bits. The four inputs form an address,
+  and the bit at this address is the output. If we store the right 16 bits, the LUT behaves like any function of 4 inputs -
+  it simply *is* a truth table. An AND gate, an XOR gate, a multiplexer:
+  everything with at most 4 inputs fits into one LUT.
+* The *D flip-flop* can store the output of the LUT. A multiplexer selects whether the cell outputs the stored value or the
+  value directly from the LUT. So one cell is either a piece of combinational logic, or a register with logic in front of it -
+  exactly the building blocks of RTL from link:/pages/24_sequential_verilog/[chapter 24].
+* The *carry logic* connects neighbouring cells into a fast carry chain for adders and counters.
+
+Besides the logic cells, the iCE40 has *block RAM* for larger memories, *I/O cells* that connect the pins, and a programmable
+*routing network* that connects everything. The configuration of all these parts together is called the *bitstream*.
+
+[width="60%",options="header"]
+|===
+| iCE40 HX1K |
+| Logic cells (LUT4 + flip-flop) | 1280
+| Block RAM | 16 × 4 kbit = 64 kbit
+| Package on the Go Board | VQ100 (100 pins)
+|===
 
 ==== The Nandland Go Board
 
-// TODO
-// - iCE40 HX1K, 25 MHz oscillator, 4 LEDs, 4 buttons, two 7-segment displays, USB (programming + UART), VGA, PMOD.
-// - Photo or schematic overview (own photo).
-// - Pin names: from the board's constraint file (.pcf) -> link to Nandland's file instead of copying it.
+We use the link:https://nandland.com/the-go-board/[Nandland Go Board], a small board with an iCE40 HX1K. For us, the following parts are important:
+
+* a 25 MHz oscillator as the clock,
+* 4 LEDs and 4 push buttons,
+* two 7-segment displays,
+* a USB connection, through which the board is powered and programmed.
+
+Which pin of the chip is connected to which LED or button is written in a *constraint file* (`.pcf`).
+Ours contains the pins we use in this chapter, with the names and numbers from Nandland's official file:
+
+[source]
+----
+include::./go_board.pcf[]
+----
+
+One detail matters later: the LEDs light up with a 1, but the segments of the displays light up with a 0 - they are *active low*.
 
 === The open-source toolchain
 
-// TODO
-// - Four tools, one pipeline (diagram):
-//   Verilog --Yosys--> netlist (.json) --nextpnr--> placed & routed (.asc) --icepack--> bitstream (.bin) --iceprog--> board
-// - Installation (Debian/Ubuntu packages or OSS CAD Suite), short.
-// - The same four commands for every example; maybe a small Makefile.
+From the Verilog code to the configured chip, it takes four tools:
+
+image:./toolchain.svg[width="100%"]
+
+* *Yosys* synthesizes the Verilog code: it translates our RTL description into a *netlist* of iCE40 cells - LUTs, flip-flops,
+  carry logic and block RAM.
+* *nextpnr* places every cell of the netlist on a concrete place on the chip, connects them through the routing network
+  (place & route) and then checks the timing. The `.pcf` file tells it which signal goes to which pin.
+* *icepack* packs the result into a bitstream.
+* *iceprog* sends the bitstream via USB to the board.
+
+All four are open source. The simplest way to install them is the link:https://github.com/YosysHQ/oss-cad-suite-build[OSS CAD Suite],
+or on Debian and Ubuntu the packages `yosys`, `nextpnr-ice40` and `fpga-icestorm`.
+
+Since we need the same commands for every example, they are collected in a small makefile, which every example includes:
+
+[source,makefile]
+----
+include::./fpga.mk[]
+----
+
+An example then only has to say which module is at the top and which files belong to it. For the first example:
+
+[source,makefile]
+----
+include::./blinky_files/Makefile[]
+----
 
 === Step 1: Blinky
 
-// TODO  (example 00-blinky)
-// - The "hello world" of FPGAs: a counter divides 25 MHz down, the top bit drives an LED.
-// - Show: blinky.v, go_board.pcf (only the used pins), the four commands, the LED blinking (photo/GIF).
-// - Exercise inside the text: compute the counter width for ~1 Hz (2^24 / 25 MHz = 0.67 s).
-// - First contact with the reports: how many logic cells does a 24-bit counter need?
+The "hello world" of FPGAs is a blinking LED. A counter runs with the 25 MHz clock, and its highest bits drive the LEDs:
+
+[source,verilog]
+----
+include::./blinky_files/blinky.v[]
+----
+
+Why 24 bits? At 25 MHz, a bit toggles visibly only if it is high enough: bit 23 changes every 2^23^ clock cycles,
+that is every 0.34 s. LED 4 is on for 0.34 s and off for 0.34 s, the other three LEDs blink faster. Together they show
+a binary counter from 0 to 15.
+
+Two things are new compared to the previous chapters:
+
+* `reg [WIDTH-1:0] count = 0;` gives the register an initial value. In an ASIC, this would only work in simulation.
+  The iCE40, however, sets all flip-flops to their initial value when the configuration is loaded.
+* `count[WIDTH-1 -: 4]` selects 4 bits, starting at bit WIDTH-1 and going *down*. This is the same as `count[23:20]`,
+  but it adapts automatically to WIDTH.
+
+==== First in simulation
+
+Before we load anything onto the board, we simulate - as in the previous chapters. With 24 bits we would have to
+wait millions of clock cycles, so the testbench sets WIDTH to 6:
+
+[source,verilog]
+----
+include::./blinky_files/blinky_tb.v[]
+----
+
+`make sim` prints:
+
+----
+cycle  4  LEDs (4..1) = 0001
+cycle  8  LEDs (4..1) = 0010
+cycle 12  LEDs (4..1) = 0011
+...
+cycle 60  LEDs (4..1) = 1111
+cycle 64  LEDs (4..1) = 0000
+PASSED: LEDs show bits 5..2 of the counter
+----
+
+==== Then onto the chip
+
+`make` runs Yosys, nextpnr and icepack one after the other. The makefile only shows the most important lines of the report:
+
+----
+Info:          ICESTORM_LC:    28/ 1280     2%
+Info:         ICESTORM_RAM:     0/   16     0%
+Info:                SB_IO:     5/  112     4%
+Info: Max frequency for clock 'i_Clk$SB_IO_IN_$glb_clk': 190.33 MHz (PASS at 25.00 MHz)
+Info: Max frequency for clock 'i_Clk$SB_IO_IN_$glb_clk': 194.33 MHz (PASS at 25.00 MHz)
+----
+
+The blinker needs 28 of the 1280 logic cells, no block RAM, and 5 I/O cells: one for the clock, four for the LEDs.
+It could run with up to 194 MHz, but the board only provides 25 MHz - plenty of reserve. Then `make prog` loads the bitstream
+onto the board, and the LEDs start counting.
 
 === Step 2: Synthesis
 
-// TODO  (example 01-synthesis)
-// - Synthesis = from the register-transfer level (RTL, chapter 24) down to the gate level (here: LUTs + flip-flops).
-// - What Yosys does: read -> elaborate (hierarchy, generate) -> optimize -> map to iCE40 cells.
-// - Show with a small known circuit (full adder or 7-segment decoder from ch. 23):
-//   `yosys -p "synth_ice40; stat"` -> SB_LUT4, SB_DFF, SB_CARRY
-//   optional: schematic of the result (yosys `show` or netlistsvg).
-// - Synthesizable vs. simulation only:
-//   initial (only partly), #delays, $display, hierarchical names, $readmemh (works for ROM/BRAM init).
-// - Pitfall from ch. 26: if nothing is connected to an output, Yosys removes everything.
-// - Pitfall: constant ROM content lets Yosys optimize away unused registers -> numbers depend on the program.
+What exactly does Yosys do? It reads the Verilog code, resolves the hierarchy and all `generate` loops
+(link:/pages/23_combinational_verilog/[chapter 23]), optimizes the logic and finally maps it to the cells of the iCE40.
+In the terms of link:/pages/24_sequential_verilog/[chapter 24]: synthesis takes us from the register-transfer level
+down to the gate level - which on an FPGA means LUTs and flip-flops.
+
+`make stat` shows the result for the blinker:
+
+----
+   Number of cells:                 70
+     SB_CARRY                       22
+     SB_DFF                         24
+     SB_LUT4                        24
+----
+
+24 flip-flops for the 24 bits of the counter, 24 LUTs and 22 carry cells for the adder that computes `count + 1`.
+These are 70 cells, but nextpnr only reported 28 logic cells. The reason is the logic cell from above:
+the LUT, the flip-flop and the carry logic of one bit fit into one and the same logic cell.
+
+==== The 7-segment decoder on the chip
+
+As a second example, we put the 7-segment decoder from link:/pages/23_combinational_verilog/[chapter 23] onto the chip -
+unchanged. The four buttons form a 4-bit number, and the right display shows it as a hex digit:
+
+[source,verilog]
+----
+include::./synthesis_files/hex_display.v[]
+----
+
+The only addition is the `~`: the decoder from chapter 23 outputs a 1 for a segment that should light up,
+but the segments of the Go Board light up with a 0.
+
+The synthesis result is remarkably small:
+
+----
+   Number of cells:                  7
+     SB_LUT4                         7
+----
+
+Seven LUTs - one per segment. Each segment is a function of the same 4 input bits, and every function of 4 inputs fits
+into exactly one LUT4. All the logic we derived for the decoder in chapter 23 ends up as 7 small truth tables.
+`make schematic` lets Yosys draw the result:
+
+image:./synthesis_files/seven_seg_ice40.svg[width="60%"]
+
+On the left is the input `value`, on the right the output `seg`. Every LUT is connected to all four bits of `value`
+and produces one bit of `seg`.
+
+==== What cannot be synthesized
+
+Synthesis only understands the part of Verilog that describes hardware. Everything else is ignored or rejected:
+
+* `#10` delays: a chip cannot wait for a fixed time without a clock.
+* `$display`, `$finish`, `$dumpvars`: there is no console on the chip.
+* Hierarchical names like `dut.rf.regs[1]`: in the testbench of chapter 26 we used them to look into the CPU.
+  On the chip, a signal that is not led out through a port cannot be watched.
+
+Two pitfalls are less obvious:
+
+* *Yosys removes everything that has no effect on an output.* A module without outputs is optimized away completely -
+  the CPU from chapter 26 has only `clk` and `rst` as ports, so Yosys would produce an empty circuit.
+* *Constants are optimized, too.* Our instruction memory is a fixed table, loaded with `$readmemh`. Yosys knows every instruction
+  and removes what our program never uses - for example all registers except x1, x2 and x3.
+  The size of the CPU therefore depends on the program it runs.
 
 === Step 3: Place and route
 
-// TODO
-// - nextpnr places every LUT/FF on a concrete logic cell and connects them via the routing network.
-// - Reading the utilization report: ICESTORM_LC, ICESTORM_RAM, SB_IO.
-// - Analogy: synthesis = parts list, place & route = PCB layout (connect to the vocoder PCB?).
+The netlist only says *which* cells there are and how they are connected. *nextpnr* decides *where* each of them sits
+on the chip, and which wires of the routing network connect them. This is similar to designing a circuit board:
+synthesis creates the parts list and the schematic, place & route creates the layout.
+
+The most important part of its report is the utilization: how many logic cells (`ICESTORM_LC`), block RAMs (`ICESTORM_RAM`)
+and I/O cells (`SB_IO`) the design needs. If one of them exceeds 100 %, nextpnr gives up with an error -
+we will see this in a moment.
 
 === Step 4: Timing analysis
 
-// TODO
-// - RTL picture from chapter 24: timing paths always run from one register through combinational logic to the next register.
-// - Back to setup time and clock period from chapter 12: the critical path decides the maximum clock.
-// - nextpnr reports "Max frequency for clock": how to read it, what the critical path is.
-// - For our single-cycle CPU: PC -> instruction memory -> register file -> ALU -> data memory -> write back.
-//   Same argument as in chapter 17 (lw is the slowest instruction), now with real numbers.
-// - Teaser for part 4: pipelining shortens exactly this path.
+After placing and routing, nextpnr knows the delay of every cell and every wire. It looks for the *critical path*:
+the longest path from one register through combinational logic to the next register - the RTL picture from chapter 24 again.
+Its delay must be shorter than the clock period, otherwise the next register would take over a value that is not yet final
+(the setup time from link:/pages/12_clocks_and_registers/[chapter 12]).
+
+The report shows this as the maximum frequency, checked against the clock we specified with `--freq 25`:
+
+----
+Info: Max frequency for clock 'i_Clk$SB_IO_IN_$glb_clk': 194.33 MHz (PASS at 25.00 MHz)
+----
+
+The line appears twice: the first value is an estimate after placing, the second one is the result after routing,
+when the real wires are known. `PASS` means that the design works at 25 MHz. With `FAIL`, nextpnr stops with an error.
 
 === Step 5: The CPU on the Go Board
 
-// TODO  (example 02-cpu-go-board)
+Now we have all the tools to put our CPU onto the board.
 
 ==== First attempt: it does not fit
 
-// - Synthesize the CPU from chapter 26 unchanged -> results table (about 4000 of 1280 logic cells, >300 %).
-// - Reason: memories with combinational read become flip-flops + multiplexers (~3000 FFs).
-// - Yosys stat: no SB_RAM40_4K at all.
+We take the CPU from chapter 26 unchanged and wrap it into a top module for the board. nextpnr answers:
+
+----
+Info:          ICESTORM_LC:  4126/ 1280   322%
+Info:         ICESTORM_RAM:     0/   16     0%
+ERROR: Unable to place cell 'cpu.dmem.mem[40]_SB_DFFE_Q_18_DFFLC', no BELs remaining to implement cell type 'ICESTORM_LC'
+----
+
+The design needs 322 % of the logic cells, and not a single block RAM. The name of the cell gives a hint where the problem is:
+`cpu.dmem.mem[40]` is word 40 of the data memory. Yosys has built the data memory from flip-flops - 64 words of 32 bits,
+that is 2048 flip-flops. The chip only has 1280 logic cells, so this can never fit.
+
+But why does Yosys not use the block RAM? Because the block RAM of the iCE40 can only be *read on a clock edge*.
+Our data memory and our register file are read *combinationally*: as soon as the address changes, the data appears.
+This is exactly what we wanted for the single-cycle CPU, and in simulation it costs nothing. But on this chip,
+there is only one way to build a memory with combinational reading: from flip-flops and large multiplexers.
 
 ==== Making the memories fit
 
-// - Register file in block RAM: synchronous read, two copies (bank1, bank2) for two read ports.
-// - First idea: read on the FALLING edge -> CPU stays single-cycle (half a period for reading,
-//   half for ALU + write back). Fits: 832 logic cells. But timing: Fmax 15.2 MHz -> nextpnr
-//   "FAIL at 25.00 MHz" and ERROR. Good real-world example for step 4!
-// - Solution: read on the RISING edge (regfile.v). Works because of the clock enable:
-//   one instruction needs ce = 1 plus at least one more clock edge to read the operands
-//   -> ce must never be 1 in two cycles in a row (CE_DIV >= 2).
-//   Strictly speaking, the CPU is no longer single-cycle - small teaser for part 4.
-// - Data memory: 8 words instead of 64 (stays in flip-flops: 256 SB_DFFE).
-//   Alternative: data memory in block RAM too, lw in two cycles.
-// - Results table (all measured):
-//     chapter 26 unchanged:               ~4000 of 1280 logic cells (>300 %), does not fit
-//     regfile BRAM, read on falling edge:   832 (65 %), Fmax 15.2 MHz, FAIL at 25 MHz
-//     regfile BRAM, read on rising edge:    839 (65 %), 4 block RAMs, Fmax 30.3 MHz, PASS
-// - Lesson: Verilog for simulation is not yet Verilog for a specific chip.
-//   Describe memories the way the tool can map them to block RAM (check: SB_RAM40_4K in `make stat`).
+The solution has two parts.
+
+*The data memory gets smaller.* Our counter program only uses a single address. 8 words are enough, and 8 × 32 = 256 flip-flops fit easily:
+
+[source,verilog]
+----
+include::./cpu_files/data_mem.v[]
+----
+
+*The register file moves into block RAM.* For this, it must be read on a clock edge. A block RAM has only one read port,
+but the register file needs two - so there are two copies, which are always written together:
+
+[source,verilog]
+----
+include::./cpu_files/regfile.v[]
+----
+
+Which edge should be used for reading? The first idea is the *falling* edge: the instruction is fetched after the rising edge,
+the register file reads its operands half a period later, and the ALU has the second half of the period to compute.
+The CPU would stay single-cycle. It fits - but the timing analysis says no:
+
+----
+Info:          ICESTORM_LC:   779/ 1280    60%
+Info:         ICESTORM_RAM:     4/   16    25%
+ERROR: Max frequency for clock 'i_Clk$SB_IO_IN_$glb_clk': 15.37 MHz (FAIL at 25.00 MHz)
+----
+
+Fetching and reading in the first half, computing and writing back in the second half: at 25 MHz each half has only 20 ns,
+and that is not enough. This is a real example of what timing analysis is for: the design is logically correct, it even fits,
+but it would not work reliably on the chip.
+
+The solution used in `regfile.v` reads on the *rising* edge. This works because of the clock enable, which we introduce
+in the next section: the CPU executes only one instruction every few million clock cycles. After every instruction, the register file
+uses the next rising edge to read the operands of the following instruction, and after that there is plenty of time.
+The only condition: two instructions must never be executed in two clock cycles in a row. Strictly speaking, our CPU
+is now no longer a single-cycle CPU - every instruction needs at least two clock cycles. In part 4 we will meet
+CPUs that use several clock cycles per instruction on purpose.
 
 ==== Clock, reset and output
 
-// - Clock enable instead of a divided clock: everything runs on 25 MHz on the global clock network,
-//   ce = 1 for one cycle every CE_DIV cycles (CE_DIV = 6,250,000 -> 4 instructions per second).
-//   Why a divided clock from a counter bit is a bad idea on an FPGA (not on the clock network, skew).
-// - Reset: power-on reset (first 15 cycles) + button 1 with synchronizer (two flip-flops,
-//   metastability -> chapter 11/12). Bouncing does not matter for a reset.
-// - Output: lowest byte of x1 as two hex digits on the 7-segment displays (decoder from chapter 23,
-//   inverted: the Go Board's segments are active low), instruction number PC/4 on the LEDs.
-// - Debug output: dbg_x1 is a copy of x1, updated on every write to x1 - the contents of a
-//   block RAM cannot be watched from outside, and hierarchical names do not exist in hardware.
-// - Testbench go_board_top_tb.v with CE_DIV = 4: one line per instruction, checks "0A" on the display.
+The CPU itself needs only small changes in `cpu.v`: a clock enable input `ce`, and two debug outputs. All storing parts -
+PC, register file and data memory - only change when `ce` is 1:
+
+[source,verilog]
+----
+    always @(posedge clk)
+        if (rst)     pc <= 0;
+        else if (ce) pc <= pc_next;
+----
+
+The debug output `dbg_x1` is a copy of register x1, updated on every write to x1. We need it because the contents of a block RAM
+cannot be watched from outside - and hierarchical names, which we used in the testbench of chapter 26, do not exist on a chip.
+
+Everything else happens in the top module for the board:
+
+[source,verilog]
+----
+include::./cpu_files/go_board_top.v[]
+----
+
+* *Clock enable instead of a slower clock.* We could divide the clock with a counter and use one of its bits as the clock of the CPU.
+  On an FPGA, this is a bad idea: the clock is distributed over a special network that reaches all flip-flops at the same time,
+  and a self-made clock would not run on it. So the whole design runs at 25 MHz, and `ce` is 1 for exactly one clock cycle
+  every 6,250,000 cycles: 4 instructions per second.
+* *Reset.* For the first 15 clock cycles after loading the configuration, the CPU is held in reset (power-on reset).
+  After that, button 1 resets it. The button is not synchronous to the clock, so it first passes through two flip-flops in a row,
+  a *synchronizer*. It keeps a metastable state - a flip-flop that is caught exactly while its input changes - away from the CPU.
+  That a button bounces does not matter for a reset.
+* *Output.* The lowest byte of x1 appears as two hex digits on the displays, with the decoder from chapter 23 - inverted again,
+  because the segments are active low. The LEDs show the number of the next instruction, PC / 4.
+
+==== Simulating the complete design
+
+Before the design goes onto the chip, we simulate it as a whole - including clock enable, reset and display. The testbench sets
+CE_DIV to 4, so one instruction is executed every 4 clock cycles:
+
+[source,verilog]
+----
+include::./cpu_files/go_board_top_tb.v[]
+----
+
+----
+instruction  1  PC=0x00  x1= 0  -> LEDs show 0001
+instruction  2  PC=0x04  x1= 0  -> LEDs show 0010
+instruction  3  PC=0x08  x1= 0  -> LEDs show 0011
+instruction  4  PC=0x0c  x1= 1  -> LEDs show 0100
+instruction  5  PC=0x10  x1= 1  -> LEDs show 0101
+instruction  6  PC=0x14  x1= 1  -> LEDs show 0011
+...
+instruction 31  PC=0x0c  x1=10  -> LEDs show 0100
+instruction 32  PC=0x10  x1=10  -> LEDs show 0101
+instruction 33  PC=0x14  x1=10  -> LEDs show 0110
+instruction 34  PC=0x18  x1=10  -> LEDs show 0110
+display: left gfedcba = 1000000, right gfedcba = 0001000 (0 = on)
+PASSED: x1 = 10, display shows 0A, CPU loops at 0x18
+----
+
+The same 33 instructions as in chapter 26. At the end, the left display shows "0" and the right one "A": 10 in hexadecimal.
+
+==== The result
+
+`make` for the complete CPU:
+
+----
+Info:          ICESTORM_LC:   839/ 1280    65%
+Info:         ICESTORM_RAM:     4/   16    25%
+Info:                SB_IO:    20/  112    17%
+Info: Max frequency for clock 'i_Clk$SB_IO_IN_$glb_clk': 29.94 MHz (PASS at 25.00 MHz)
+Info: Max frequency for clock 'i_Clk$SB_IO_IN_$glb_clk': 30.31 MHz (PASS at 25.00 MHz)
+----
+
+Here are all three attempts side by side:
+
+[width="100%",options="header"]
+|===
+| Variant | Logic cells | Block RAM | Max. frequency | Result
+| CPU from chapter 26, unchanged | 4126 (322 %) | 0 | - | does not fit
+| register file in block RAM, read on the falling edge | 779 (60 %) | 4 | 15.4 MHz | timing fails
+| register file in block RAM, read on the rising edge | 839 (65 %) | 4 | 30.3 MHz | PASS
+|===
+
+The critical path in the report starts at the output of the register file's block RAM and runs through about 27 LUTs -
+the ALU from chapter 26, which we built from single cells, the comparison for the branch and the selection of the next PC -
+until the next PC is stored. Of its 33 ns, only 13.3 ns are spent in the logic, and 19.7 ns on the wires between the cells.
+On an FPGA, routing often costs more time than the logic itself.
 
 ==== The CPU counts on real hardware
 
-// - Photo/GIF: display counts 01..0A (hex!), then stops; LEDs show the instruction number.
-// - Compare with the simulation from chapter 26: same 33 instructions, now 4 per second (~8 s).
+`make prog` loads the CPU onto the board. Four times per second it executes an instruction: the LEDs show where it is in the program,
+and every three instructions x1 increases by one on the displays - 01, 02, ... 09, 0A. After about 8 seconds, it has arrived
+in the endless loop at 0x18, and the display stays at 0A.
+
+// TODO photo or GIF of the Go Board counting
 
 === Simulation vs. hardware: a checklist
 
-// TODO short list
-// - Everything has a reset value (no x in hardware - but also no guarantee what is in it).
-// - Memories: synchronous read if they should become block RAM.
-// - No #delays, $display only in testbenches.
-// - Buttons are asynchronous: synchronize and debounce.
-// - Check the reports: utilization, RAM cells, Fmax.
+What works in simulation does not automatically work on the chip. Before the next design goes onto an FPGA:
+
+* *Is everything that matters led out through a port?* Otherwise Yosys removes it.
+* *Does every register have a defined start value?* By reset, or by an initial value that the chip supports.
+* *Should a memory become block RAM?* Then it must be read on a clock edge. Check: `SB_RAM40_4K` must appear in `make stat`.
+* *Are there delays, `$display` or hierarchical names in the design?* They belong in the testbench.
+* *Are external signals like buttons synchronous to the clock?* If not: synchronizer, and debouncing where it matters.
+* *Does the design run on the clock network?* Slower operation with a clock enable, not with a self-made clock.
+* *What do the reports say?* Utilization below 100 %, and `PASS` at the frequency of the board.
 
 === Try it yourself
 
-// TODO
-// - Single-step mode: one button press = one clock cycle (with debouncing). Watch the PC on the LEDs.
-// - Show the PC or memory[4] on the display instead of x1.
-// - Replace the ALU from cells with `assign result = a + b;` etc. Compare logic cells and Fmax.
-// - Give the data memory 16 words: how far can it grow before it no longer fits?
+. *Single-step mode.* Change `go_board_top.v` so that button 2 executes exactly one instruction per press. You will need a synchronizer,
+  a debouncer - a pressed button bounces for a few milliseconds - and a circuit that turns the press into a single `ce` pulse.
+. *A different display.* Show the PC instead of x1 on the displays.
+. *The ALU with the `+` operator.* Replace the ALU from single cells in `alu.v` with `assign result = a + b;` and so on.
+  How do the number of logic cells and the maximum frequency change? Hint: look for `SB_CARRY` in `make stat`.
+. *How big can the data memory get?* Increase it step by step from 8 words. At which size does the CPU no longer fit?
 
 === Summary
 
-// TODO
-// - FPGA = LUTs + flip-flops + block RAM + routing; the toolchain Yosys -> nextpnr -> icepack -> iceprog.
-// - Synthesis, place & route and timing analysis, each with its report.
-// - The CPU from chapter 26 needed two changes in the memories to fit onto the HX1K.
-// - The counter program runs on real hardware: part 3 is complete.
-// - Outlook: part 4 - performance, pipelining, hazards, Tomasulo.
+* An FPGA consists of logic cells - a 4-input LUT, a flip-flop and carry logic -, block RAM, I/O cells and a programmable routing network.
+  The bitstream configures all of them.
+* The open-source toolchain for the iCE40: Yosys synthesizes the RTL code into a netlist, nextpnr places, routes and checks the timing,
+  icepack creates the bitstream, iceprog loads it onto the board.
+* Every step has a report: the cells after synthesis, the utilization after place & route, the maximum frequency after the timing analysis.
+* The CPU from chapter 26 only fit onto the chip after two changes to its memories: a smaller data memory,
+  and a register file in block RAM that is read on the rising edge thanks to the clock enable.
+* Verilog that works in simulation is not yet Verilog for a specific chip. Memories must be described the way the chip can build them,
+  and the timing must be met.
+* With this, part 3 is complete: from the schematic of part 2 to a CPU on a real chip.
+
+In link:/pages/30_digital_logic_4/[part 4] we will make the CPU faster - with performance measurements, pipelining, and
+the problems that come with it.
 
 (Created with Claude AI)
