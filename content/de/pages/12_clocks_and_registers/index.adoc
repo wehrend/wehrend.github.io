@@ -28,10 +28,11 @@ um korrekte Ergebnisse zu erzielen. Dies wird als synchron bezeichnet.
 Die meisten, wenn nicht sogar alle heutzutage verwendeten Designs sind synchron, da diese weniger komplex sind.
 
 
-*Register-Transfer-Level*
+Diese Struktur - Register und kombinatorische Logik dazwischen - nennt man *Register-Transfer-Level* (RTL):
+Mit jeder Taktflanke werden Daten von einem Register zum nächsten übertragen.
+Darauf kommen wir in link:/de/pages/24_sequential_verilog/[Kapitel 24] zurück, wenn wir solche Schaltungen in Verilog beschreiben.
 
-
-image:./rtl_scheme.svg[width=200%]
+image:./rtl_scheme.svg[width="100%"]
 
 Die blauen Teile im Bild oben zeigen Register, in denen die Werte
 gespeichert werden. Wir werden später sehen, wie diese implementiert werden. Schauen wir uns zunächst

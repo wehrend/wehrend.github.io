@@ -31,6 +31,40 @@ das wir in link:/de/pages/21_hdl/[Kapitel 21] geklont haben: `00-latch-vs-flipfl
 Wer es schon früher geklont hat, holt mit `git pull` den aktuellen Stand. In der README des Repositorys steht für jedes Beispiel der Befehl zum Simulieren.
 ====
 
+=== Register und die Logik dazwischen: Register-Transfer-Level (RTL)
+
+Bevor wir mit den Beispielen beginnen, ein Blick auf das Muster dahinter. Es hat einen Namen: *Register-Transfer-Level*, kurz RTL.
+Das Bild dazu kennen wir schon aus link:/de/pages/12_clocks_and_registers/[Kapitel 12]:
+
+image:./rtl_scheme.svg[width="100%"]
+
+Eine synchrone Schaltung besteht aus nur zwei Arten von Bausteinen:
+
+* *Registern* (blau): Sie speichern Werte und ändern sich nur an der steigenden Taktflanke.
+* *Kombinatorischer Logik* dazwischen: Sie berechnet aus den aktuellen Registerinhalten und den Eingängen die Werte,
+  die die nächsten Register an der nächsten Taktflanke übernehmen.
+
+Mit jeder Taktflanke werden Daten von Register zu Register übertragen - daher der Name.
+Zwischen zwei Flanken hat die kombinatorische Logik Zeit, sich einzuschwingen. Wie viel Zeit sie dafür braucht, bestimmt
+die maximale Taktfrequenz; das messen wir in link:/de/pages/27_code_to_chip/[Kapitel 27].
+
+==== RTL in Verilog
+
+Wenn wir Verilog schreiben, beschreiben wir eine Schaltung genau auf dieser Ebene. Was woraus wird, lässt sich leicht erkennen:
+
+[width="100%",options="header"]
+|===
+| Verilog | wird zu
+| `always @(posedge clk)` mit `<=` | Registern (Flipflops)
+| `assign`, `always @(*)` mit `=` | kombinatorischer Logik
+| `#10`-Verzögerungen, `$display`, `$finish` | nichts - sie funktionieren nur in der Simulation und gehören in die Testbench
+|===
+
+Auf RTL-Ebene legen wir also fest, welche Werte in Registern gespeichert werden und wie die nächsten Werte daraus berechnet werden.
+Welche Gatter dafür verwendet werden, legen wir nicht fest. Das ist die Aufgabe des Synthesewerkzeugs.
+
+Beispiel 1 zeigt gleich, was nicht in dieses Bild passt: das Latch.
+
 === Beispiel 1: D-Flipflop vs. Latch
 
 Mit den Unterschieden zwischen D-Flipflops und Latches haben wir uns schon in link:/de/pages/12_clocks_and_registers/[Kapitel 12] beschäftigt.
@@ -312,5 +346,42 @@ Warum macht Yosys das? One-hot braucht zwar mehr Flipflops, dafür ist die Logik
 schneller. Auf FPGAs, die ohnehin viele Flipflops haben, ist das oft die bessere Wahl; mehr dazu in Kapitel 27.
 Wichtig ist dabei: Die Kodierung steht nicht im Verilog-Code. Der Code beschreibt das Verhalten, die Kodierung wählt
 das Synthesewerkzeug.
+
+=== Rückblick: unsere Beispiele auf RTL-Ebene
+
+Nachdem wir alle vier Beispiele gesehen haben, können wir sie noch einmal mit dem RTL-Bild vom Anfang dieses Kapitels betrachten:
+
+* *Flipflop und Latch:* Das Flipflop ist ein Register im Sinne von RTL: Es übernimmt seinen Eingang nur an der Taktflanke.
+  Das Latch nicht: Solange es offen ist, geht jede Änderung am Eingang direkt durch. Stünden im Bild oben Latches
+  statt Registern, könnte ein Wert innerhalb eines Takts durch mehrere Logikstufen laufen.
+  Deshalb verwenden RTL-Entwürfe Flipflops - und deshalb ist die Latch-Falle aus Kapitel 23 eine Falle.
+* *Schieberegister:* vier Register hintereinander, ohne Logik dazwischen. Jede Taktflanke reicht jedes Bit
+  an das nächste Register weiter. Das ist RTL in seiner einfachsten Form.
+* *Zähler:* ein Register, `q`, und kombinatorische Logik, die aus `q`, `rst`, `en` und `up` den nächsten Wert berechnet.
+  Der Ausgang des Registers wird in die Logik zurückgeführt:
++
+image:./rtl_counter.svg[width="100%"]
++
+Im Code stehen beide Teile im selben `always`-Block: Alles rechts von `q <=` -
+`q + 1`, `q - 1`, die Vergleiche und der Bedingungsoperator - ist die kombinatorische Logik, die Zuweisung an `q` ist das Register.
+* *Ampel:* Hier sind die drei Teile als getrennte Blöcke geschrieben: das Zustandsregister (`always @(posedge clk)`),
+  die Folgezustandslogik und die Ausgangslogik (beide `always @(*)`). Das ist der klassische RTL-Stil für Automaten,
+  und es ist genau die Struktur des Moore-Automaten aus link:/de/pages/14_automata/[Kapitel 14].
+
+==== Abstraktionsebenen
+
+RTL ist eine von mehreren Ebenen, auf denen man eine digitale Schaltung beschreiben kann:
+
+[width="100%",options="header"]
+|===
+| Ebene | Beschreibt | Beispiel
+| Verhalten / Algorithmus | *was* berechnet wird, ohne Zeitbezug | der Zähler als Schleife in C oder Python
+| *Register-Transfer-Level* | welche Register es gibt und was in jedem Takt zwischen ihnen übertragen wird | unser Verilog-Code
+| Gatterebene | Gatter und Flipflops (auf einem FPGA: LUTs und Flipflops) | was Yosys nach der Synthese ausgibt
+| Transistoren / Layout | Transistoren und ihre Anordnung auf dem Chip | das Layout eines ASICs
+|===
+
+Das Synthesewerkzeug bringt uns von der RTL-Ebene hinunter zur Gatterebene. Dass eine RTL-Beschreibung zu verschiedenen Schaltungen
+auf Gatterebene führen kann, haben wir gerade bei der Ampel gesehen: Die One-hot-Codierung steht nicht im Verilog-Code, Yosys hat sie gewählt.
 
 (Erstellt mit Claude AI)

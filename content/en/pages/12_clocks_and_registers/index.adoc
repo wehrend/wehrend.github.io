@@ -29,8 +29,9 @@ Most, if not all designs used nowadays are synchronous,
 due to a lower design complexity.
 
 
-*Register-Transfer-Level*
-
+This structure - registers, and combinational logic between them - is called *Register-Transfer Level* (RTL):
+with every clock edge, data is transferred from one register to the next.
+We will come back to it in link:/pages/24_sequential_verilog/[chapter 24], when we describe such circuits in Verilog.
 
 image:./rtl_scheme.svg[width="100%"]
 

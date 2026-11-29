@@ -31,6 +31,40 @@ which we cloned in link:/pages/21_hdl/[chapter 21]: `00-latch-vs-flipflop`, `01-
 If you cloned it earlier, `git pull` fetches the latest version. The README of the repository lists the command to simulate each example.
 ====
 
+=== Registers and the logic between them: Register-Transfer Level (RTL)
+
+Before we start with the examples, a look at the pattern behind them. It has a name: *Register-Transfer Level*, or RTL for short.
+We already saw the picture in link:/pages/12_clocks_and_registers/[chapter 12]:
+
+image:./rtl_scheme.svg[width="100%"]
+
+A synchronous circuit consists of only two kinds of building blocks:
+
+* *Registers* (blue): they store values and only change at the rising clock edge.
+* *Combinational logic* between them: from the current register contents and the inputs, it computes the values
+  that the next registers take over at the next clock edge.
+
+With every clock edge, data is transferred from register to register - that is where the name comes from.
+Between two edges, the combinational logic has time to settle. How much time it needs determines the maximum
+clock frequency; we will measure this in link:/pages/27_code_to_chip/[chapter 27].
+
+==== RTL in Verilog
+
+When we write Verilog, we describe a circuit at exactly this level. Which construct becomes what is easy to tell:
+
+[width="100%",options="header"]
+|===
+| Verilog | becomes
+| `always @(posedge clk)` with `<=` | registers (flip-flops)
+| `assign`, `always @(*)` with `=` | combinational logic
+| `#10` delays, `$display`, `$finish` | nothing - these only work in simulation and belong in the testbench
+|===
+
+So in RTL we decide which values are stored in registers and how the next values are computed from them.
+We do not decide which gates are used for that. This is the job of the synthesis tool.
+
+Example 1 shows right away what does not fit into this picture: the latch.
+
 === Example 1: D-Flipflop vs. latch
 
 We started explaining the differences between D-Flipflops and latches in link:/pages/12_clocks_and_registers/[chapter 12]. 
@@ -312,5 +346,42 @@ Why does Yosys do this? Although one-hot encoding requires more flip-flops, the 
 faster. On FPGAs, which have many flip-flops anyway, this is often the better choice; more on this in Chapter 27.
 It’s important to note that the encoding is not specified in the Verilog code. The code describes the behavior; the encoding is chosen
 by the synthesis tool.
+
+=== Looking back: our examples at RTL
+
+Now that we have seen all four examples, we can look at them again with the RTL picture from the beginning of this chapter:
+
+* *Flip-flop and latch:* the flip-flop is a register in the RTL sense: it takes over its input only at the clock edge.
+  The latch is not: as long as it is open, every change at its input passes straight through. If there were latches
+  instead of registers in the picture above, a value could run through several stages of logic within one clock cycle.
+  That is why RTL designs use flip-flops - and why the latch trap from chapter 23 is a trap.
+* *Shift register:* four registers in a row, without any logic in between. Every clock edge passes each bit on
+  to the next register. This is RTL in its simplest form.
+* *Counter:* one register, `q`, and combinational logic that computes the next value from `q`, `rst`, `en` and `up`.
+  The output of the register is fed back into the logic:
++
+image:./rtl_counter.svg[width="100%"]
++
+In the code, both parts are in the same `always` block: everything on the right-hand side of `q <=` -
+`q + 1`, `q - 1`, the comparisons and the conditional operator - is the combinational logic, the assignment to `q` is the register.
+* *Traffic light:* here the three parts are written as separate blocks: the state register (`always @(posedge clk)`),
+  the next-state logic and the output logic (both `always @(*)`). This is the classic RTL style for state machines,
+  and it is exactly the structure of the Moore machine from link:/pages/14_automata/[chapter 14].
+
+==== Levels of abstraction
+
+RTL is one of several levels at which a digital circuit can be described:
+
+[width="100%",options="header"]
+|===
+| Level | Describes | Example
+| Behavior / algorithm | *what* is computed, without timing | the counter as a loop in C or Python
+| *Register-transfer level* | which registers exist and what is transferred between them in each clock cycle | our Verilog code
+| Gate level | gates and flip-flops (on an FPGA: LUTs and flip-flops) | what Yosys outputs after synthesis
+| Transistor / layout | transistors and their placement on the chip | the layout of an ASIC
+|===
+
+The synthesis tool takes us from the RTL down to the gate level. That one RTL description can lead to different gate-level
+circuits, we have just seen with the traffic light: the one-hot encoding is not in the Verilog code, Yosys chose it.
 
 (Created with Claude AI)

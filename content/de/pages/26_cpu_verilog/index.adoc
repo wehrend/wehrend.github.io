@@ -342,6 +342,8 @@ Alle Multiplexer sind eine einzige Zeile mit dem Bedingungsoperator aus Kapitel 
 Im ganzen Modul gibt es nur einen einzigen `always`-Block: den PC. Zusammen mit der Registerdatei und dem Datenspeicher
 ist er der einzige Teil der CPU, der etwas speichert. Alles andere ist kombinatorische Logik zwischen zwei Taktflanken -
 genau das bedeutet „Single-Cycle“.
+In den Begriffen aus link:/de/pages/24_sequential_verilog/[Kapitel 24]: Unsere CPU ist ein RTL-Entwurf. PC, Registerdatei und Datenspeicher sind die Register,
+alles andere ist die kombinatorische Logik dazwischen.
 
 Der PC hat einen *synchronen Reset*: Solange rst = 1 ist, wird der PC an jeder steigenden Flanke auf 0 gesetzt.
 Ohne Reset würde der PC mit `x` starten, und die CPU würde einen Befehl von einer unbekannten Adresse holen.

@@ -70,6 +70,10 @@ Ein weiterer wichtiger Schritt für beide Sprachen war die *Logiksynthese*: Ab E
 Werkzeuge wie der Design Compiler von Synopsys aus HDL-Code automatisch Schaltungen auf Gatterebene erzeugen.
 Von da an wurden HDLs nicht mehr nur verwendet, um Hardware zu beschreiben und zu simulieren - sondern um sie zu *bauen*.
 
+Der Code, den wir in einer HDL schreiben, beschreibt eine Schaltung auf *Register-Transfer-Level* (RTL): welche Werte in Registern
+gespeichert werden und wie in jedem Takt die nächsten Werte daraus berechnet werden. Die Synthese übersetzt diese Beschreibung in Gatter und Flipflops.
+Was RTL genau bedeutet, sehen wir in link:/de/pages/24_sequential_verilog/[Kapitel 24], sobald Register ins Spiel kommen.
+
 == Welche Sprache und warum...
 
 Das folgende Beispiel zeigt den Volladdierer aus Teil 1 in beiden Sprachen. Beide Beschreibungen sind

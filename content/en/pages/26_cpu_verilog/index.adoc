@@ -342,6 +342,8 @@ All multiplexers are a single line with the conditional operator from chapter 24
 In the whole module, there is only one `always` block: the PC. Together with the register file and the data memory,
 it is the only part of the CPU that stores anything. Everything else is combinational logic between two clock edges -
 this is exactly what "single-cycle" means.
+In the terms of link:/pages/24_sequential_verilog/[chapter 24]: our CPU is an RTL design. PC, register file and data memory are the registers,
+everything else is the combinational logic between them.
 
 The PC has a *synchronous reset*: as long as rst = 1, the PC is set to 0 at every rising edge.
 Without a reset, the PC would start with `x`, and the CPU would fetch an instruction from an unknown address.

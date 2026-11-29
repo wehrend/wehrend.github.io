@@ -66,6 +66,7 @@ If you cloned it earlier, `git pull` fetches the latest version. The README of t
 === Step 2: Synthesis
 
 // TODO  (example 01-synthesis)
+// - Synthesis = from the register-transfer level (RTL, chapter 24) down to the gate level (here: LUTs + flip-flops).
 // - What Yosys does: read -> elaborate (hierarchy, generate) -> optimize -> map to iCE40 cells.
 // - Show with a small known circuit (full adder or 7-segment decoder from ch. 23):
 //   `yosys -p "synth_ice40; stat"` -> SB_LUT4, SB_DFF, SB_CARRY
@@ -85,6 +86,7 @@ If you cloned it earlier, `git pull` fetches the latest version. The README of t
 === Step 4: Timing analysis
 
 // TODO
+// - RTL picture from chapter 24: timing paths always run from one register through combinational logic to the next register.
 // - Back to setup time and clock period from chapter 12: the critical path decides the maximum clock.
 // - nextpnr reports "Max frequency for clock": how to read it, what the critical path is.
 // - For our single-cycle CPU: PC -> instruction memory -> register file -> ALU -> data memory -> write back.

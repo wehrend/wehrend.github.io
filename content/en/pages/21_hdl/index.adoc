@@ -68,6 +68,10 @@ Another important step for both languages was *logic synthesis*: from the end of
 tools like Synopsys Design Compiler were able to generate gate-level circuits automatically from HDL code.
 From that moment on, HDLs were no longer only used to describe and simulate hardware - they were used to *build* it.
 
+The code we write in an HDL describes a circuit at the *register-transfer level* (RTL): which values are stored in registers,
+and how the next values are computed from them in every clock cycle. Synthesis translates this description into gates and flip-flops.
+What exactly RTL means, we will see in link:/pages/24_sequential_verilog/[chapter 24], as soon as registers come into play.
+
 == Which language to use and why...
 
 The following example shows the full adder from part 1 in both languages. Both descriptions are
