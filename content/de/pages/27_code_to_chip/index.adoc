@@ -1,6 +1,6 @@
 ---
 title: "Vom Code zum Chip"
-date: 2026-11-29
+date: 2026-12-01
 weight: 270
 tags: ["verilog", "FPGA", "iCE40"]
 category: "digital_logik_3"
@@ -8,7 +8,7 @@ link:
 description: "Was bei Synthese, Place & Route und Timing-Analyse passiert, bis die CPU auf einem FPGA läuft."
 type: text
 bookHidden: true
-draft: true
+draft: false
 menu:
   docs:
     parent: "digital_logik_3"
