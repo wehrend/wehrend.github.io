@@ -7,6 +7,7 @@ link:
 description: Wie man Oszillatoren simuliert
 type: Blog
 draft: false
+icon: "svg/oscilloscope.svg"
 bookHidden: true
 overview: true
 ---
