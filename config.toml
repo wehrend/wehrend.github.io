@@ -3,6 +3,7 @@ locale = "en-us"
 title = "Bits & pieces - Sven Wehrend"
 theme = "hugo-book"
 publishDir = "public"
+timeZone = "Europe/Berlin"
 
 # englisch
 
