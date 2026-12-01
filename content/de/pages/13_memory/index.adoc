@@ -29,7 +29,7 @@ Stellen Sie sich vor, Ihr Schreibtisch ist die eigentliche CPU, mit einem aufges
 Augen. Dies ist das Register. Nun lesen Sie in diesem Buch einen Verweis auf ein anderes Buch
 in Ihrem Bücherregal. Ihr Bücherregal ist hier der Cache. Der Cache selbst ist wiederum in Schichten unterteilt.
 Nehmen wir an, L1-Cache ist das Bücherregal in Ihrem Zimmer, L2-Cache das Bücherregal in einem anderen Zimmer
-und L3-Cache Bücher, die in einer Kiste im selben Zimmer aufbewahrt werden. Wenn Sie nun eine Referenz
+und L3-Cache Bücher, die in Kisten im Keller aufbewahrt werden. Wenn Sie nun eine Referenz
 in Ihrem aktuellen Buch (dem auf Ihrem Schreibtisch) haben, die auf ein Buch verweist, das Sie nicht besitzen, müssen Sie
 in die öffentliche Bibliothek gehen. Die öffentliche Bibliothek ist Ihr RAM. Die Zugriffszeiten sind sehr hoch.
 Und nehmen wir an, das Buch, das Sie benötigen, ist auch dort nicht verfügbar und muss aus einer Bibliothek
@@ -79,7 +79,7 @@ unterschiedlich sind und im nächsten Abschnitt erläutert werden.
 Die statische RAM-Zelle (SRAM) hat den Vorteil, dass der gespeicherte Wert erhalten bleibt,
  solange die Stromversorgung nicht unterbrochen wird. Ihr klarer Nachteil
 ist der Schaltungsaufwand von mindestens 4 Transistoren (für ein nmos-Design), aber in der Regel 6
-für ein cmos-Design. Das macht sie ideal für kleine Speicherbereiche wie Register
+für ein cmos-Design. Da sie schnell ist und kein Auffrischen braucht, ist sie ideal für kleine Speicherbereiche wie Register
 und Cache, die sich in der Nähe der CPU befinden.
 Ergänzend dazu benötigt die dynamische RAM-Zelle (DRAM) nur einen Transistor und einen Kondensator,
  um den gespeicherten Wert zu halten, muss aber regelmäßig aufgefrischt werden.
@@ -92,10 +92,10 @@ image:./register_file.svg[width=300]
 An dieser Stelle möchte der Autor die sogenannte Registerdatei vorstellen.
 Dabei handelt es sich um einen Speichertyp, der über mehrere Leseports verfügen kann.
 Dies ist nützlich als Eingabe für die link:/de/pages/05_alu/[ALU], die wir in Teil 1 vorgestellt haben.
-Während die Anzahl der Leseports theoretisch unbegrenzt ist,
-beträgt die Anzahl der Schreibports in der Regel eins. Der Grund dafür ist, wie sich der aufmerksame
-Leser vorstellen kann, die Minderung von Gefahren, die bei mehreren
-Schreibports schwer zu handhaben sind.
+Jeder zusätzliche Port kostet Chipfläche und Verdrahtung: Jeder Port braucht einen eigenen Adressdecoder
+sowie eigene Wort- und Bitleitungen in jeder Zelle. Eine einfache CPU wie unsere erzeugt höchstens ein Ergebnis
+pro Takt, daher genügt ein Schreibport, während die ALU zwei Operanden und damit zwei Leseports braucht.
+Prozessoren, die mehrere Befehle pro Takt ausführen (superskalare CPUs), haben entsprechend mehr Schreibports.
 
 image:./register_file_read_ports.svg[width=450]
 

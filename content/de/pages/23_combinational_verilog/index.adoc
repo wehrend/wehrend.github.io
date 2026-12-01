@@ -276,8 +276,8 @@ Welche Art von Speicher? Sehen wir uns das Verhalten an:
 
 Ein *Latch* ist ein einfaches Speicherelement, das über den Pegel eines Signals gesteuert wird, nicht über eine
 Taktflanke: Solange es freigegeben ist, folgt sein Ausgang dem Eingang, sonst hält es seinen letzten Wert.
-Die RS-Schaltung aus dem link:/de/pages/12_clocks_and_registers/[Kapitel über Taktgeber und Flipflops]
-ist ein solches Latch. Den Unterschied zwischen Latches und Flipflops sehen wir uns im nächsten Kapitel genauer an.
+Das D-Latch aus dem link:/de/pages/12_clocks_and_registers/[Kapitel über Taktgeber und Flipflops]
+ist ein solches Latch: Solange der Takt (sein Enable) high ist, folgt Q dem Eingang D. Den Unterschied zwischen Latches und Flipflops sehen wir uns im nächsten Kapitel genauer an.
 
 Unser Multiplexer wird also genau dazu: zu einem Latch, dessen Dateneingang der Multiplexer ist und dessen Freigabe
 „einer der drei Fälle trifft zu“ lautet, also sel ≠ 3. Wir können dieses Verhalten auch so schreiben:

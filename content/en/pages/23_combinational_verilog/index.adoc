@@ -274,8 +274,8 @@ Which kind of storage? Let's look at the behaviour:
 
 A *latch* is a simple storage element that is controlled by the level of a signal, not by a clock edge:
 as long as it is enabled, its output follows the input, otherwise it holds its last value.
-The RS circuit from the link:/pages/12_clocks_and_registers/[chapter about clocks and flip-flops]
-is such a latch. We will look at the difference between latches and flip-flops in detail in the next chapter.
+The D-latch from the link:/pages/12_clocks_and_registers/[chapter about clocks and flip-flops]
+is such a latch: while the clock (its enable) is high, Q follows D. We will look at the difference between latches and flip-flops in detail in the next chapter.
 
 So our multiplexer becomes exactly that: a latch whose data input is the multiplexer and whose enable is
 "one of the three cases applies", i.e. sel ≠ 3. We can also write this behaviour like this:

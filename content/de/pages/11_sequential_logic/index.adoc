@@ -17,7 +17,7 @@ menu:
 == Sequentielle Logik
 
 Ergänzend zur kombinatorischen Logik enthält die sequentielle Logik eine Art Speicher,
-der das Verhalten zustandsabhängig macht. Wir müssen ihr ein Taktsignal zuführen.
+der das Verhalten zustandsabhängig macht. Synchrone Schaltwerke brauchen zusätzlich ein Taktsignal.
 
 image:./sequential_logic.svg[width=50%]
 
@@ -25,8 +25,8 @@ image:./sequential_logic.svg[width=50%]
 In der digitalen Logik gibt es zwei verschiedene Arten von endlichen Automaten.
 Diese sind:
 
-Der Mealy-Automat, der von der Eingabe und dem Zustand abhängig ist.
-Der Moore-Automat, der nur vom Zustand abhängig ist
+. Der Mealy-Automat, dessen Ausgabe von der Eingabe und dem Zustand abhängt
+. Der Moore-Automat, dessen Ausgabe nur vom Zustand abhängt
 
 image:./mealy_logic.svg[width=50%]
 image:./moore_logic.svg[width=50%]

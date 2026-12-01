@@ -24,7 +24,7 @@ und erhalten eine Eins.
 image:./lights.png[title="Ein Schaltplan des imaginären Schaltkreises."]
 
 
-Jetzt erweitern wir diese Installation um eine zweite Lampe und schalten auf die aktuelle Lampe links um. Wir schalten die linke Lampe ein und die rechte ein. Als Ergebnis erhalten wir eine „2“.
+Jetzt erweitern wir diese Installation um eine zweite Lampe mit Schalter links neben der ersten. Wir schalten die linke Lampe ein und die rechte aus. Als Ergebnis erhalten wir eine „2“.
 Wenn wir die rechte Lampe wieder einschalten, erhalten wir eine 3. Wie in unserem Dezimalsystem ist die Wertigkeit der linken Lampe höher (zumindest in unserem Beispiel), nur der Faktor unterscheidet sich,
 statt 10 ist der Faktor 2. Wir bezeichnen die Wertigkeit mit 2^n, wobei n die Position der Lampe ist. Jeder Schalter ist ein Bit – genauer gesagt ist der Schalter der Eingang und die
 LED der Ausgang. Mit vier Schaltern – einem halben Byte, auch Nibble genannt – können wir also von 0 bis 15 zählen, während wir mit acht Schaltern – einem Byte – von 0 bis 255 zählen können. Dieses Schema kann nach Bedarf erweitert werden.
@@ -93,7 +93,7 @@ das zur Bewertung kombinatorischer Schaltkreise angewendet wird.
 \[
 \begin{aligned}
 s & = (\overline{c_{in}} \land \overline{A} \land B) \lor (\overline{c_{in}} \land A \land {\overline{B}}) \lor (c_{in} \land \overline{A} \land \overline{B}) \lor (c_{in} \land A \land B) \\
-& = \overline{c_{in}}(\overline{A} \land \overline{B}) \lor (A \land \overline{B}) \lor c_{in}((\overline{A} \land \overline{B}) \lor (A \land B)) \\
+& = \overline{c_{in}}((\overline{A} \land B) \lor (A \land \overline{B})) \lor c_{in}((\overline{A} \land \overline{B}) \lor (A \land B)) \\
 & = \overline{c_{in}}(A \oplus B) \lor c_{in}(\overline{A \oplus B}) \\
 & = A \oplus B \oplus c_{in}
 \end{aligned}
@@ -107,11 +107,10 @@ s & = (\overline{c_{in}} \land \overline{A} \land B) \lor (\overline{c_{in}} \la
 \[
 \begin{aligned}
 c_{out} & = \overline{c_{in}}(A \land B) \lor c_{in}(\overline{A} \land B) \lor c_{in}(A \land \overline{B}) \lor c_{in}(A \land B) \\
-& = \overline{c_{in}}(\overline{A} \land \overline{B}) \lor (A \land \overline{B}) \lor c_{in}((\overline{A} \land \overline{B}) \lor (A \land B)) \\
-& = \overline{c_{in}}(A \land B) \lor c_{in}[(\overline{A} \land B) \lor (A\land \overline{B}) \lor A \land B] \\
+& = \overline{c_{in}}(A \land B) \lor c_{in}[(\overline{A} \land B) \lor (A\land \overline{B}) \lor (A \land B)] \\
 & = \overline{c_{in}}AB \lor c_{in}(A \oplus B) \lor c_{in}AB \\
 & = (\overline{c_{in}} \lor  c_{in})AB \lor c_{in}(A\oplus B) \\
-& = AB \lor c_{in}A \oplus B
+& = AB \lor c_{in}(A \oplus B)
 \end{aligned}
 \]
 
@@ -171,7 +170,7 @@ c_{i+1} = g_{i} \lor c_{i} \land p_{i}
 \[
 \begin{aligned}
 c_{1} & = g_{0} \lor c_{0}p_{0} \\
-c_{2} & = g_{1} \lor (g_{0} \lor c_{0}p_{0})p_{1} = g_{1} \lor g_{0}p_{1} \lor c_{0}p_{0})p_{1} \\
+c_{2} & = g_{1} \lor (g_{0} \lor c_{0}p_{0})p_{1} = g_{1} \lor g_{0}p_{1} \lor c_{0}p_{0}p_{1} \\
 c_{3} & = g_{2} \lor c_{2}p_{2} = g_{2} \lor (g_{1} \lor g_{0}p_{1} \lor c_{0}p_{0}p_{1})p_{2} \\
  & = g_{2} \lor g_{1}p_{2} \lor g_{0}p_{1}p_{2} \lor c_{0}p_{0}p_{1}p_{2} \\
 c_{4} & = g_{3} \lor c_{3}p_{3} = g_{3} \lor (g_{2} \lor g_{1}p_{2} \lor g_{0}p_{1}p_{2} \lor c_{0}p_{0}p_{1}p_{2})p_{3} \\

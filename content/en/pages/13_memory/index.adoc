@@ -32,7 +32,7 @@ Imagine your desk is the actual CPU, with an open book laying in front of your
 eyes. This is the register. Now you read in this book a reference to another book
 in your bookshelf. Your bookshelf is the cache here. The cache itself is again layered.
 Lets say L1-cache is the bookshelf in your room, L2-cache the bookshelf in another room
-and L3-cache books stored in a box in the same room. If you now have a reference
+and L3-cache books stored in boxes in the basement. If you now have a reference
 in your current book (the one on your desk), that refers to a book you do not possess, you need to
 go to the public library. The public library is your RAM. The access times are really high. 
 And lets say the book you need is also not available there, and they must order it from a library 
@@ -83,7 +83,7 @@ those differ and are explained in the next section.
 The static RAM (SRAM) cell has the advantage of holding the stored value 
 as long as the power supply is not interrupted. Its clear disadvantage
 is the circuit effort of minum 4 transistor (for an nmos design) but regularly 6 
-for a cmos design.That makes it ideal for small pockets of memories like registers
+for a cmos design. Since it is fast and needs no refresh, it is ideal for small pockets of memories like registers
 and cache located near the cpu.
 Complementary the dynamic RAM (DRAM) cell needs just one transistor and one capacitor 
 to hold the stored value, but needs to be refreshed periodically.
@@ -97,10 +97,10 @@ At this point the author wants to introduce the so-called register
 file. This is a type of memory which can have multiple read ports,
 which is useful as input for the link:/pages/05_alu/[ALU], 
 which we introduced in a part 1.
-While the amount of read ports is theoretically unlimited,
-the amount of write ports is usually one. The reason, as the vivid 
-reader can imagine is to mitigate hazards, which is with multiple 
-write ports difficult to handle.
+Every additional port costs chip area and wiring: each port needs its own address decoder,
+its own word lines and bit lines in every cell. A simple CPU like ours produces at most one result
+per clock cycle, so one write port is enough, while the ALU needs two operands and therefore two read ports.
+Processors that execute several instructions per clock cycle (superscalar CPUs) have correspondingly more write ports.
 
 image:./register_file_read_ports.svg[width="100%"]
 

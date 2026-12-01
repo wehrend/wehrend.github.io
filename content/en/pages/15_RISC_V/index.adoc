@@ -57,8 +57,8 @@ Here we introduce the RISC-V assembler.
 The subset shown here is a bit bigger than the one we will implement further down the line.
 For example, we use the immediate instruction `addi`, which lets us load constants into registers.
 
-The following example program counts from 0 to 10 in a loop and writes the current counter value
-to data memory (at address 4) after each step:
+The following example program starts the counter at 0, counts up to 10 in a loop and writes the current counter value
+to data memory (at address 4) after each step - i.e. the values 1 to 10:
 
 ----
         addi x1, x0, 0       # x1 = 0   (counter)

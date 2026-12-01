@@ -58,8 +58,8 @@ Hier stellen wir den RISC-V-Assembler vor.
 Die hier gezeigte Teilmenge ist etwas größer als die, die wir später implementieren werden.
 So verwenden wir zum Beispiel den Immediate-Befehl `addi`, mit dem sich Konstanten in Register laden lassen.
 
-Das folgende Beispielprogramm zählt in einer Schleife von 0 bis 10 und schreibt den aktuellen Zählerstand
-nach jedem Schritt in den Datenspeicher (an die Adresse 4):
+Das folgende Beispielprogramm startet den Zähler bei 0, zählt in einer Schleife bis 10 und schreibt den aktuellen Zählerstand
+nach jedem Schritt in den Datenspeicher (an die Adresse 4) - also die Werte 1 bis 10:
 
 ----
         addi x1, x0, 0       # x1 = 0   (Zähler)

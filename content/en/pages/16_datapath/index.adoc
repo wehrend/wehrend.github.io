@@ -40,7 +40,7 @@ For every instruction the first two steps are identical:
      instruction memory, which returns the instruction.
 
   2. One or two registers are read from the register file; the register numbers are contained in the fields
-     of the instruction. `lw` and `addi` read only one register (`rs1`), all other instructions in our subset
+     of the instruction. `lw` reads only one register (`rs1`) - as does `addi`, which we add later -, all other instructions in our subset
      read two (`rs1` and `rs2`).
 
 The next steps depend on the instruction type, but still use the same resources.

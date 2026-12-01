@@ -42,9 +42,8 @@ image:./alu_symbol.svg[width=500]
 === Eine 1-Bit-ALU-Zelle
 Um die Dinge einfach zu halten, implementieren wir eine ALU für 1 Bit,
 die dann einfach durch Wiederholung an jede Bitbreite angepasst werden kann.
- Wir führen eine Implementierung ein, die
-von Hennessey und Peterson entworfen wurde und aus dem beliebten Buch
-„Computer Organization and Design (RISC-V) Edition“ von Hennessey und Patterson stammt.
+Wir stellen die Implementierung aus dem beliebten Buch
+„Computer Organization and Design (RISC-V Edition)“ von Patterson und Hennessy vor.
 
 image:./1bit_alu_cell.svg[width=400]
 
@@ -127,7 +126,7 @@ image:./alu_array_with_zero.svg[width=400]
 
 Die letzte 1-Bit-ALU-Zelle in der Kette hat einen weiteren Ausgang „Überlauf“, um einen Überlauf
 bei der Addition von zwei Ganzzahlwerten anzuzeigen.
-Dies ermutigt den geneigten Leser, die Wahrheitstabelle und die Schaltung als Übung abzuleiten.
+Der Autor ermutigt den geneigten Leser, die Wahrheitstabelle und die Schaltung als Übung abzuleiten.
 
 //Aber statt der verbreiteten Lösung von Henessey und Patterson
 //möchte der Autor eine alternative Implementierung vorstellen
@@ -237,7 +236,7 @@ image:./demultiplexer_principle.svg[width=350]
 === Multiplexer in komplementärer Pass-Transistor-Logik
 
 Wir zeigen und implementieren den Multiplexer in Pass-Transistor-Logik,
-da dies das ressourceneffizienteste Design ist...
+da sie weniger Transistoren braucht als ein Multiplexer aus statischen CMOS-Gattern.
 
 image:./mux_ptl.svg[width=400]
 

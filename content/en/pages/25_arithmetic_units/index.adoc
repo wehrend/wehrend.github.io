@@ -414,7 +414,8 @@ Real processors make the same trade-off:
 * The Cortex-M0+ has no divide instruction at all. The RP2040 therefore adds a divider next to each of its two cores,
   which needs 8 clock cycles for a 32-bit division.
 * A desktop processor like Intel's Skylake multiplies two 64-bit numbers with a latency of 3 clock cycles.
-  A 64-bit division takes between about 35 and 89 cycles, depending on the values.
+  A 64-bit division takes between about 35 and 89 cycles, depending on the values
+  (measured values from https://uops.info/html-instr/DIV_R64.html[uops.info]).
 
 [NOTE]
 Multiplication has become fast everywhere, division has not. The reason is visible in our circuits: the partial products

@@ -55,7 +55,7 @@ When we write Verilog, we describe a circuit at exactly this level. Which constr
 [width="100%",options="header"]
 |===
 | Verilog | becomes
-| `always @(posedge clk)` with `<=` | registers (flip-flops)
+| `always @(posedge clk)` with `+<=+` | registers (flip-flops)
 | `assign`, `always @(*)` with `=` | combinational logic
 | `#10` delays, `$display`, `$finish` | nothing - these only work in simulation and belong in the testbench
 |===
@@ -131,12 +131,8 @@ image:./latch_vs_ff_waveform.svg[width="100%"]
 
 === Example 2: Shift register
 
-Both of the following Verilog sources should describe the same hardware, a 4-bit shift register, but there is a trap:
-
-The reason is that the assignment syntax "=" does not work but must be replaced by "<="; you can ask an LLM of your choice for the concrete reasons.
-
-The first one shows a non-blocking shift register - the one we want to have most of the time, while the second version
-is blocking...
+Both of the following Verilog sources should describe the same hardware, a 4-bit shift register.
+They differ in a single character: the first one uses the non-blocking assignment `+<=+`, the second one the blocking assignment `=`.
 
 [source,verilog]
 ----
@@ -148,13 +144,38 @@ include::shift_reg.v[]
 include::shift_reg_blocking.v[]
 ----
 
-As the waveform of the testbench shows, the results of the first and the second version are quite different...
+Why does this make a difference?
+
+* A *blocking* assignment `=` takes effect immediately, before the next line is executed - just like in C.
+  In `shift_reg_blocking`, the first line sets q[0] to d. The second line then already reads the *new* q[0], so q[1] also becomes d,
+  and so on. After one clock edge, all four bits hold the value of d. Instead of a shift register, we have described
+  a register that stores the same input four times.
+* A *non-blocking* assignment `+<=+` first evaluates all right-hand sides with the values from *before* the edge,
+  and only at the end of the time step all registers take over their new values at once. q[1] receives the old q[0],
+  q[2] the old q[1] - exactly what the flip-flops in hardware do, since they all switch at the same clock edge.
+
+The testbench applies the same input to both versions: d = 1 for the first rising edge at 5 ns, then d = 0.
 
 [source,verilog]
 ----
 include::shift_reg_tb.v[]
 ----
 
+The output shows the difference:
+
+----
+t=5 ns  d=1  blocking q=1111  non-blocking q=0001
+t=15 ns  d=0  blocking q=0000  non-blocking q=0010
+t=25 ns  d=0  blocking q=0000  non-blocking q=0100
+t=35 ns  d=0  blocking q=0000  non-blocking q=1000
+t=45 ns  d=0  blocking q=0000  non-blocking q=0000
+t=55 ns  d=0  blocking q=0000  non-blocking q=0000
+----
+
+The non-blocking version shifts the 1 one position further with every edge. The blocking version copies d into all four bits
+at once - the 1 appears everywhere at 5 ns and is gone everywhere at 15 ns.
+
+This gives us the rule of thumb for the rest of the series: *`+<=+` in clocked blocks, `=` in combinational blocks.*
 
 image:./shift_reg_waveform.svg[width="100%"]
 
@@ -257,7 +278,7 @@ include::traffic_light_eq.v[]
 
 ==== Two different models
 
-The traffic_light_eq.v above writes the equations directly in Verilog. The two flipflops q1 and q0 sit in a clocked block with <=,
+The traffic_light_eq.v above writes the equations directly in Verilog. The two flipflops q1 and q0 sit in a clocked block with `+<=+`,
 and the outputs are three assign statements, exactly the boolean equations from chapter 14.
 This is compact, but you have to derive the boolean equations yourself, and for big automata this quickly becomes confusing.
 
@@ -274,10 +295,10 @@ Here, localparam gives names to the states: RED, RED_YELLOW, GREEN and YELLOW. I
 a localparam is only valid inside its module and cannot be overridden from outside.
 
 The module consists of three blocks, and they correspond exactly to the blocks of the block diagram from chapter 14.
-The state register is an "always @(posedge clk)" block with <=, the blue block in the diagram.
+The state register is an "always @(posedge clk)" block with `+<=+`, the blue block in the diagram.
 The transition logic δ is an "always @(*)" block with a case statement that computes next from state.
 The output logic λ is another "always @(*)" block with case that computes R, Y and G from state alone, which makes it a Moore automaton.
-This is the rule of thumb from the shift register in its purest form: <= in clocked blocks, = in combinational blocks.
+This is the rule of thumb from the shift register in its purest form: `+<=+` in clocked blocks, = in combinational blocks.
 
 The big advantage: there are no boolean equations to derive. The automaton is described just like in the state diagram,
 and the synthesis tool derives the equations itself.
@@ -362,7 +383,7 @@ Now that we have seen all four examples, we can look at them again with the RTL 
 +
 image:./rtl_counter.svg[width="100%"]
 +
-In the code, both parts are in the same `always` block: everything on the right-hand side of `q <=` -
+In the code, both parts are in the same `always` block: everything on the right-hand side of `+q <=+` -
 `q + 1`, `q - 1`, the comparisons and the conditional operator - is the combinational logic, the assignment to `q` is the register.
 * *Traffic light:* here the three parts are written as separate blocks: the state register (`always @(posedge clk)`),
   the next-state logic and the output logic (both `always @(*)`). This is the classic RTL style for state machines,

@@ -48,7 +48,7 @@ Zunächst einmal: Was ist ein Prioritätscodierer? Und wozu wird er verwendet? D
 
 === Karnaugh-Diagramme für Y_2, Y_1 und Y_0
 
-image:./karnaugh_maps.svg[test]
+image:./karnaugh_maps.svg[Karnaugh-Diagramme]
 
 [role="image","./y2.svg",imgfmt="svg", width="75%"]
 \[Y_2 = I_7 + I_6 + I_5 + I_4\]
@@ -66,7 +66,7 @@ image:./karnaugh_maps.svg[test]
 
 image:./sn74hc148.png[74hc148]
 
-== Kombinatorik und Prioritätsdecoder
+== Kombinatorik und der 3-zu-8-Decoder
 
 
 
@@ -84,7 +84,7 @@ image:./sn74hc148.png[74hc148]
 |================
 
 
-image:./karnaugh_map_decoder.svg[test]
+image:./karnaugh_map_decoder.svg[Karnaugh-Diagramm Decoder]
 
 
 Der 74HC138 hat aktiv-niedrige Ausgänge; genau ein Ausgang wird für jede Adresse niedrig (wenn aktiviert).
@@ -97,7 +97,7 @@ Der 74HC138 hat aktiv-niedrige Ausgänge; genau ein Ausgang wird für jede Adres
 |=====
 
 
-== Kaskadierte Kombinatorik und Prioritätscodierer
+== Kaskadierung von Prioritätsencodern
 
 image:./cascaded_table.png[size="1550px"]
 
@@ -113,7 +113,7 @@ Aus der Tabelle geht hervor, dass jeder Block entlang der Diagonalen die gleiche
 | 2-3   |  0   |  0    |  0    |  1    |  *    |  1    |  0  |  1
 | 4-7   |  0   |  0    |  1    |  *    |  *    |  1    |  1  |  0
 | 8-F   |  0   |  1    |  *    |  *    |  *    |  1    |  1  |  1
-| 10-1  |  1   |  *    |  *    |  *    |  *    |  1    |  *  |  *
+| 10-1F |  1   |  *    |  *    |  *    |  *    |  1    |  *  |  *
 |================
 
 

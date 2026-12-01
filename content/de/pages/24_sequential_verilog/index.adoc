@@ -55,7 +55,7 @@ Wenn wir Verilog schreiben, beschreiben wir eine Schaltung genau auf dieser Eben
 [width="100%",options="header"]
 |===
 | Verilog | wird zu
-| `always @(posedge clk)` mit `<=` | Registern (Flipflops)
+| `always @(posedge clk)` mit `+<=+` | Registern (Flipflops)
 | `assign`, `always @(*)` mit `=` | kombinatorischer Logik
 | `#10`-Verzögerungen, `$display`, `$finish` | nichts - sie funktionieren nur in der Simulation und gehören in die Testbench
 |===
@@ -131,12 +131,8 @@ image:./latch_vs_ff_waveform.svg[width="100%"]
 
 === Beispiel 2: Schieberegister
 
-Die beiden folgenden Verilog-Quellen sollen dieselbe Hardware beschreiben, ein 4-Bit-Schieberegister, aber es gibt eine Falle:
-
-Der Grund ist, dass die Zuweisung "=" nicht funktioniert, sondern durch "<=" ersetzt werden muss; die genauen Gründe kannst du ein LLM deiner Wahl fragen.
-
-Die erste zeigt ein nicht-blockierendes Schieberegister - das, das wir meistens haben wollen, während die zweite Version
-blockierend ist...
+Die beiden folgenden Verilog-Quellen sollen dieselbe Hardware beschreiben, ein 4-Bit-Schieberegister.
+Sie unterscheiden sich nur in einem Zeichen: Die erste verwendet die nicht-blockierende Zuweisung `+<=+`, die zweite die blockierende Zuweisung `=`.
 
 [source,verilog]
 ----
@@ -148,13 +144,38 @@ include::shift_reg.v[]
 include::shift_reg_blocking.v[]
 ----
 
-Wie die Waveform der Testbench zeigt, sind die Ergebnisse der ersten und der zweiten Version ziemlich unterschiedlich...
+Warum macht das einen Unterschied?
+
+* Eine *blockierende* Zuweisung `=` wirkt sofort, bevor die nächste Zeile ausgeführt wird - genau wie in C.
+  In `shift_reg_blocking` setzt die erste Zeile q[0] auf d. Die zweite Zeile liest dann bereits das *neue* q[0], also wird auch q[1] zu d,
+  und so weiter. Nach einer Taktflanke enthalten alle vier Bits den Wert von d. Statt eines Schieberegisters haben wir
+  ein Register beschrieben, das denselben Eingang viermal speichert.
+* Eine *nicht-blockierende* Zuweisung `+<=+` wertet zuerst alle rechten Seiten mit den Werten von *vor* der Flanke aus,
+  und erst am Ende des Zeitschritts übernehmen alle Register gleichzeitig ihre neuen Werte. q[1] erhält das alte q[0],
+  q[2] das alte q[1] - genau das, was die Flipflops in der Hardware tun, da sie alle an derselben Taktflanke schalten.
+
+Die Testbench gibt beiden Versionen dasselbe Eingangssignal: d = 1 für die erste steigende Flanke bei 5 ns, danach d = 0.
 
 [source,verilog]
 ----
 include::shift_reg_tb.v[]
 ----
 
+Die Ausgabe zeigt den Unterschied:
+
+----
+t=5 ns  d=1  blocking q=1111  non-blocking q=0001
+t=15 ns  d=0  blocking q=0000  non-blocking q=0010
+t=25 ns  d=0  blocking q=0000  non-blocking q=0100
+t=35 ns  d=0  blocking q=0000  non-blocking q=1000
+t=45 ns  d=0  blocking q=0000  non-blocking q=0000
+t=55 ns  d=0  blocking q=0000  non-blocking q=0000
+----
+
+Die nicht-blockierende Version schiebt die 1 mit jeder Flanke eine Stelle weiter. Die blockierende Version kopiert d auf einen Schlag
+in alle vier Bits - die 1 erscheint bei 5 ns überall und ist bei 15 ns überall wieder verschwunden.
+
+Daraus ergibt sich die Faustregel für den Rest der Serie: *`+<=+` in getakteten Blöcken, `=` in kombinatorischen Blöcken.*
 
 image:./shift_reg_waveform.svg[width="100%"]
 
@@ -257,7 +278,7 @@ include::traffic_light_eq.v[]
 
 ==== Zwei verschiedene Modelle
 
-Das traffic_light_eq.v oben schreibt die Gleichungen direkt in Verilog. Die beiden Flipflops q1 und q0 stehen in einem getakteten Block mit <=,
+Das traffic_light_eq.v oben schreibt die Gleichungen direkt in Verilog. Die beiden Flipflops q1 und q0 stehen in einem getakteten Block mit `+<=+`,
 und die Ausgänge sind drei assign-Anweisungen, genau die booleschen Gleichungen aus Kapitel 14.
 Das ist kompakt, aber die booleschen Gleichungen muss man selbst herleiten, und bei großen Automaten wird das schnell unübersichtlich.
 
@@ -274,10 +295,10 @@ Hier gibt localparam den Zuständen Namen: RED, RED_YELLOW, GREEN und YELLOW. An
 gilt ein localparam nur innerhalb seines Moduls und lässt sich von außen nicht überschreiben.
 
 Das Modul besteht aus drei Blöcken, und die entsprechen genau den Blöcken des Blockdiagramms aus Kapitel 14.
-Das Zustandsregister ist ein "always @(posedge clk)"-Block mit <=, der blaue Block im Diagramm.
+Das Zustandsregister ist ein "always @(posedge clk)"-Block mit `+<=+`, der blaue Block im Diagramm.
 Die Übergangslogik δ ist ein "always @(*)"-Block mit einer case-Anweisung, die next aus state berechnet.
 Die Ausgangslogik λ ist ein weiterer "always @(*)"-Block mit case, der R, Y und G allein aus state berechnet, und das macht sie zu einem Moore-Automaten.
-Das ist die Faustregel vom Schieberegister in ihrer reinsten Form: <= in getakteten Blöcken, = in kombinatorischen Blöcken.
+Das ist die Faustregel vom Schieberegister in ihrer reinsten Form: `+<=+` in getakteten Blöcken, = in kombinatorischen Blöcken.
 
 Der große Vorteil: Es gibt keine booleschen Gleichungen herzuleiten. Der Automat wird genau so beschrieben wie im Zustandsdiagramm,
 und das Synthesewerkzeug leitet die Gleichungen selbst her.
@@ -362,7 +383,7 @@ Nachdem wir alle vier Beispiele gesehen haben, können wir sie noch einmal mit d
 +
 image:./rtl_counter.svg[width="100%"]
 +
-Im Code stehen beide Teile im selben `always`-Block: Alles rechts von `q <=` -
+Im Code stehen beide Teile im selben `always`-Block: Alles rechts von `+q <=+` -
 `q + 1`, `q - 1`, die Vergleiche und der Bedingungsoperator - ist die kombinatorische Logik, die Zuweisung an `q` ist das Register.
 * *Ampel:* Hier sind die drei Teile als getrennte Blöcke geschrieben: das Zustandsregister (`always @(posedge clk)`),
   die Folgezustandslogik und die Ausgangslogik (beide `always @(*)`). Das ist der klassische RTL-Stil für Automaten,

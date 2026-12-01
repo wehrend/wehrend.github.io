@@ -17,7 +17,7 @@ menu:
 == XOR
 
 Da es viele wichtige Anwendungen für die Exklusiv-Oder-Operation (XOR) gibt,
- ist ihr ein eigener Blog-Beitrag gewidmet. Zwei der wichtigsten sind:
+ ist ihr ein eigener Blog-Beitrag gewidmet. Einige der wichtigsten sind:
 
 - XOR-Operationen werden häufig in einem Linear Feedback Shift Register (LFSR) verwendet.
 LFSR sind ein entscheidender Schritt  in Scrambler/Descrambler,
@@ -55,7 +55,7 @@ image:./xor_symbol.svg[width=250]
 
 == Einige Anwendungen
 
-=== Lineares Rückkopplungs-Schieberegister (LSFR)
+=== Lineares Rückkopplungs-Schieberegister (LFSR)
 Wie oben beschrieben werden XOR-Gatter in linearen Rückkopplungs-Schieberegistern (LFSR) verwendet.
 LFSR werden häufig zur Testmustererzeugung verwendet.
 Der Autor hat ein einfaches Beispiel eines 3-Bit-LFSR ausgewählt, das in einem
@@ -67,7 +67,8 @@ image:./lfsr.svg[width=800]
 Für dieses Beispiel müssen wir einen großen Sprung machen und in den Bereich der sequenziellen Schaltkreise einsteigen.
 Dies sind Schaltkreise, die Rückkopplung nutzen. Das gewählte Beispiel erzeugt
 Testmuster nach dem Zufallsprinzip gemäß der folgenden Tabelle. Die Register werden mit dem Startwert 111 gespeist,
-nach 8 Taktzyklen wiederholen sich die Muster erneut.
+nach 7 Taktzyklen wiederholt sich das Muster. FF1 erhält FF2 ⊕ FF3, daher durchläuft das Register alle
+7 Zustände außer 000 - das Maximum für 3 Bit (mit 000 bliebe es für immer bei 000).
 Echte Testmustergeneratoren haben natürlich eine viel höhere Bitbreite.
 
 [width="50%"]
@@ -77,11 +78,10 @@ Echte Testmustergeneratoren haben natürlich eine viel höhere Bitbreite.
 | 1 | 0 | 1 | 1
 | 2 | 0 | 0 | 1
 | 3 | 1 | 0 | 0
-| 4 | 1 | 0 | 0
-| 5 | 0 | 1 | 0
-| 6 | 1 | 0 | 0
-| 7 | 1 | 1 | 0
-| 8 | 1 | 1 | 1
+| 4 | 0 | 1 | 0
+| 5 | 1 | 0 | 1
+| 6 | 1 | 1 | 0
+| 7 | 1 | 1 | 1
 |================
 
 === Halbaddierer

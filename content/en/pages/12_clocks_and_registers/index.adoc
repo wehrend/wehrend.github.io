@@ -44,7 +44,7 @@ There are different ways to create a clock source:
 . A crystal oscillator
 . A ring oscillator 
 
-The former one is the classical, the later one a more modern variant.
+The former is the classic, precise clock source; the latter is easy to integrate on a chip, but much less accurate.
 
 [cols="a,a" width="100%"]
 |===
@@ -88,8 +88,9 @@ trough the gate is known as propagation time Tp.
 \[f_{ro}  = \frac{1}{2nT_{p}}\]
 
 Here the accuracy is mostly dependent on the stability of the power supply.
-An example where it is used - e.g. the 8087, intels(R) Floating Point Unit - is again provided by
+An example - the 8087, Intel's floating point coprocessor - is again provided by
 http://www.righto.com/2018/08/inside-die-of-intels-8087-coprocessor.html[Ken Shirriffs blog].
+There the ring oscillator does not generate the system clock, but drives the charge pumps for the negative substrate bias voltage.
 As shown there, the frequency can be decreased by adding an RC-network between the inverters.
 
 
@@ -99,7 +100,8 @@ As shown there, the frequency can be decreased by adding an RC-network between t
 The classic flipflop consists of two Nand gates which outputs are feedback'ed to the complementary 
 gate, as can be seen in the table below. Below the circuit the truth table is given.
 As can be seen the flipflop locks the output to one state, '1' or '0'. 
-If both inputs are set low, the output is undefined (and conforms to the preferred position).
+If both inputs are set low, both outputs Q and Q̅ are 1 - a defined, but forbidden state, since Q̅ is no longer the inverse of Q.
+If both inputs then return to high at the same time, the final state is undefined: it depends on which gate is slightly faster.
 The classic flipflop is also known as RS-Latch.
 
 [cols="a,a" width="100%"]

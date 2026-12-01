@@ -43,7 +43,7 @@ Es gibt verschiedene Möglichkeiten, eine Taktquelle zu erzeugen:
 . Ein Quarzoszillator
 . Ein Ringoszillator
 
-Ersterer ist die klassische, letzterer eine modernere Variante.
+Ersterer ist die klassische, genaue Taktquelle; letzterer lässt sich leicht auf einem Chip integrieren, ist aber deutlich ungenauer.
 
 [cols="a,a" width="100%"]
 |===
@@ -70,7 +70,7 @@ image:./pierce_gate_circuit.svg[width=50%]
 
 Ihre Genauigkeit hängt hauptsächlich von der Temperatur ab. Für Anwendungen mit hohen Genauigkeitsanforderungen
 werden sie daher in einem Quarzofen untergebracht, der den Quarz auf einer konstanten Temperatur hält.
-Eine interessante Zerlegung eines solchen Oszillators ist auf http://www.righto.com/2021/02/teardown-of-quartz-crystal-oscillator.html [Ken Shirriffs Blog] verfügbar.
+Eine interessante Zerlegung eines solchen Oszillators ist auf http://www.righto.com/2021/02/teardown-of-quartz-crystal-oscillator.html[Ken Shirriffs Blog] verfügbar.
 
 
 ==== Der Ringoszillator
@@ -87,9 +87,10 @@ durch das Gate zu laufen, wird als Laufzeit Tp bezeichnet.
 \[f_{ro} = \frac{1}{2nT_{p}}\]
 
 Hier hängt die Genauigkeit hauptsächlich von der Stabilität der Stromversorgung ab.
-Ein Anwendungsbeispiel – z. B. die 8087, die Gleitkommaeinheit von Intel® – wird erneut von
+Ein Anwendungsbeispiel – den 8087, den Gleitkomma-Koprozessor von Intel – zeigt erneut
 http://www.righto.com/2018/08/inside-die-of-intels-8087-coprocessor.html[Ken Shirriffs Blog].
- Wie dort gezeigt, kann die Frequenz durch Hinzufügen eines RC-Netzwerks zwischen den Invertern verringert werden.
+Dort erzeugt der Ringoszillator nicht den Systemtakt, sondern treibt die Ladungspumpen für die negative Substratvorspannung.
+Wie dort gezeigt, kann die Frequenz durch Hinzufügen eines RC-Netzwerks zwischen den Invertern verringert werden.
 
 
 
@@ -98,7 +99,8 @@ http://www.righto.com/2018/08/inside-die-of-intels-8087-coprocessor.html[Ken Shi
 Das klassische Flipflop besteht aus zwei NAND-Gattern, deren Ausgänge an das komplementäre Gatter rückgekoppelt werden,
 wie in der folgenden Tabelle zu sehen ist. Unterhalb der Schaltung ist die Wahrheitstabelle angegeben.
 Wie zu sehen ist, sperrt das Flipflop den Ausgang auf einen Zustand, „1“ oder „0“.
-Wenn beide Eingänge auf „niedrig“ gesetzt sind, ist der Ausgang undefiniert (und entspricht der bevorzugten Position).
+Wenn beide Eingänge auf „niedrig“ gesetzt sind, sind beide Ausgänge Q und Q̅ gleich 1 – ein definierter, aber verbotener Zustand, da Q̅ nicht mehr das Inverse von Q ist.
+Gehen beide Eingänge danach gleichzeitig auf „hoch“ zurück, ist der Endzustand undefiniert: Er hängt davon ab, welches Gatter etwas schneller ist.
 Das klassische Flipflop ist auch bekannt als RS-Latch.
 
 [cols="a,a" width="100%"]

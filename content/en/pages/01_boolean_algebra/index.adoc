@@ -137,7 +137,7 @@ The laws of the boolean algebra are shown in the following table:
 
 | absorptions law   | \[p \land (p \lor q) = p\]                               | \[p \lor (p \land q) = p\]
 
-| distributive law  | \[p \land (q \lor r) = (p \land q) \lor (p \land r) = pq \lor pr\] |
+| distributive law  | \[p \land (q \lor r) = (p \land q) \lor (p \land r) = pq \lor pr\] | \[p \lor (q \land r) = (p \lor q) \land (p \lor r)\]
 
 | neutral elements  | \[p \land 1 = p\]                                        | \[p \lor 0 = p\]
 
@@ -163,7 +163,7 @@ The distributive law, again, is known from school. It implies that variables / o
 to be applied to all variables in the parenthesis.
 
 The law of neutral elements, again is something special to boolean algebra. The logic one is the correspondent to 'true',
-and so p and true equals 'true', so as the logic zero is 'false' and so p or false equals p.
+and so p and true equals p, so as the logic zero is 'false' and so p or false equals p.
 
 The complementary law implies, that to every element (variable) p there is a complementary element (variable) [overline]#p#,
 so that the conjunction results in a  logical zero while disjunction results in a logical one.
@@ -260,7 +260,7 @@ This circuit design is so simple it is even not possible to implement an inverte
 
 As you can see, this circuit is not too complicated - even laypeople in electronics should be able to identify the essential parts
 of - the inputs are connected to a diode, each. A diode is a simple semiconductor which acts as a one-way for electric current.
-Semiconductors are a group of materials (only silicon and germanium are useful here, due to their chemical properties),
+Semiconductors are a group of materials (for integrated circuits mostly silicon; germanium and compound semiconductors such as gallium arsenide are used as well),
 not really conductor but also no insulator. In fact the conductivity of the material is dependent on the deliberate introduction of impurities
 into their crystal lattice structure with elements of the fifth main group, for an n(egative)-doped material respectively of the third main group
 for a p(ositive)-doped material. This process is called doping. For the interested reader https://www.electrical4u.com/semiconductor-physics/[here]
@@ -325,12 +325,12 @@ As the name suggests a MOSFET is a transistor (or semiconductor) where the load 
 
 image:./mosfet_model.svg[width=500]
 
-The image above sketches the principal structure of a mosfet on the silicon. Source and drain are both connected to an own n-well, in the p-doped substrate,
-while the gate in between is isolated by a thin silicon dioxide layer. There is a forth connector 'bulk', leading to the substrate, in discrete MOSFETs connected to the source,
+The image above sketches the principal structure of a mosfet on the silicon. Source and drain are two heavily n-doped (n+) regions in the p-doped substrate,
+while the gate in between is isolated by a thin silicon dioxide layer. There is a fourth connector 'bulk', leading to the substrate, in discrete MOSFETs connected to the source,
 but for now this one is not relevant.
-There is a lot of complex physics behind the workings of a MOSFET all we want to know for now, is that when a voltage is applied to the gate, an electrical field is induced, 
-which creates a channel between source and drain and allows electrons to flow from source to drain. The higher the gate voltage the bigger  (wider) the channel, the more electrons 
-flowing (until a certain boundary of course). And if the gate voltage is zero, also the channel is non-existent.
+There is a lot of complex physics behind the workings of a MOSFET all we want to know for now, is that when the gate voltage exceeds a certain threshold voltage V~th~, the electrical field 
+creates a channel between source and drain and allows electrons to flow from source to drain. The higher the gate voltage the bigger  (wider) the channel, the more electrons 
+flowing (until a certain boundary of course). Below the threshold voltage - and in particular at a gate voltage of zero - there is no channel.
 
 image:./inverter_nmos.svg[width=500]
 
@@ -366,7 +366,7 @@ In the symbol the first task, the refreshing of the signal (level), is indicated
 [width="100%" cols="a,a"]
 |======
 | NMOS NAND | NMOS NOR
-|image:./nand_nmos.svg[width=200] | image:./nor_nmos.svg[width=500]
+|image:./nand_nmos.svg[width=200] | image:./nor_nmos.svg[width=300]
 | # transistor: 2 | # transistor: 2 
 |======
 
@@ -374,7 +374,7 @@ Now it becomes clear, why the inverse function of AND and OR on the gate level i
 Because you have to add an inverter circuit afterwards, increasing the transistor count.
 
 One big drawback of the implementation is the high power consumption caused by the pull-up resistor. Let us see if there is a way to
-solve that issue. What if there is transistor labeled PMOS with a complementary structure - p-wells on an n-doped substrate - to our
+solve that issue. What if there is transistor labeled PMOS with a complementary structure - p+ doped source and drain in an n-doped well (n-well) - to our
 up-to-now used NMOS circuit?
 
 When we use those instead the resistor for the pull-up path we can drastically reduce power dissipation. 
@@ -383,7 +383,7 @@ As you guess this technique, both types of transistor combined, exists and is na
 [width="100%" cols="a,a"]
 |======
 | CMOS NAND | CMOS NOR 
-|image:./nand_cmos.svg[width=250] | image:./nor_cmos.svg[width=500]
+|image:./nand_cmos.svg[width=250] | image:./nor_cmos.svg[width=375]
 | # transistor: 4 | # transistor: 4 
 |======
 
@@ -398,7 +398,7 @@ But we can also see the drawback of the CMOS technology: The number of transisto
 (complexer masks and layouts, more processing steps due to different types of transistors, nmos and pmos both on one wafer) and the integrated circuit as the end product.
 
 However the toolchain, the CMOS process and its related technologies are evolved and matured already since decades, so today it does not matter anymore, in fact
-recently Google even published the https://github.com/google/skywater-pdk[SkyWater Open Source PDK 130], a so-called Process Design Kit offering electrical engineers 
+in 2020 Google and SkyWater even published the https://github.com/google/skywater-pdk[SkyWater Open Source PDK 130], a so-called Process Design Kit offering electrical engineers 
 a tool(chain) to produce designs for Application Specific Integrated Circuits  which then can directly be manufactured using a 130nm process. 
 You can read more about it https://hackaday.com/2020/06/30/your-own-open-source-asic-skywater-pdf-plans-first-130-nm-wafer-in-2020/[here on Hackaday].
 

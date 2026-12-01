@@ -414,7 +414,8 @@ Echte Prozessoren treffen dieselbe Abwägung:
 * Der Cortex-M0+ hat überhaupt keinen Divisionsbefehl. Der RP2040 hat deshalb neben jedem seiner beiden Kerne einen Dividierer,
   der für eine 32-Bit-Division 8 Takte braucht.
 * Ein Desktop-Prozessor wie Intels Skylake multipliziert zwei 64-Bit-Zahlen mit einer Latenz von 3 Takten.
-  Eine 64-Bit-Division dauert je nach Werten zwischen etwa 35 und 89 Takten.
+  Eine 64-Bit-Division dauert je nach Werten zwischen etwa 35 und 89 Takten
+  (Messwerte von https://uops.info/html-instr/DIV_R64.html[uops.info]).
 
 [NOTE]
 Die Multiplikation ist überall schnell geworden, die Division nicht. Den Grund sieht man an unseren Schaltungen: Die Teilprodukte

@@ -41,7 +41,7 @@ Die ersten beiden Schritte sind für jeden Befehl gleich:
      Befehlsspeicher gesendet, der den Befehl liefert.
 
   2. Aus der Registerdatei werden ein oder zwei Register gelesen; die Registernummern stehen in den Feldern
-     des Befehls. `lw` und `addi` lesen nur ein Register (`rs1`), alle anderen Befehle unserer Teilmenge
+     des Befehls. `lw` liest nur ein Register (`rs1`) - ebenso das später ergänzte `addi` -, alle anderen Befehle unserer Teilmenge
      lesen zwei (`rs1` und `rs2`).
 
 Die nächsten Schritte hängen vom Befehlstyp ab, nutzen aber weiterhin dieselben Ressourcen.

@@ -28,11 +28,11 @@ However, as we see in the following calculation this does not work as expected:
 
 image:./addition_extended.svg[width="50%"]
 
-=== One complement
+=== Ones' complement
 
 As the previous approach does not fulfill the requirements let us introduce
-the one complement and two complement here.
-The one complement is just an inversion of every bit, independent from its significance.
+the ones' complement and the two's complement here.
+The ones' complement is just an inversion of every bit, independent from its significance.
 
 [role="image","../images/one-complement.svg",imgfmt="svg", width="70%"]
 \[ 
@@ -42,7 +42,7 @@ The one complement is just an inversion of every bit, independent from its signi
 \end{array}
 \]
 
-=== Two complement
+=== Two's complement
 
 However,as can be seen in the panel below, there is still a mismatch
 on addition. So, as a second step the inverted number is incremented by one.
@@ -61,7 +61,7 @@ we get the correct results.
 image:./one_and_two_complement.svg[width="100%"]
 
 === Overflow 
-As can be seen, in both cases, for one- and two-complement
+As can be seen, in both cases, for ones' and two's complement
 an arithmetic overflow is produced. 
 It is very dependent on the cpu achitecture how those are handled,
 but in every case you get the information as a flag (v) .
@@ -78,10 +78,10 @@ image:./fulladder_subtractor.svg[width="100%"]
 
 
 
-=== Overview table for the number range -7..+7
+=== Overview table for the number range -8..+7
  
 |==============================================================
-| decimal |binary | one complement | two complement
+| decimal | sign-magnitude | ones' complement | two's complement
 | +7 |    0111|     0111  | 0111                  
 | +6 |    0110|     0110  | 0110
 | +5 |    0101|     0101  | 0101
@@ -98,6 +98,7 @@ image:./fulladder_subtractor.svg[width="100%"]
 | -5 |    1101|     1010  | 1011
 | -6 |    1110|     1001  | 1010
 | -7 |    1111|     1000  | 1001
+| -8 |    -   |     -     | 1000
 |==============================================================
 
 // image:../images/how_does_cpu/digitcircle.svg[width="100%"]

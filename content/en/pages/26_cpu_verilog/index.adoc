@@ -442,7 +442,7 @@ ffb00113  // addi x2, x0, -5
 The negative number shows whether the comparison really is signed.
 . *A different program.* Change `program.hex` so that the CPU adds up the numbers from 1 to 10 and stores the sum (55)
   in memory[8]. You need one more register and one more `add`. The machine code can be built by hand with the formats
-  from link:/pages/15_RISC_V/[chapter 15], or with an assembler such as the one in the simulator Ripes.
+  from link:/pages/15_risc_v/[chapter 15], or with an assembler such as the one in the simulator Ripes.
 . *Break it on purpose.* Change bit 30 to bit 29 in the `alu_control` instance in `cpu.v`, or swap two inputs of a multiplexer.
   Which testbench finds the error? How quickly can you find it in the waveform?
   (Hint for bit 29: does our counter program contain a `sub`? A test can only find errors in what it actually uses.)

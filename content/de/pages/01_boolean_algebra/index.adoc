@@ -139,7 +139,7 @@ Die Gesetze der Booleschen Algebra sind in der folgenden Tabelle aufgeführt:
 
 | Absorptionsgesetz      | \[p \land (p \lor q) = p\]                                | \[p \lor (p \land q) = p\]
 
-| Distributivgesetz      | \[p \land (q \lor r) = (p \land q) \lor (p \land r) = pq \lor pr\] |
+| Distributivgesetz      | \[p \land (q \lor r) = (p \land q) \lor (p \land r) = pq \lor pr\] | \[p \lor (q \land r) = (p \lor q) \land (p \lor r)\]
 
 | Neutrale Elemente      | \[p \land 1 = p\]                                         | \[p \lor 0 = p\]
 
@@ -167,7 +167,7 @@ Das Distributivgesetz wiederum ist aus der Schule bekannt. Es besagt, dass Varia
 auf alle Variablen in der Klammer angewendet werden müssen.
 
 Das Gesetz der neutralen Elemente ist wiederum etwas Besonderes in der booleschen Algebra. Die logische Eins entspricht „wahr“,
-und daher sind p und wahr gleich „wahr“, ebenso wie die logische Null „falsch“ ist und daher p oder falsch gleich p ist.
+und daher ergibt p und wahr wieder p, ebenso wie die logische Null „falsch“ ist und daher p oder falsch gleich p ist.
 
 Das Komplementärgesetz impliziert, dass es zu jedem Element (Variable) p ein komplementäres Element (Variable) [overline]#p# gibt,
 so dass die Konjunktion zu einer  logischen Null führt, während die Disjunktion zu einer logischen Eins führt.
@@ -265,7 +265,7 @@ Dieser Schaltkreisentwurf ist so einfach, dass es nicht einmal möglich ist, ein
 Wie Sie sehen können, ist diese Schaltung nicht kompliziert – selbst Laien auf dem Gebiet der Elektronik sollten in der Lage sein,
 die wesentlichen Teile zu identifizieren – die Eingänge sind jeweils mit einer Diode verbunden. Eine Diode ist ein
 einfacher Halbleiter, der als Einweg-Strasse für elektrischen Strom fungiert.
-Halbleiter sind eine Gruppe von Materialien (hier sind aufgrund ihrer chemischen Eigenschaften nur Silizium und Germanium nützlich),
+Halbleiter sind eine Gruppe von Materialien (für integrierte Schaltungen vor allem Silizium; daneben werden Germanium und Verbindungshalbleiter wie Galliumarsenid verwendet),
 nicht wirklich leitfähig, aber auch kein Isolator. Tatsächlich hängt die Leitfähigkeit des Materials von der beabsichtigten Verunreinigung
 seiner Kristallgitterstruktur mit Elementen der fünften Hauptgruppe ab, bei einem n(egativ)-dotierten Material bzw.
 der dritten Hauptgruppe
@@ -343,14 +343,14 @@ elektrischen Feldes gesteuert werden kann, das am Gate-Eingang erzeugt wird
 
 image:./mosfet_model.svg[width=500]
 
-Das obige Bild skizziert die Hauptstruktur eines MOSFET auf dem Silizium. Source und Drain sind beide mit einem eigenen n-Wannen-Substrat verbunden,
+Das obige Bild skizziert die Hauptstruktur eines MOSFET auf dem Silizium. Source und Drain sind zwei stark n-dotierte (n+) Gebiete im p-dotierten Substrat,
 während das dazwischenliegende Gate durch eine dünne Siliziumdioxidschicht isoliert ist. Es gibt einen vierten Anschluss,
 „Bulk“, der zum Substrat führt, in diskreten MOSFETs, die mit der Source verbunden sind, aber im Moment ist dieser nicht relevant.
 Hinter der Funktionsweise eines MOSFET steckt eine Menge komplexer Physik. Alles, was wir im Moment wissen wollen, ist,
-dass beim Anlegen einer Spannung an das Gate ein elektrisches Feld induziert wird,
-das einen Kanal zwischen Source und Drain erzeugt und den Elektronenfluss von Source zu Drain ermöglicht.
+dass das elektrische Feld, sobald die Gatespannung eine bestimmte Schwellenspannung V~th~ überschreitet,
+einen Kanal zwischen Source und Drain erzeugt und den Elektronenfluss von Source zu Drain ermöglicht.
 Je höher die Gatespannung, desto größer  (breiter) der Kanal, desto mehr Elektronen
-fließen (natürlich bis zu einer bestimmten Grenze). Und wenn die Gate-Spannung Null ist, ist auch der Kanal nicht vorhanden.
+fließen (natürlich bis zu einer bestimmten Grenze). Unterhalb der Schwellenspannung - und insbesondere bei einer Gatespannung von null - gibt es keinen Kanal.
 
 image:./inverter_nmos.svg[width=500]
 
@@ -394,7 +394,7 @@ die eigentliche Invertierungsfunktion kennzeichnet.
 [width="100%" cols="a,a"]
 |======
 | NMOS NAND | NMOS NOR
-|image:./nand_nmos.svg[width=200] | image:./nor_nmos.svg[width=500]
+|image:./nand_nmos.svg[width=200] | image:./nor_nmos.svg[width=300]
 | # transistor: 2 | # transistor: 2
 |======
 
@@ -403,8 +403,8 @@ Weil man anschließend eine Inverterschaltung hinzufügen muss, wodurch sich die
 
 Ein großer Nachteil der Implementierung ist der hohe Stromverbrauch, der durch den Pull-up-Widerstand verursacht wird.
 Schauen wir uns an, ob es eine Möglichkeit gibt, dieses Problem zu lösen.
-Was wäre, wenn es einen Transistor mit der Bezeichnung PMOS mit einer komplementären Struktur gäbe – p-Wannen auf einem
-n-dotierten Substrat – für unsere  bisher verwendete NMOS-Schaltung?
+Was wäre, wenn es einen Transistor mit der Bezeichnung PMOS mit einer komplementären Struktur gäbe – p+-dotierte Source und Drain in einer
+n-dotierten Wanne (n-Wanne) – für unsere  bisher verwendete NMOS-Schaltung?
 
 Wenn wir diese anstelle des Widerstands für den Pull-up-Pfad verwenden, können wir die Verlustleistung drastisch reduzieren.
 Wie Sie sich denken können, gibt es diese Technik, bei der beide Transistortypen kombiniert werden, und sie wird CMOS
@@ -413,7 +413,7 @@ Wie Sie sich denken können, gibt es diese Technik, bei der beide Transistortype
 [width="100%" cols="a,a"]
 |======
 | CMOS NAND | CMOS NOR
-|image:./nand_cmos.svg[width=250] | image:./nor_cmos.svg[width=500]
+|image:./nand_cmos.svg[width=250] | image:./nor_cmos.svg[width=375]
 | # Transistor: 4 | # Transistor: 4
 |======
 
@@ -430,7 +430,7 @@ was den Aufwand und die Komplexität des Herstellungsprozesses erhöht
 einem Wafer) und der integrierten Schaltung als Endprodukt.
 
 Die Toolchain, der CMOS-Prozess und die damit verbundenen Technologien sind jedoch bereits seit Jahrzehnten weiter-
-entwickelt und ausgereift, sodass dies heute keine Rolle mehr spielt. Tatsächlich hat Google kürzlich sogar das
+entwickelt und ausgereift, sodass dies heute keine Rolle mehr spielt. Tatsächlich haben Google und SkyWater 2020 sogar das
 https://github.com/google/skywater-pdk[SkyWater Open Source PDK 130] veröffentlicht, ein sogenanntes Process Design Kit,
 das Elektrotechnikern eine Tool (Chain) zur Verfügung stellt, um Designs für anwendungsspezifische integrierte
 Schaltkreise (ASICS)  zu erstellen, die dann direkt mit einem 130-nm-Prozess hergestellt werden können.

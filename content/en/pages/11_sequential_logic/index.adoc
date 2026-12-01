@@ -16,7 +16,7 @@ menu:
 == Sequential Logic
 
 Complementary to Combinatorial logic, sequential logic contains some type of memory,
-making the behaviour state-dependent. We need to feed it a clock signal.
+making the behaviour state-dependent. Synchronous sequential circuits additionally need a clock signal.
 
 image:./sequential_logic.svg[width=50%]
 
@@ -24,8 +24,8 @@ image:./sequential_logic.svg[width=50%]
 There are two different types of finite automata in the digital logic.
 Those are:
 
-. The mealy automata, which is dependent on the input and the state
-. The moore automata, which is only dependent on the state
+. The Mealy automaton, whose output depends on the input and the state
+. The Moore automaton, whose output depends only on the state
 
 image:./mealy_logic.svg[width=50%]
 image:./moore_logic.svg[width=50%]

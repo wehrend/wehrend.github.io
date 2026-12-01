@@ -42,9 +42,8 @@ image:./alu_symbol.svg[width="100%"]
 === A 1-bit ALU cell 
 To keep things simple we implement an ALU for 1 bit,
 which then can be adapted to every bitwidth simply 
-by repitition. We introduce an implementation designed
-by Hennessey and Peterson, quoted from the popular book
-Computer Organization and Design (RISC-V) Edition by Hennessey and Patterson.
+by repetition. We introduce the implementation from the popular book
+Computer Organization and Design (RISC-V Edition) by Patterson and Hennessy.
 
 image:./1bit_alu_cell.svg[width="80%"]
 
@@ -127,7 +126,7 @@ image:./alu_array_with_zero.svg[width="60%"]
 
 The last 1-bit ALU cell in the chain has another output 'overflow', to indicate an overflow
 of the addition of two integer values. 
-The encourages the inclined reader to derive the truth table and circuit as an exercise.
+The author encourages the inclined reader to derive the truth table and circuit as an exercise.
 
 //But instead of the propagated solution from Henessey and Patterson,
 //the author wants introduce an alternative implementation 
@@ -237,7 +236,7 @@ image:./demultiplexer_principle.svg[width="75%"]
 === Multiplexer in complementary Pass-Transistor Logic
 
 We show and implement the multiplexer in pass-transistor-logic,
-as this is the most resource-efficient design...
+as it needs fewer transistors than a multiplexer built from static CMOS gates.
 
 image:./mux_ptl.svg[width="65%"]
 

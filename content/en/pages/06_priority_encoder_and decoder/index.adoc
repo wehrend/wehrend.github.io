@@ -47,7 +47,7 @@ First of all, what is a priority encoder? And for what is  it used? This we can 
 
 === Karnaugh maps for Y_2, Y_1 and Y_0
 
-image:./karnaugh_maps.svg[test]
+image:./karnaugh_maps.svg[Karnaugh maps]
 
 [role="image","./y2.svg",imgfmt="svg", width="75%"]
 \[Y_2 = I_7 + I_6 + I_5 + I_4\]
@@ -65,7 +65,7 @@ image:./karnaugh_maps.svg[test]
 
 image:./sn74hc148.png[74hc148]
 
-== Combinatorics and Priority decoder
+== Combinatorics and the 3-to-8 decoder
 
 
 
@@ -83,7 +83,7 @@ image:./sn74hc148.png[74hc148]
 |================
 
 
-image:./karnaugh_map_decoder.svg[test]
+image:./karnaugh_map_decoder.svg[Karnaugh map decoder]
 
 
 The 74HC138 has active-low outputs; exactly one output goes low for each address (when enabled).
@@ -96,7 +96,7 @@ The 74HC138 has active-low outputs; exactly one output goes low for each address
 |=====
 
 
-== Cascaded combinatorics and Priority encoder
+== Cascading priority encoders
 
 image:./cascaded_table.png[size="1550px"]
 
@@ -112,7 +112,7 @@ We can see from the table that each block along the diagonal ones fulfills the s
 | 2-3   |  0   |  0    |  0    |  1    |  *    |  1    |  0  |  1
 | 4-7   |  0   |  0    |  1    |  *    |  *    |  1    |  1  |  0
 | 8-F   |  0   |  1    |  *    |  *    |  *    |  1    |  1  |  1
-| 10-1  |  1   |  *    |  *    |  *    |  *    |  1    |  *  |  *
+| 10-1F |  1   |  *    |  *    |  *    |  *    |  1    |  *  |  *
 |================
 
 

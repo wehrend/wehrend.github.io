@@ -31,7 +31,7 @@ image:./addition_extended.svg[width=300]
 === Einerkomplement
 
 Da der vorherige Ansatz die Anforderungen nicht erfüllt, wollen wir
-hier das Einerkomplement und das Zweikomplement einführen.
+hier das Einerkomplement und das Zweierkomplement einführen.
 Das Einerkomplement ist einfach eine Inversion jedes Bits, unabhängig von seiner Bedeutung.
 
 [role="image","../images/one-complement.svg",imgfmt="svg", width="70%"]
@@ -75,10 +75,10 @@ image:./fulladder_subtractor.svg[width=600]
 
 
 
-=== Übersichtstabelle für den Zahlenbereich -7..+7
+=== Übersichtstabelle für den Zahlenbereich -8..+7
 
 |==============================================================
-| dezimal |binär | ein Komplement | zwei Komplemente
+| dezimal | Betrag und Vorzeichen | Einerkomplement | Zweierkomplement
 | +7 | 0111| 0111 | 0111
 | +6 | 0110| 0110 | 0110
 | +5 | 0101| 0101 | 0101
@@ -89,12 +89,13 @@ image:./fulladder_subtractor.svg[width=600]
 | +0 | 0000| 0000 | 0000
 | -0 | 1000| 1111 | -
 | -1 | 1001| 1110 | 1111
-| - 2 | 1010| 1101 | 1110
+| -2 | 1010| 1101 | 1110
 | -3 | 1011| 1100 | 1101
 | -4 | 1100| 1011 | 1100
 | -5 | 1101| 1010 | 1011
 | -6 | 1110| 1001 | 1010
 | -7 | 1111| 1000 | 1001
+| -8 | - | - | 1000
 |==============================================================
 
 // image: . ./images/how_does_cpu/digitcircle.svg[width=„100%“]

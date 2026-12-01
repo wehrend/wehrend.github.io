@@ -442,7 +442,7 @@ ffb00113  // addi x2, x0, -5
 Die negative Zahl zeigt, ob der Vergleich wirklich vorzeichenbehaftet ist.
 . *Ein anderes Programm.* Ändere `program.hex` so, dass die CPU die Zahlen von 1 bis 10 aufsummiert und die Summe (55)
   in memory[8] ablegt. Du brauchst dafür ein Register und ein `add` mehr. Den Maschinencode kannst du von Hand mit den Formaten
-  aus link:/de/pages/15_RISC_V/[Kapitel 15] erstellen oder mit einem Assembler, etwa dem im Simulator Ripes.
+  aus link:/de/pages/15_risc_v/[Kapitel 15] erstellen oder mit einem Assembler, etwa dem im Simulator Ripes.
 . *Absichtlich kaputt machen.* Ändere in `cpu.v` bei der Instanz von `alu_control` Bit 30 in Bit 29, oder vertausche zwei Eingänge eines Multiplexers.
   Welche Testbench findet den Fehler? Wie schnell findest du ihn in der Waveform?
   (Tipp zu Bit 29: Enthält unser Zählprogramm ein `sub`? Ein Test kann nur Fehler in dem finden, was er auch benutzt.)

@@ -17,7 +17,7 @@ menu:
 == XOR
 
 As there are a lot of important applications for the exclusive-or (XOR) operation
-it is dedicated an own blog post. Two of the most important are:
+it is dedicated an own blog post. Some of the most important are:
 
 - XOR operations are often used in a Linear Feedback Shift Registers (LFSR). 
 LFSR are a crucial step  in scrambler / descrambler respectively, 
@@ -55,7 +55,7 @@ image:./xor_symbol.svg[width=250]
 
 == Some Applications
 
-=== Linear Feedback Shift Register (LSFR)
+=== Linear Feedback Shift Register (LFSR)
 As described above XOR gates are used in Linear Feedback Shift Registers (LFSR).
 LFSR are often used for test pattern generation.
 The author selected a simple example of a 3-bit LFSR found in a 
@@ -67,7 +67,8 @@ image:./lfsr.svg[width=800]
 For this example we need to take a big leap and enter the area of sequential circuits.
 These are circuits which make use of feedback. The chosen example generates pseudo-random 
 test patterns according to the table below. The registers are feed with the seed value 111,
-after 8 clock cycles the patterns repeat again.
+after 7 clock cycles the pattern repeats. FF1 receives FF2 ⊕ FF3, so the register runs through all
+7 states except 000 - the maximum for 3 bits (with 000 it would remain stuck at 000).
 Of course real test pattern generators have a much higher bit width.
 
 [width="50%"]
@@ -77,11 +78,10 @@ Of course real test pattern generators have a much higher bit width.
 | 1    | 0   |  1 | 1
 | 2    | 0   |  0 | 1  
 | 3    | 1   |  0 | 0 
-| 4    | 1   |  0 | 0
-| 5    | 0   | 1  | 0
-| 6    | 1   | 0  | 0
-| 7    | 1   | 1  | 0
-| 8    | 1   | 1  | 1
+| 4    | 0   |  1 | 0
+| 5    | 1   | 0  | 1
+| 6    | 1   | 1  | 0
+| 7    | 1   | 1  | 1
 |================
 
 === Half adder
