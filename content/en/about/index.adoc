@@ -2,26 +2,33 @@
 title: About
 slug: about
 date: 2020-12-12
+lastmod: 2026-12-01
 BookHidden: true
 overview: true
 ---
 
-A simple static blog meant for writing about topics like electronics & computation and - maybe - philosophy.
+== About this site
 
-'''
+_Bits & pieces_ is a learning blog about electronics, digital logic and computer architecture, plus DIY synthesizers
+and software development. Here you will find:
 
-Dear reader of my humble blog , I am Sven Wehrend, a scanner personality born 1987,
-interested in a wide range of different topics reaching from technology over psychology to spirituality.
+* an *electronics course* from Ohm's law to the operational amplifier,
+* *"How does a CPU work?"*, from the logic gate to your own processor on an FPGA,
+* a *C++ course* built around a small synthesizer application,
+* the *synth blog* with patches, circuit simulations and self-built Eurorack modules,
+* the *web blog* with notes from software development.
 
-I studied Computer Engineering at the HTW Berlin (Bachelor) and TU Berlin (Master).
+== About me
 
-'''
+I am Sven Wehrend, born 1987, a scanner personality with interests ranging from technology over psychology to
+spirituality. I studied Computer Engineering at HTW Berlin (Bachelor) and TU Berlin (Master) and work in Berlin
+as a fullstack and backend developer with Python/Odoo and React/TypeScript.
 
-legal notice and address:
-Sven Wehrend
-Eythstrasse 20
-12105 Berlin
+In my spare time I like building things that make sound: a modular synthesizer in the browser and a vocoder based
+on the RP2040. These and other projects, such as Odoo modules and the Hugo theme _hugo-cards_, are shown in my
+https://wehrend.github.io/portfolio/[portfolio].
 
-email: sven.wehrend[at]gmail.com
+I am open to new positions and projects, in Berlin or remote. If you have something that fits, feel free to get
+in touch.
 
-
+Contact and legal notice: see link:/impressum/[Impressum].

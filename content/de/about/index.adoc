@@ -1,26 +1,33 @@
 ---
-title: About
+title: "Über"
 slug: about
 date: 2020-12-12
+lastmod: 2026-12-01
 overview: true
 ---
 
-Ein einfaches, statisches Blog, in dem ich über Themen wie Elektronik & Computer und - vielleicht - Philosophie schreibe.
+== Über diese Seite
 
-'''
-Lieber Leser meines bescheidenen Blogs, ich bin Sven Wehrend, eine 1987 geborene Scanner-Persönlichkeit, die sich für ein breites Spektrum an verschiedenen Themen interessiert, das von Technik über Psychologie bis hin zu Spiritualität reicht.
+_Bits & pieces_ ist ein Lernblog über Elektronik, digitale Logik und Rechnerarchitektur, dazu Synthesizer-Selbstbau
+und Softwareentwicklung. Hier finden Sie:
 
-Ich habe Technische Informatik an der HTW Berlin (Bachelor) und der TU Berlin (Master) studiert.
+* einen *Elektronik-Kurs* vom Ohmschen Gesetz bis zum Operationsverstärker,
+* *„Wie funktioniert eine CPU?“*, vom Logikgatter bis zum eigenen Prozessor auf dem FPGA,
+* einen *C++-Kurs* anhand einer kleinen Synthesizer-Anwendung,
+* den *Synth-Blog* mit Patches, Schaltungssimulationen und selbst gebauten Eurorack-Modulen,
+* den *Web-Blog* mit Notizen aus der Softwareentwicklung.
 
-'''
+== Über mich
 
-Impressum und Addresse:
-Sven Wehrend
-Eythstrasse 20
-12105 Berlin
+Ich bin Sven Wehrend, Jahrgang 1987, eine Scanner-Persönlichkeit mit Interessen von Technik über Psychologie bis
+zur Spiritualität. Ich habe Technische Informatik an der HTW Berlin (Bachelor) und der TU Berlin (Master) studiert
+und arbeite in Berlin als Fullstack- und Backend-Entwickler mit Python/Odoo und React/TypeScript.
 
-Email: sven.wehrend[at]gmail.com
+In meiner freien Zeit baue ich am liebsten Dinge, die Töne machen: einen modularen Synthesizer im Browser und einen
+Vocoder auf Basis des RP2040. Diese und weitere Projekte, etwa Odoo-Module und das Hugo-Theme _hugo-cards_, zeige ich
+in meinem https://wehrend.github.io/portfolio/[Portfolio].
 
+Ich bin offen für neue Stellen und Projekte, in Berlin oder remote. Wenn Sie etwas Passendes haben, schreiben Sie
+mir gerne.
 
-Übersetzt mit DeepL.com (kostenlose Version)
-
+Kontakt und Anbieterkennzeichnung: siehe link:/de/impressum/[Impressum].

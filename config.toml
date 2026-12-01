@@ -74,6 +74,16 @@ timeZone = "Europe/Berlin"
   name = "Download Archive"
   url = "/downloads"
   weight = 24
+
+[[languages.en.menu.after]]
+  name = "Legal notice (Impressum)"
+  url = "/impressum/"
+  weight = 90
+
+[[languages.en.menu.after]]
+  name = "Privacy policy"
+  url = "/privacy/"
+  weight = 91
 #
 #
 #[[languages.en.menu.before]]
@@ -103,6 +113,16 @@ timeZone = "Europe/Berlin"
   name = "Download Archiv"
   url = "/downloads"
   weight = 24
+
+[[languages.de.menu.after]]
+  name = "Impressum"
+  url = "/de/impressum/"
+  weight = 90
+
+[[languages.de.menu.after]]
+  name = "Datenschutz"
+  url = "/de/privacy/"
+  weight = 91
 #
 #[[languages.de.menu.before]]
 #  name = "Web-Blog"

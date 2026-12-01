@@ -1,0 +1,52 @@
+---
+title: "Datenschutzerklärung"
+slug: privacy
+date: 2026-12-01
+bookHidden: true
+---
+
+== Verantwortlicher
+
+Sven Wehrend, Eythstraße 20, 12105 Berlin +
+E-Mail: sven.wehrend[at]gmail.com
+
+== Kurz gesagt
+
+Diese Seite setzt keine Cookies, verwendet kein Tracking und keine Analyse-Werkzeuge und lädt keine Inhalte
+von fremden Servern (keine externen Schriften, Skripte oder eingebetteten Videos). Personenbezogene Daten
+verarbeitet nur der Hoster, wenn Sie eine Seite aufrufen, und ich, wenn Sie mir eine E-Mail schreiben.
+
+== Hosting bei GitHub Pages
+
+Diese Seite wird bei GitHub Pages gehostet, einem Dienst der GitHub, Inc. (USA). Beim Aufruf einer Seite
+protokolliert GitHub Ihre IP-Adresse zu Sicherheitszwecken, unabhängig davon, ob Sie bei GitHub angemeldet sind
+(https://docs.github.com/de/pages/getting-started-with-github-pages/what-is-github-pages[GitHub-Dokumentation]).
+GitHub kann diese Daten in den USA verarbeiten und stützt sich für solche Übermittlungen auf die
+Standardvertragsklauseln der EU-Kommission. Einzelheiten:
+https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement[Allgemeine Datenschutzerklärung von GitHub].
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein berechtigtes Interesse an einer sicheren und zuverlässigen
+Bereitstellung dieser Website.
+
+== Kontakt per E-Mail
+
+Wenn Sie mir eine E-Mail schreiben, verwende ich Ihre Adresse und Nachricht nur, um Ihnen zu antworten.
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Beantwortung Ihrer Anfrage). Ich lösche die Korrespondenz,
+sobald sie nicht mehr erforderlich ist, sofern keine gesetzlichen Aufbewahrungspflichten bestehen.
+
+== Externe Links
+
+Links zu anderen Websites sind gewöhnliche Links; bevor Sie darauf klicken, werden keine Daten an diese Seiten
+übertragen. Sobald Sie einem Link folgen, gilt die Datenschutzerklärung der jeweiligen Seite.
+
+== Ihre Rechte
+
+Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung
+der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage
+von Art. 6 Abs. 1 lit. f (Art. 21). Schreiben Sie mir dazu einfach eine E-Mail.
+
+Außerdem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, zum Beispiel bei der
+Berliner Beauftragten für Datenschutz und Informationsfreiheit
+(https://www.datenschutz-berlin.de[datenschutz-berlin.de]).
+
+Siehe auch das link:/de/impressum/[Impressum].

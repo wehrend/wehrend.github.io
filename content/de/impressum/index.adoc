@@ -1,0 +1,30 @@
+---
+title: "Impressum"
+slug: impressum
+date: 2026-12-01
+bookHidden: true
+---
+
+== Angaben gemäß § 5 DDG
+
+Sven Wehrend +
+Eythstraße 20 +
+12105 Berlin
+
+== Kontakt
+
+E-Mail: sven.wehrend[at]gmail.com
+
+== Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
+
+Sven Wehrend +
+Eythstraße 20 +
+12105 Berlin
+
+== Haftung für Links
+
+Diese Seite enthält Links zu externen Websites. Auf deren Inhalte habe ich keinen Einfluss und kann dafür keine
+Gewähr übernehmen; verantwortlich ist der jeweilige Anbieter oder Betreiber. Werden mir Rechtsverletzungen
+bekannt, entferne ich den betreffenden Link umgehend.
+
+Siehe auch die link:/de/privacy/[Datenschutzerklärung].
