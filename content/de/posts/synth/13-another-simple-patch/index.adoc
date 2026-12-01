@@ -12,9 +12,9 @@ diesmal mit dem SEM-Filter von Oberheim, umgesetzt im Doepfer-Modul
 A-106-5.
 Außerdem verwenden wir zwei A-110-Oszillatormodule (einen Standard, einen Basic) und den LFO.
 
-image:./lfo_sem_patch.jpg[SEM-Patch]
+image:./sem_patch.jpg[SEM-Patch]
 
-link:./lfo_sem_patch.mp4[SEM-Patch Video]
+link:./sem_patch.m4a[SEM-Patch Audio]
 
 Bis heute habe ich nicht den richtigen Audiorecorder gefunden und nehme mit dem Smartphone auf,
 deshalb ist die Klangqualität eher schlecht. Ich suche noch nach der idealen Aufnahme-Hardware.

@@ -226,3 +226,66 @@ timeZone = "Europe/Berlin"
   name = "Today I Learned"
   url = "/til/"
   weight = 12
+# Content mounts (Hugo does not follow symlinks).
+# As soon as any content mount is defined, the language folders must be mounted explicitly.
+[module]
+  [[module.mounts]]
+    source = "content/en"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["en"]
+  [[module.mounts]]
+    source = "content/de"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+
+  # German posts that share their media (images, video, audio) with the English post
+  [[module.mounts]]
+    source = "content/en/posts/synth/05-pocket-operator-modular-400"
+    target = "content/posts/synth/05-pocket-operator-modular-400"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/synth/09-eurorack-modular"
+    target = "content/posts/synth/09-eurorack-modular"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/synth/11-more-patch-ideas"
+    target = "content/posts/synth/11-more-patch-ideas"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/synth/13-another-simple-patch"
+    target = "content/posts/synth/13-another-simple-patch"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/synth/14-another-small-patch"
+    target = "content/posts/synth/14-another-small-patch"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/synth/15-jam-session"
+    target = "content/posts/synth/15-jam-session"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/synth/16-noise-floor"
+    target = "content/posts/synth/16-noise-floor"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]
+  [[module.mounts]]
+    source = "content/en/posts/web/00-setting-up-nikola"
+    target = "content/posts/web/00-setting-up-nikola"
+    files = ["! index.*"]
+    [module.mounts.sites.matrix]
+      languages = ["de"]

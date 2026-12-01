@@ -14,13 +14,13 @@ Außerdem verwenden wir zwei LFO-Module...
 
 image:./lfo_sem_patch.jpg[LFO SEM Patch ]
 
-link:./lfo_sem_patch.mp4[LFO SEM Patch video]
+link:./lfo_sem_patch.m4a[LFO-SEM-Patch Audio]
 
 image:./lfo_sem_patch2-3.jpg[LFO SEM Patch ]
 
-link:./lfo_sem_patch2.mp4[LFO SEM Patch video 2]
+link:./lfo_sem_patch2.m4a[LFO-SEM-Patch Audio 2]
 
-link:./lfo_sem_patch3.mp4[LFO SEM Patch video 3]
+link:./lfo_sem_patch3.m4a[LFO-SEM-Patch Audio 3]
 
 Bis heute habe ich nicht den richtigen Audiorecorder gefunden und nehme mit dem Smartphone auf,
 deshalb ist die Klangqualität eher schlecht. Ich suche noch nach der idealen Aufnahme-Hardware.

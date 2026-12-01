@@ -4,27 +4,28 @@ date: 2023-04-29
 tags: ["audio", "Synth"]
 draft: false
 type: blog
+aliases: ["/posts/synth/06-pocket-operator-modular-400/"]
 ---
 
-Ein analoger modularer Synthesizer war schon immer mein Traum, letzte Woche habe ich mir diesen Traum erfüllt
-und den Pocket Operator Modular 400 von der schwedischen Firma Teenage Engineering bestellt.
-Wie bei den Möbeln der anderen beliebten schwedischen Firma muss man ihn erst selbst zusammenbauen,
-bevor man damit einen Ton erzeugen kann. Das hat etwa 3 bis 4 Stunden gedauert. Aber es hat sich gelohnt.
+An analog modular synthesizer has always been my dream. Last week I made it come true
+and ordered the Pocket Operator Modular 400 from the Swedish company Teenage Engineering.
+Just like the furniture of that other popular Swedish company, you have to assemble it yourself
+before it makes a sound. That took about 3 to 4 hours. But it was worth it.
 
 
 '''
 
-Hier sind einige Patch-Ideen. Im ersten Beispiel mischen wir einfach die Ausgänge aller
-3 Oszillatoren zusammen und steuern den Sinusoszillator mit dem Dreieckausgang des
-LFO und die Impulsbreite des Rechteckoszillators mit dem LFO-Rechteck.
+Here are some patch ideas. In the first example we simply mix the outputs of all
+3 oscillators and control the sine oscillator with the triangle output of the
+LFO and the pulse width of the square oscillator with the LFO square.
 
-. Mixer-Ausgang -> Lautsprecher rechts.
-. Sinus-Ausgang -> Mixer 3.
-. Sägezahn-Ausgang -> Mixer 2.
-. Rechteck-Ausgang -> Mixer 1.
-. Sinus-Ausgang -> Sägezahn FM.
-. LFO Dreieck -> Sinus-Steuerung.
-. LFO Rechteck -> Rechteck-PWM
+. mixer output -> speaker right
+. sine output -> mixer 3
+. saw output -> mixer 2
+. square output -> mixer 1
+. sine output -> saw FM
+. LFO triangle -> sine control
+. LFO square -> square PWM
 
 image:./pom400_patch_idea.jpg[POM 400]
 
@@ -42,33 +43,33 @@ image:./plong_plong_plong.jpg[Plong...]
 
 link:./plong_plong_plong.mp4[Plong... Video]
 
-(Ich entschuldige mich für die schlechte Video- und Tonqualität, die Einrichtung
-wird verbessert.) Das Schöne an modularen Synthesizern ist, dass sie
-den traditionellen Signalweg von spannungsgesteuertem Oszillator (VCO), spannungsgesteuertem Filter (VCF) und spannungsgesteuertem Verstärker (VCA) durchbrechen und
-es ermöglichen, dass die gesamte Kreativität in experimentellen Aufbauten gipfelt.
+(I apologize for the poor video and sound quality, the setup
+will be improved.) The beauty of modular synthesizers is that they
+break up the traditional signal path of voltage-controlled oscillator (VCO), voltage-controlled filter (VCF) and voltage-controlled amplifier (VCA) and
+let all your creativity culminate in experimental setups.
 
-Mit dem Zufallsmodul können wir ein Signal vom Eingang abtasten und halten. Sein Begleiter ist das Rauschmodul.
-Wir speisen den Sägezahnausgang in den Eingang des Zufallsmoduls ein.
+With the random module we can sample and hold a signal from the input. Its companion is the noise module.
+We feed the saw output into the input of the random module.
 
 image:./beep_bleep.jpg[Beep,bleep...]
 
 link:./beep_bleep.mp4[Beep,bleep... Video]
 
-'''.
+'''
 
- Sinus-Ausgang -> Lautsprecher rechts.
- Hüllkurvenausgang -> Sinustaste.
- LFO-Rechteck -> Hüllkurven-Trigger.
- LFO-Rechteck -> Sinus fm
+. sine output -> speaker right
+. envelope output -> sine key
+. LFO square -> envelope trigger
+. LFO square -> sine FM
 
 
 image:./sweeping_sinus.jpg[Sweeping Sinus...]
 
 link:./sweeping_sinus.mp4[Sweeping Sinus... Video]
 
-Wir können das Setup erweitern, indem wir den Sequenzer verwenden und den Filter nutzen. Denn
-das Schöne an modularen Synthesizern ist, dass der Filter nicht nur in Signalpfaden, sondern
-auch in Steuerpfaden verwendet werden kann ;-) ..
+We can extend the setup by using the sequencer and the filter. Because
+the beauty of modular synthesizers is that the filter can be used not only in signal paths but
+also in control paths ;-)
 
- Filterausgang -> Sinussteuerung.
- Sequenzerausgang -> Filtereingang
+. filter output -> sine control
+. sequencer output -> filter input
