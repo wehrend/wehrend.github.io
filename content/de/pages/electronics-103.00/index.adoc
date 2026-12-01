@@ -98,11 +98,9 @@ Dadurch entsteht ein **n-Typ** (negatives) Halbleitermaterial.
 [cols="2"]
 |===
 a| Beispiele für fünfwertige Donorelemente (Gruppe V): +
-    - Stickstoff (N) +
     - Phosphor (P) +
     - Arsen (As) +
     - Antimon (Sb) +
-    - Wismut (Bi) +
 a| image:./covalent_bonding_As.svg[width="350px"]
 |===
 
@@ -147,7 +145,7 @@ Wie wir sehen können, wird nur eine Hälfte der Sinuswelle verwendet...
 
 link:./half_wave_rectifier.asc[Halbwellen-Gleichrichter – LTspice-Datei]
 
-Unten sehen Sie denselben Schaltkreis, jedoch mit einem Kondensator zur Beseitigung der Welligkeit...
+Unten sehen Sie denselben Schaltkreis, jedoch mit einem Kondensator zur Glättung (Verringerung) der Welligkeit...
 image:./half_wave_rectifier_with_C.png[Halbwellen-Gleichrichter mit C]
 
 link:./half_wave_rectifier_with_C.asc[Halbwellen-Gleichrichter mit Kondensator – LTspice-Datei]
@@ -357,7 +355,7 @@ a| image:./transistor_pnp_schema.svg[width="400px"]
 Es gibt unzählige Anwendungsmöglichkeiten für BJT sowohl als Schalter als auch als Verstärker – im Folgenden
 wollen wir nur die wichtigsten Anwendungen (beider Typen) betrachten.
 Im folgenden Beispiel fungiert er als Verstärker. Wir verwenden ihn aber auch für Logikschaltungen, wie
-https://wehrend.github.io/pages/01_boolean_algebra/[hier] gezeigt.
+https://wehrend.github.io/de/pages/01_boolean_algebra/[hier] gezeigt.
 
 image:./the_simple_circuit.svg[width="500px"]
 
@@ -377,7 +375,7 @@ Eine weitere geeignete Methode ist die Verwendung einer negativen Rückkopplung.
 Wenn ein Teil der Ausgangsspannung zum Eingang eines Verstärkers zurückgeführt wird,
 spricht man von Rückkopplung.  Eine Rückkopplung in Phase wird als „positive Rückkopplung” bezeichnet;
 in diesem Fall wird das zurückgeführte Ausgangssignal zum Eingangssignal addiert,
-was zu einer Selbsterregung (Resonanz) führt. Eine Rückkopplung in Gegenphase wird als negative Rückkopplung bezeichnet;
+was zu einer Selbsterregung (Schwingung) führt. Eine Rückkopplung in Gegenphase wird als negative Rückkopplung bezeichnet;
 in diesem Fall hebt die zurückgeführte Ausgangsspannung einen Teil der Eingangsspannung auf. In Bezug
 auf die Größe des Ausgangssignals wirkt die negative Rückkopplung daher als eine signifikante
 Verringerung der Verstärkung (ein reduziertes Eingangssignal führt zu einem entsprechend kleineren Ausgangssignal).
@@ -388,7 +386,8 @@ Diese negative Rückkopplung hat einen Nachteil, aber mehrere große Vorteile ge
  Wir erzielen eine geringere Verstärkung, verwenden aber eine weitaus bessere Verstärkerschaltung – größere Bandbreite, geringerer
 Verzerrungsfaktor...
 
-Die Werte für diesen Rückkopplungswiderstand sollten zwischen 30 und 70 kOhm liegen...
+Der Wert dieses Rückkopplungswiderstands hängt vom Arbeitspunkt der Stufe ab (Versorgungsspannung, Kollektor- und Basiswiderstände);
+am besten bestimmt man ihn mit einer Simulation, z. B. in LTspice.
 
 == BJT als Schalter
 
@@ -548,9 +547,9 @@ a|
 Je nach Schaltung hat der transistorbasierte Verstärker unterschiedliche Eigenschaften, wie in der
 nachstehenden Tabelle dargestellt...
 Um den Verstärkungsfaktor einer Schaltung zu berechnen, werden die dynamische Eingangsimpedanz (Wechselstrom) stem:[r_{BE} = h_{11}]
-und die dynamische Ausgangsimpedanz stem:[r_{CE}= 1: h_22] sowie die Wechselstromverstärkung stem:[\beta = h_{21}]
+und die dynamische Ausgangsimpedanz stem:[r_{CE}= 1/h_{22}] sowie die Wechselstromverstärkung stem:[\beta = h_{21}]
 
-Diese h-Parameter werden später erläutert und erklärt – zunächst wollen wir uns die verschiedenen Schaltungen ansehen...
+Auf die h-Parameter gehen wir hier nicht weiter ein – zunächst wollen wir uns die verschiedenen Schaltungen ansehen...
 
 
 === Grundlegende Transistorschaltungen (Übersicht)
@@ -596,7 +595,7 @@ a|
 \[V_{u} = 1- \frac{r_{BE}}{\beta \cdot R_{E} \parallel r_{CE}}\]
 (<1)
 a| Leistungsverstärkung
-a| 5000...1000
+a| 1000...10000
 a| 100...1000
 a| 50...500
 a| Eingangsimpedanz
@@ -623,7 +622,7 @@ a|
 (100 kOhm...10 MOhm)
 a|
 [image src="./output_impedance_collector.svg" format="svg" alt="none"]
-\[r_{e} = r_{E} \parallel \frac{r_{BE} + R_{Generator}}{\beta} \]
+\[r_{a} = r_{E} \parallel \frac{r_{BE} + R_{Generator}}{\beta} \]
 (10 Ohm...1kOhm)
 a| Phasenlage
 a| 180°
@@ -737,11 +736,11 @@ Polarität bewegt werden – entweder Elektronen oder „Löcher“ – werden F
 
 == Funktionsprinzip des Feldeffekttransistors
 
-Das Prinzip der Feldeffektsteuerung ist im Vergleich zum bipolaren Transistor „alt“. Bereits 1928 erhielt Julius Edgar Lilienfeld ein Patent für das Prinzip der
+Das Prinzip der Feldeffektsteuerung ist im Vergleich zum bipolaren Transistor „alt“. Bereits 1925/26 meldete Julius Edgar Lilienfeld ein Patent (erteilt 1930) an für das Prinzip der
 Änderung des Widerstands eines elektrischen Feldes.
 Diese Entdeckung konnte jedoch noch nicht praktisch genutzt werden, da ein elektrisches Feld nicht tief in gute (metallische) Leiter eindringt;
 obwohl die Eindringtiefe in Isolatoren sehr groß ist, können diese nicht als Widerstände ( =Leiter) verwendet werden. Die Entwicklung der Halbleiter lieferte das
-geeignete Material, das einerseits leitet und andererseits das elektrische Feld tief eindringen lässt. 1952 konnte Shockley den ersten brauchbaren FET vorstellen.
+geeignete Material, das einerseits leitet und andererseits das elektrische Feld tief eindringen lässt. 1952 veröffentlichte Shockley die Theorie des Sperrschicht-FET; Dacey und Ross bauten kurz darauf den ersten funktionierenden (veröffentlicht 1953).
 Es dauerte jedoch noch viele Jahre, bis er serienreif war.
 
 Um die Funktionsweise des FET zu verstehen, erinnern wir uns an folgende Grundlagen:
@@ -762,11 +761,11 @@ reinen Kristall, also zu einem Isolator. Dadurch verengt sich der leitende Quers
 Wird die (negative) Gate-Spannung erhöht, werden immer mehr Elektronen aus dem Kanal verdrängt, d. h. sein leitender Teil wird immer schmaler. Bei einer
 bestimmten Gate-Spannung (der „Cut-off-Spannung”) werden schließlich alle Elektronen verdrängt, der Kanal wird „abgeschnitten” und leitet nicht mehr.
 
-Die Steuerung funktioniert auch umgekehrt: Ein sehr schwach dotierter p-Kanal ist zunächst nicht leitfähig. Eine positive Gate-Spannung zieht Elektronen in den Kanal
-und macht ihn leitfähig. Der Kanalwiderstand nimmt mit steigendem \(U_{GS}\) ab.
-''
+Die Steuerung funktioniert auch umgekehrt: Ein Kanalbereich in schwach p-dotiertem Silizium ist zunächst nicht leitfähig. Eine positive Gate-Spannung zieht Elektronen hinein
+und bildet einen leitfähigen n-Kanal. Der Kanalwiderstand nimmt mit steigendem \(U_{GS}\) ab.
+____
 Der FET ist ein Widerstand, der durch die Feldstärke der Steuerspannung gesteuert werden kann.
-‚‘
+____
 Der Regelbereich ist sehr groß. Grundsätzlich können D und S vertauscht werden, da FETs jedoch nicht exakt symmetrisch gefertigt werden, erzielt die „richtige”
 Anschlussmethode bessere Ergebnisse.
 Je nachdem, wie das FET-Prinzip umgesetzt wird, unterscheidet man zwischen verschiedenen FET-Familien.
@@ -803,7 +802,7 @@ Unabhängig davon, wie Spannung an S und D angelegt wird, befindet sich einer de
 Erhält G eine positive Spannung \(U_{GS}\), werden die Löcher als positive Ladungsträger sofort aus dem Kanalbereich gegenüber der Gate-Elektrode verdrängt, Elektronen aus dem Substrat, das mit S (negativer Pol
 der Spannungsquelle) vorhanden ist, werden angezogen, so dass sich zwischen D und S gegenüber G eine n-leitende Brücke, die „Inversionsschicht”, bildet.
 Der Widerstand dieser Schicht nimmt mit steigendem \(U_{GS}\) ab.
-Dieser MOSFET-Typ wird nur leitfähig, wenn der Kanalbereich mit Elektronen angereichert ist; er wird daher als „Anreicherungstyp” bezeichnet und ist außerdem selbstblockierend, da er nicht leitet, wenn das Gate offen ist
+Dieser MOSFET-Typ wird nur leitfähig, wenn der Kanalbereich mit Elektronen angereichert ist; er wird daher als „Anreicherungstyp” bezeichnet und ist außerdem selbstsperrend, da er nicht leitet, wenn das Gate offen ist
 oder \(U_{GS}\) = 0 V.
 Ein anderer Typ wird so hergestellt, dass der Kanalbereich bereits schwach n-dotiert ist. Wenn G offen ist oder \(U_{GS}\) = 0 V, leitet er; er ist „selbstleitend”. Bei negativem \(U_{GS}\) können die Elektronen aus
 dem Kanalbereich verdrängt werden, bis sie abgeschnitten sind; bei positivem \(U_{GS}\) können Elektronen in den Kanalbereich gesaugt werden, so dass der Kanalwiderstand weiter abnimmt und \(I_{D}\) entsprechend zunimmt.
@@ -816,7 +815,7 @@ Die anderen MOSFET-Typen sind Ableitungen der beiden oben genannten Hauptgruppen
 == Vom BJT zum FET
 
 Entsprechend den Grundschaltungen für Bipolartransistoren (BJT)
-gelten die gleichen Regeln für Feldeffekttransistoren, die in link:/pages/01_boolean_algebra/#_implementation_on_electrical_level[diesem Blogbeitrag] vorgestellt werden.
+gelten die gleichen Regeln für Feldeffekttransistoren, die in link:/de/pages/01_boolean_algebra/#_umsetzung_auf_elektrischer_ebene[diesem Blogbeitrag] vorgestellt werden.
 Die Emitterschaltung ist die Source-Schaltung, die Basisschaltung ist die Gate-Schaltung und die Kollektorschaltung ist die Drain-Schaltung.
 
 
@@ -834,7 +833,6 @@ a| image:./drain_circuit.svg[width="280px"]
 |===
 
 
-Übersetzt mit DeepL.com (kostenlose Version)
 //
 // Diese Seite befindet sich noch im Aufbau.
 //

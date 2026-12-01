@@ -21,7 +21,7 @@ Nach diesem Kapitel kennen Sie alle Grundlagen rund um das Halbleiterbauelement 
 
 {{< asciihint success >}}
 
-Der Transistor verdient ein eigenes Kapitel, denn er hat eine völlig neue Generation der Elektronik in den 1970er- bis 1980er-Jahren entscheidend geprägt...
+Der Transistor verdient ein eigenes Kapitel, denn er hat eine völlig neue Generation der Elektronik in den 1950er- und 1960er-Jahren entscheidend geprägt...
 
 Der Transistor ist ein *nichtlineares Bauelement*, also ein Bauteil, dessen Strom-Spannungs-Verhältnis **nicht proportional** ist.
 Mit anderen Worten: Der Strom steigt nicht linear mit der angelegten Spannung an.
@@ -47,7 +47,8 @@ die „fehlenden Kapitel“: Leistungsskalierung, differenzielle Signalübertrag
 
 == 1. Die Leistungsvervielfacher: Darlington-Schaltungen
 Ein einzelner Transistor hat eine physikalische Grenze für seine Stromverstärkung (stem:[ \beta ]). Wenn Sie einen 5-A-Motor mit einem 20-mA-Signal
-eines Mikrocontrollers schalten wollen, wird ein einzelner BC547 schlicht nicht weit genug durchsteuern.
+eines Mikrocontrollers schalten wollen, wird ein einzelner BC547 schlicht nicht weit genug durchsteuern – und er darf ohnehin höchstens 100 mA Kollektorstrom führen.
+Für Ströme im Amperebereich braucht man einen Leistungs-Darlington wie den TIP120 (5 A).
 
 Die **Darlington-Schaltung** löst dieses Problem, indem sie zwei Transistoren hintereinanderschaltet: Der Emitter des ersten steuert die Basis des zweiten.
 
@@ -56,6 +57,8 @@ image:darlington.svg[Darlington-Schaltung, width="600px"]
 * **Gesamtverstärkung:** stem:[ \beta_{total} \approx \beta_1 \cdot \beta_2 ]
 * **Der Kompromiss:** Die Einschaltspannung steigt von 0,7 V auf ca. 1,4 V, und die Schaltgeschwindigkeit sinkt etwas, weil
 im ersten Transistor Ladung gespeichert wird.
+* **Sättigungsspannung:** Voll durchgeschaltet fallen an einem Darlington noch etwa 1 V ab (an einem einzelnen gesättigten Transistor etwa 0,2 V).
+Bei 5 A sind das rund 5 W Verlustwärme – für Motoren ist ein Logic-Level-MOSFET meist die bessere Wahl.
 
 == 2. Differenzverstärker: Störungen unterdrücken
 Ein gewöhnlicher Verstärker in Emitterschaltung ist „unsymmetrisch“ (single-ended): Er verstärkt alles, auch elektromagnetische Störungen (EMI), die Ihre Leitungen einfangen.
@@ -87,11 +90,11 @@ image:cny17.png[Optokoppler CNY17, width="240px"]
 Warum hat CMOS (Complementary Metal-Oxide-Semiconductor) den Prozessorkrieg gewonnen? Wegen der **statischen Leistungsaufnahme**.
 (Das ist ein weiteres Thema für Elektronik 105)...
 
-In der älteren NMOS-Logik wurden Widerstände verwendet, um die Spannung „hochzuziehen“ (Pull-up). Dadurch floss ständig Strom, auch wenn die Schaltung ihren Zustand nicht änderte. CMOS kombiniert einen **N-Kanal-** und einen **P-Kanal-MOSFET** so, dass immer einer sperrt, wenn der andere leitet.
+In der älteren NMOS-Logik wurden Lasttransistoren (oder Widerstände) verwendet, um die Spannung „hochzuziehen“ (Pull-up). Dadurch floss ständig Strom, auch wenn die Schaltung ihren Zustand nicht änderte. CMOS kombiniert einen **N-Kanal-** und einen **P-Kanal-MOSFET** so, dass immer einer sperrt, wenn der andere leitet.
 
 
 
-> **Kernaussage:** In einer CMOS-Schaltung wird nur während des Umschaltens Leistung verbraucht. Deshalb wird Ihre CPU mit steigendem Takt heißer.
+> **Kernaussage:** In einer CMOS-Schaltung wird Leistung vor allem während des Umschaltens verbraucht; in modernen Prozessen kommt ein spürbarer statischer Anteil durch Leckströme hinzu. Deshalb wird Ihre CPU mit steigendem Takt heißer.
 
 == 5. Linear- vs. PWM-Steuerung
 Bei der Ansteuerung einer Last wie eines Motors oder einer LED gibt es zwei Möglichkeiten: Der Transistor arbeitet wie ein veränderlicher Widerstand (linear) oder wie ein schneller Verschluss (PWM).
@@ -102,7 +105,7 @@ Bei der Ansteuerung einer Last wie eines Motors oder einer LED gibt es zwei Mög
 |===
 | Merkmal | Linearbetrieb (analog) | Schaltbetrieb (PWM)
 | **Transistorzustand** | Teilweise leitend (aktiver Bereich) | Voll leitend oder voll gesperrt
-| **Wirkungsgrad** | Niedrig (ca. 40–60 %) | Hoch (über 90 %)
+| **Wirkungsgrad** | Niedrig (≈ U~Last~/U~Versorgung~, oft 40–60 %) | Hoch (über 90 %)
 | **Wärmeentwicklung** | Erheblich (Kühlkörper nötig) | Gering
 | **Am besten für** | Audioverstärker, Funk | Motoren, LED-Dimmung, Netzteile
 |===
@@ -115,7 +118,7 @@ Im **Linearbetrieb** setzt der Transistor die „überschüssige“ Spannung in 
 P_{waste} = (V_{supply} - V_{load}) \cdot I_{load}
 ++++
 
-Im **PWM-Betrieb** ist der Transistor entweder ein idealer Leiter (0 V Spannungsabfall) oder ein idealer Isolator (0 A Stromfluss). Die im Transistor selbst umgesetzte Leistung ist daher nahezu null.
+Im **PWM-Betrieb** ist der Transistor entweder ein idealer Leiter (0 V Spannungsabfall) oder ein idealer Isolator (0 A Stromfluss). Die im Transistor selbst umgesetzte Leistung ist daher nahezu null. Reale Schalter haben noch kleine Leitverluste (R~DS(on)~) und bei jedem Umschalten Schaltverluste.
 
 == 6. Den Schalter schützen: Die Freilaufdiode
 Wenn Sie mit einem MOSFET oder BJT eine **induktive Last** schalten (alles mit einer Spule, etwa einen Motor oder ein Relais), müssen Sie eine **Freilaufdiode** vorsehen.

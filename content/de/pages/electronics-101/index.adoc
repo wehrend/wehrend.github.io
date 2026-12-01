@@ -32,10 +32,16 @@ bestehenden Literatur.
 == Freie Elektronen und elektrischer Strom
 
 Was ist Elektrizität? Grob gesagt ist es der Fluss von Elektronen in einem Leiter. Laienhaft ausgedrückt kann man sagen, dass
-Elektronen auf der Außenhülle – auch Valenzband genannt – eines Atoms vom Valenzband
+Elektronen auf der Außenschale – auch Valenzschale genannt – von der Außenschale
 eines Atoms zum benachbarten springen. Im Wesentlichen besteht Elektrizität also aus der Bewegung von Elektronen durch Materie.
 In der praktischen Anwendung ist diese Materie ein elektrischer Stromkreis, aber auch beispielsweise bei einer Blitzentladung
 kann die ionisierte Luft als (Kurz-)Schluss betrachtet werden.
+
+{{< asciihint warning >}}
+
+Dies ist ein vereinfachtes Modell zur Veranschaulichung; die reale Halbleiterphysik verhält sich komplexer.
+
+{{< /asciihint >}}
 
 ////
 darüber schreiben
@@ -169,8 +175,8 @@ image:./resistor_circuit.svg[width="250px"]
 *Übung: Widerstand messen*
 Um die folgende Übung durchzuführen, benötigen Sie ein Voltmeter und ein Amperemeter (oder einfach zwei Multimeter), eine variable Spannungsquelle und
 einige Probenkabel aus unterschiedlichen Materialien, die jedoch alle die gleiche Länge und den gleichen Durchmesser haben.
-Wenn Sie nicht über die erforderliche Ausrüstung verfügen, können Sie diese Übung theoretisch auch in http://qucs.sourceforge.net[Qucs] oder
-https://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html[LTspice] simulieren.
+Wenn Sie nicht über die erforderliche Ausrüstung verfügen, können Sie diese Übung theoretisch auch in https://ra3xdh.github.io/[Qucs-S] oder
+https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html[LTspice] simulieren.
 
 Da wir jedoch die Parameter der Messdrähte, die wir messen möchten, im Voraus definieren müssen,
  würde dieser Ansatz den Zweck der Übung, nämlich das Erlernen der indirekten Messung des elektrischen
@@ -184,7 +190,8 @@ image:./resistance_measurement_l.svg[width="550px"]
 
 Messen Sie nun für jeden Draht die Spannung und den Strom und zeichnen Sie ein Diagramm mit der Spannung auf der x-Achse und dem Strom auf der y-Achse.
 Sie werden feststellen, dass Sie für verschiedene Materialien ein lineares Diagramm erhalten, jedoch mit unterschiedlicher Steigung. Sie haben also eine Beziehung
-zwischen Spannung, Strom und Widerstand gefunden. Zusätzlich können Sie nach der Messung der verschiedenen Drähte auch Stift und Papier verwenden: Zeichnen Sie eine Linie mit
+zwischen Spannung, Strom und Widerstand gefunden: Die Steigung jeder Geraden ist der Leitwert G = I/U = 1/R des Drahts,
+je steiler die Gerade, desto kleiner der Widerstand. Zusätzlich können Sie nach der Messung der verschiedenen Drähte auch Stift und Papier verwenden: Zeichnen Sie eine Linie mit
 einem Bleistift oder kritzeln Sie einen kleinen Bereich. Verbinden Sie diese nun mit den Sonden der Messvorrichtung. Sie werden sehen, dass auch
 die Graphitspur als Leiter fungiert – zwar kein optimaler, aber dennoch ein Leiter.
 
@@ -197,7 +204,6 @@ Diese Beobachtung führt uns zu der wichtigsten Formel, die Sie in einem Einfüh
 // :figure-caption: Gleichung
 
 Wenn wir diese Gleichung in ihre einfachere, interpretierbare Form U = R·I umstellen, erkennen wir, dass der Spannungsabfall (U) am Widerstand dem Widerstandswert ( R) mal dem durchfließenden Strom (I) entspricht.
-Über den Strom haben wir noch nicht gesprochen, das verschieben wir auf einen späteren Abschnitt.
 Wie in den Klammern angegeben, ist die Einheit des Widerstands Ω.
 // Todo: Mehr über das Ohmsche Gesetz schreiben.
 
@@ -249,7 +255,7 @@ Je weiter wir uns in der Skalierung nach unten bewegen, desto wichtiger werden p
 Widerstandsmessung
 
 Die folgende Abbildung zeigt das Prinzip der Widerstandsmessung in einem Digitalmultimeter – ohne Berücksichtigung des Bereichsschalters.
-Auf der linken Seite haben wir eine Konstantstromquelle, in der Mitte den Widerstand – oder den zu messenden Draht – und auf der linken Seite
+Auf der linken Seite haben wir eine Konstantstromquelle, in der Mitte den Widerstand – oder den zu messenden Draht – und auf der rechten Seite
 ein Voltmeter, das die Spannung misst. Da bei der Konstantstromquelle der Gesamtstrom im Stromkreis bekannt ist, kann der Widerstand
 aus der gemessenen Spannung skaliert werden.
 
@@ -259,12 +265,6 @@ image:./resistance_measurement_ll.svg[width="550px"]
 
 
 == Grundschaltungen
-
-{{< asciihint warning >}}
-
-Dies ist ein vereinfachtes Modell zur Veranschaulichung; die reale Halbleiterphysik verhält sich komplexer.
-
-{{< /asciihint >}}
 
 
 Grundschaltungen in der Elektrotechnik bestehen aus einer Quelle mit Innenwiderstand und einer Last. Je nachdem, wie die Quelle betrachtet wird,
@@ -279,7 +279,7 @@ Die drei unten beschriebenen Gesetze bilden die Grundlage für Schaltungsberechn
 
 ==== Ohmsches Gesetz
 
-Für jeden Widerstand gilt, wenn Strom und Widerstandswert bekannt sind
+Für jeden Widerstand gilt, wenn Spannung und Widerstandswert bekannt sind
 
 [role="image","./ohms_law.svg" ,imgfmt="svg"]
 \[ I[A] = \frac{U[V]}{R[\Omega]} \]
@@ -368,7 +368,7 @@ in Umlaufrichtung zeigenden Spannungspfeile wurden als positiv, die anderen als 
 
 Die elektrische Komponente selbst gibt es in allen Formen und Größen, je nach Anwendungsbereich.
 Die Miniaturwiderstände für die Oberflächenmontagetechnik, die in allen höher integrierten elektronischen Geräten verwendet werden,
-der durchschnittliche 1/4-Watt-Widerstand auf Kohlebasis mit 5 Prozent Toleranz (in der Abbildung unten in der Mitte)
+der durchschnittliche 1/4-Watt-Kohleschichtwiderstand mit 5 Prozent Toleranz (in der Abbildung unten in der Mitte)
 und die präziseren Metallfilmwiderstände mit 1 Prozent Toleranz (blau, rechts in der Abbildung).
 Es gibt Widerstände mit mechanisch einstellbarem Widerstand, sogenannte Potentiometer (wie die links im Bild gezeigten).
 Andere Typen sind Varistoren, bei denen der Widerstand von der angelegten Spannung abhängt, sowie einige andere Typen wie

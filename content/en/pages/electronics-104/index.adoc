@@ -20,18 +20,18 @@ After this chapter you will know all the basics around linear components, integr
 {{< /asciihint >}}
 
 
-== Integrated NF amplifiers
+== Integrated audio (AF) amplifiers
 
-Today, much-needed electronic functions such as NF amplifiers are no longer predominantly constructed from “discrete” (from Latin discretum = separate)
+Today, much-needed electronic functions such as AF amplifiers are no longer predominantly constructed from “discrete” (from Latin discretum = separate)
 components, but are replaced by integrated circuits (Latin integrare = to unite); colloquially, they are called ICs
 (from English integrated circuit). Monolithic integrated circuits (from Greek monos = one,
-Greek lithos = stone, crystal) are particularly widespread. Here, a single silicon wafer measuring one or a few mm² in size is used to house a wealth of
-transistors, diodes, resistors, and capacitors of small capacity are accommodated on a single silicon wafer using planar technology, which together perform an overall function, e.g.,
+Greek lithos = stone, crystal) are particularly widespread. Here, a single silicon die (chip) measuring one or a few mm² in size is used to house a wealth of
+transistors, diodes, resistors, and capacitors of small capacity are accommodated on this die using planar technology, which together perform an overall function, e.g.,
 that of a complete low-frequency amplifier, receiver, timer, computer, clock, etc. Only larger components such as capacitors of large capacity,
 coils, and, of course, the executive organs such as loudspeakers, digital displays, etc. are added discretely. Integrated circuits
 work extremely reliably because they allow electronic complexity to be achieved in a very small space, which would be difficult to finance with discrete
-components. In an IC, a transistor function costs a tenth of a cent.
-In consumer electronics, too, ICs are increasingly replacing discrete circuits. Integrated NF amplifiers usually consist
+components. When the original text was written (1980), a transistor function in an IC cost about a tenth of a cent; today it costs many orders of magnitude less.
+In consumer electronics, too, ICs are increasingly replacing discrete circuits. Integrated AF amplifiers usually consist
 essentially of an operational amplifier as a preamplifier and a push-pull output stage. A special feature of the operational amplifier
 is its input stage, which is designed as a differential amplifier. Therefore, we will first discuss the principle of the differential amplifier,
 followed by the basic characteristics of the operational amplifier, insofar as they are necessary for understanding the integrated low-frequency amplifier components.
@@ -93,7 +93,7 @@ It is reduced to 20... 40dB by negative feedback, thereby achieving very stable 
 operational amplifiers differ by 30% due to manufacturing tolerances, the \(V_{U}\) in the strongly negative feedback amplifier only deviates by approx.
 0.1%.
 
-2. Operational amplifiers usually require a dual power supply; this allows the output voltage to assume positive or negative values of 0
+2. Operational amplifiers usually require a dual power supply; this allows the output voltage to assume positive or negative values around 0
 (important for computer applications). In certain applications, the dual power supply can be bypassed with
 the aid of a voltage divider.
 
@@ -111,8 +111,8 @@ phase shift of 180° occurs between - and Q. In circuit diagrams, the inverting 
 If both inputs are connected, the difference between \(U_{+}\) and \(U_{-}\) determines the behavior of the output. If \(U_{+}\)  and \(U_{-}\) are equal,
 nothing happens at the output; the output goes to O  (common mode rejection).
 The diverse applications of the operational amplifier result from the opposite behavior of the inputs.
-If \(U_{Q}\) is reduced to (-), negative feedback is created with all possibilities to vary the gain factor, frequency response, etc.
-If \(U_{Q}\) is reduced to (+), positive feedback is created, resulting in oscillating and toggle circuits with a wide range of adjustment options.
+If \(U_{Q}\) is fed back to (-), negative feedback is created with all possibilities to vary the gain factor, frequency response, etc.
+If \(U_{Q}\) is fed back to (+), positive feedback is created, resulting in oscillating and toggle circuits with a wide range of adjustment options.
 The basic behavior of the operational amplifier should be studied experimentally (see below).
 
 4. Even the best operational amplifier is not perfect. During manufacture, unavoidable asymmetries arise, which are particularly noticeable in the differential amplifier.
@@ -125,6 +125,8 @@ they form low-pass filters that, on the one hand, weaken the amplification of hi
 Due to the sequence of several stages in the operational amplifier, the phase shifts add up, so that at very high frequencies, negative feedback can become
 positive feedback and the amplifier becomes unstable, possibly even oscillating.
 This can be remedied by so-called “frequency compensation.” By adding an additional capacitor or an RC element at
+the compensation pins (in the 741 it is already built in), the gain is reduced at high frequencies before the phase shift
+reaches 180°, so the amplifier stays stable.
 
 
 === Design and Types
@@ -162,7 +164,7 @@ The circuit will later be used as an amplifier circuit.
 
 The operational amplifier is connected to two batteries or a symmetrical power supply
 of +/- nine to +/- twelve volts without any additional components (i.e., without a trimmer for offset adjustment). The output voltage is monitored with a voltmeter. If no voltmeter is available, two LEDs (D1/D2) connected in anti-parallel will suffice in a pinch.
-The otherwise necessary series resistors can be omitted, as the 741 limits the output current to approx. 18 mA, preventing either The otherwise necessary series resistors can be omitted, as the 741 limits the output current to approx. 18 mA, preventing overload of either
+The otherwise necessary series resistors can be omitted, as the 741 limits the output current to approx. 18 mA, preventing overload of either
 the LED or the circuit. Instead of two LEDs connected in anti-parallel, a bipolar LED can also be used.
 After connecting the voltage source(s), the output assumes an extreme state (+ or -), even though both inputs are open.
 If both inputs are connected to 0 via short (!) test cables, nothing changes at the output. The reason for this is the offset voltage \(U_{EOS}\).
@@ -182,7 +184,7 @@ image:./offset-adjustment.svg[width=450]
 3rd attempt (negative feedback and inverting amplifiers)
 
 Full voltage gain \(V_{uo}\) is used extremely rarely. \(V_{uo}\) is therefore reduced to the desired level by means of negative feedback, by partially feeding the output voltage
-back to the inverting input (-). \(V_{u}\) is determined solely by the degree of negative feedback, which is determined by the degree of negative feedback resulting from the
+back to the inverting input (-). \(V_{u}\) is determined solely by the degree of negative feedback, which results from the
 voltage divider ratio (see below).
 Depending on whether the non-inverting (+) input or the inverting (-) input is controlled, the operating mode is called a “non-inverting” or “inverting” amplifier.
 The following applies to the non-inverting amplifier
@@ -195,7 +197,7 @@ image:./op-amp-non-inverting.svg[width=450]
 
 
 The “1” can be omitted in rough calculations (it does not make much difference). If \(V_{u}\) is set to 100 (~40dB), the 1 only means 1%.
-If the voltage divider is composed of two resistors from the E-12 series (5% tolerance), the deviation from the calculation due to the manufacturing tolerances of the resistors can be
+If the voltage divider is composed of two resistors from the E24 series (5% tolerance), the deviation from the calculation due to the manufacturing tolerances of the resistors can be
 10% in the worst case. (Note that the original text is quite old; the price difference between carbon (5% tolerance) and metal film resistors (1% tolerance)
 is almost insignificant today.)
 
@@ -210,6 +212,8 @@ This circuit is called a “voltage follower” and is used as an impedance conv
 Experiments 5 and 6.
 
 The following applies to inverting amplifiers
+
+\[ U_{a} = -\frac{R_{2}}{R_{1}} \cdot U_{e} \]
 
 
 [role=“image”, “./inverting-amplifier.svg”, imgfmt="svg"]

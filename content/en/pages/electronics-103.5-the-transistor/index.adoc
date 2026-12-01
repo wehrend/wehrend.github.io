@@ -21,7 +21,7 @@ After this chapter you will know all the basics around the semiconductor compone
 
 {{< asciihint success >}}
 
-The transistor belongs an own chapter, thanks to its gamechanging influence to a complete new generation of electronics in the 1970ies to 1980...
+The transistor belongs an own chapter, thanks to its gamechanging influence to a complete new generation of electronics in the 1950s and 1960s...
 
 The transistor is a *nonlinear component* ,  a device whose current–voltage relationship is **not proportional**.
 In other words, the current does not increase linearly with the applied voltage.
@@ -47,7 +47,8 @@ the "missing chapters": Power scaling, Differential signaling, and the efficienc
 
 == 1. The Power Multipliers: Darlington Pairs
 A single transistor has a physical limit on its current gain (stem:[ \beta ]). If you need to switch a 5A motor using a 20mA
-signal from a microcontroller, a single BC547 simply won't open wide enough.
+signal from a microcontroller, a single BC547 simply won't open wide enough - and it may carry at most 100 mA collector current anyway.
+For currents in the ampere range you need a power Darlington such as the TIP120 (5 A).
 
 The **Darlington Pair** solves this by cascading two transistors: the emitter of the first drives the base of the second.
 
@@ -56,6 +57,8 @@ image:darlington.svg[Darlington configuration, width="600px"]
 * **Total Gain:** stem:[ \beta_{total} \approx \beta_1 \cdot \beta_2 ]
 * **The Trade-off:** The "turn-on" voltage increases from 0.7V to ~1.4V, and switching speeds are slightly slower due to
 the stored charge in the first transistor.
+* **Saturation voltage:** Fully switched on, a Darlington still drops about 1 V (a single saturated transistor about 0.2 V).
+At 5 A that is roughly 5 W of heat - for motors a logic-level MOSFET is usually the better choice.
 
 == 2. Differential Pairs: Rejecting the Noise
 A standard common-emitter amplifier is "single-ended"—it amplifies everything, including electromagnetic interference (EMI) picked up by your wires.
@@ -87,11 +90,11 @@ image:cny17.png[optocoupler cny17, width="240px"]
 Why did CMOS (Complementary Metal-Oxide-Semiconductor) win the processor wars? Because of **static power consumption**.
 (This is another topic for electronics-105)...
 
-In older NMOS logic, resistors were used to "pull up" the voltage, meaning current flowed constantly even when the circuit wasn't changing states. CMOS pairs an **N-channel** and a **P-channel** MOSFET so that one is always OFF when the other is ON.
+In older NMOS logic, load transistors (or resistors) were used to "pull up" the voltage, meaning current flowed constantly even when the circuit wasn't changing states. CMOS pairs an **N-channel** and a **P-channel** MOSFET so that one is always OFF when the other is ON.
 
 
 
-> **Key Takeaway:** In a CMOS circuit, power is only consumed during the "flip" (switching). This is why your CPU gets hotter as the clock speed increases.
+> **Key Takeaway:** In a CMOS circuit, power is mostly consumed during the "flip" (switching); in modern processes, leakage current adds a noticeable static share. This is why your CPU gets hotter as the clock speed increases.
 
 == 5. Linear vs. PWM Control
 When controlling a load like a motor or an LED, we have two choices: act like a variable resistor (Linear) or act like a high-speed shutter (PWM).
@@ -102,7 +105,7 @@ When controlling a load like a motor or an LED, we have two choices: act like a 
 |===
 | Feature | Linear Mode (Analog) | Switching Mode (PWM)
 | **Transistor State** | Partially Open (Active Region) | Fully ON or Fully OFF
-| **Efficiency** | Low (approx. 40-60%) | High (90%+)
+| **Efficiency** | Low (≈ U~load~/U~supply~, often 40-60%) | High (90%+)
 | **Heat Output** | Significant (Requires Heatsinks) | Minimal
 | **Best For** | Audio Amplifiers, Radio | Motors, LED Dimming, Power Supplies
 |===
@@ -115,7 +118,7 @@ In **Linear Mode**, the transistor dissipates the "unused" voltage as heat:
 P_{waste} = (V_{supply} - V_{load}) \cdot I_{load}
 ++++
 
-In **PWM Mode**, the transistor is either a perfect conductor (0V drop) or a perfect insulator (0A flow), meaning the power dissipated by the transistor itself is nearly zero.
+In **PWM Mode**, the transistor is either a perfect conductor (0V drop) or a perfect insulator (0A flow), meaning the power dissipated by the transistor itself is nearly zero. Real switches still have small conduction losses (R~DS(on)~) and switching losses during each transition.
 
 == 6. Protecting the Switch: The Flyback Diode
 When using a MOSFET or BJT to switch an **inductive load** (anything with a coil, like a motor or relay), you must include a **Flyback Diode**.

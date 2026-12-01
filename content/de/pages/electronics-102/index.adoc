@@ -38,9 +38,9 @@ Die Quellenspannung des Generators verschiebt die Elektronen im Draht und in den
 Auf diese Weise entsteht auf der rechten Platte ein Überfluss an Elektronen (-Q), während auf der anderen Platte ein Mangel
 in gleicher Höhe, +Q, entsteht.
 
-Für kurze Zeit fließt ein Ladestrom mit dem Momentanwert i, der in traditioneller Richtung
-eine Strommenge +Q fördert. Der Ladestrom i wird null, wenn sich die Strommengen +Q und -Q
-ausgleichen.
+Für kurze Zeit fließt ein Ladestrom mit dem Momentanwert i (in technischer Stromrichtung)
+und bringt die Ladung +Q auf eine Platte. Der Ladestrom i wird null, sobald die Spannung
+zwischen den Platten gleich der Quellenspannung ist.
 
 Das elektrostatische Feld bleibt nach dem Trennen von der Gleichstromquelle bestehen, was mit einem
 hochohmigen Voltmeter überprüft werden kann. Die Schlussfolgerung: Das elektrostatische Feld entsteht durch die getrennten Ladungen
@@ -97,8 +97,8 @@ da sie sich in ihren Eigenschaften ergänzen.
 | image:./capacitor_scan.png[width="450px"]
 | image:./induction_scan.png[width="450px"]
 | speichert Energie im elektrischen Feld | speichert Energie im magnetischen Feld
-| führt in Phase | hinkt in Phase
-| blockiert im Gleichstrommodus | im Gleichstrommodus wächst der Strom, während die Spannung mit derselben Rate abnimmt
+| Strom eilt der Spannung um 90° voraus | Strom eilt der Spannung um 90° nach
+| sperrt Gleichstrom (eingeschwungener Zustand) | Gleichstrom (eingeschwungener Zustand): wirkt wie ein Kurzschluss; nach dem Einschalten steigt der Strom exponentiell mit τ = L/R an, während die Spannung an der Spule abklingt
 |=====
 
 
@@ -246,7 +246,10 @@ Frequenzgang
 
 Grenzfrequenz (mit Beispielwerten von R=1kOhm, C= 1µF)
 [role="image","../images/electronic_basics/cutoff_fr.svg", imgfmt="svg"]
-\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^{-6}}= 10^3= 1000 \cdot 1/s\]
+\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^{-6}}= 10^3= 1000 \cdot 1/s, \qquad f_g = \frac{\omega_g}{2\pi} \approx 159\,\text{Hz}\]
+
+Beachten Sie, dass ω~g~ eine Kreisfrequenz ist: Diese Beispielwerte ergeben eine Grenzfrequenz f~g~ von etwa 159 Hz.
+Das Python-Skript und die Diagramme unten verwenden stattdessen f~g~ = 1 kHz als Beispiel (z. B. R = 1 kΩ, C = 159 nF).
 
 
 
@@ -372,10 +375,7 @@ Frequenzgang
 
 Grenzfrequenz (mit Beispielwerten von R=1kOhm, C= 1µF)
 
-////
-[role="image", "../images/electronic_basics/cutoff_fr.svg", imgfmt="svg"]
-\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^6}= 10^3= 1000 \cdot 1/s\]
-////
+\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^{-6}}= 10^3 \, 1/s, \qquad f_g = \frac{\omega_g}{2\pi} \approx 159\,\text{Hz}\]
 
 image:./highpass_bode_diagram.svg[width="1250px"]
 
@@ -501,16 +501,16 @@ Die Formel für diesen Filter lautet wie folgt:
 [role="image","./formula.svg", imgfmt="svg"]
 \[ f_0 = \frac{1}{2\pi RC}\]
 
-Wenn wir also einen Notch-Filter für 50 Hz erstellen möchten, müssen wir die Werte für R und C berechnen.lowpass_pz_plot
+Wenn wir also einen Notch-Filter für 50 Hz erstellen möchten, müssen wir die Werte für R und C berechnen.
 Der Wert für die RC-Konstante wird anhand der folgenden Gleichung berechnet:
 
 [role="image","./formula2.svg", imgfmt="svg"]
-\[ RC = \frac{1}{2\pi f_0}= 0,00318\]
+\[ RC = \frac{1}{2\pi f_0}= 0{,}00318\,\text{s} = 3{,}18\,\text{ms}\]
 
 Wenn wir den Wert für R = 10 kOhm festlegen, erhalten wir folgende Ergebnisse:
 
 [role="image","./formula2.svg", imgfmt="svg"]
-\[ C = \frac{RC}{R}= \frac{0,00318}{10000}= \approx 0,0000003183 F = 318nF\]
+\[ C = \frac{RC}{R}= \frac{0{,}00318}{10000} \approx 0{,}0000003183 F = 318nF\]
 
 Daraus ergeben sich die folgenden Werte für die einzelnen Komponenten:
 
@@ -530,8 +530,12 @@ Daraus ergeben sich die folgenden Werte für die einzelnen Komponenten:
 | 330 nF
 | 2C
 |636,6 nF
-| 680 nF
+| zwei 330 nF parallel (660 nF)
 |===
+
+2C wird aus zwei Kondensatoren mit dem gewählten Wert C aufgebaut, so wie R/2 aus zwei Widerständen R:
+Das Doppel-T-Filter liefert nur dann eine tiefe Kerbe, wenn 2C genau doppelt so groß ist wie C. Weil 330 nF etwas größer ist
+als die berechneten 318 nF, verschiebt sich die Kerbe auf f~0~ = 1/(2π · 10 kΩ · 330 nF) ≈ 48 Hz.
 
 image:./twin_t_notch.png[width="1400px"]
 
@@ -540,7 +544,7 @@ link:./twin-notch.asc[LTSpice – Kerbfilter]
 === Vorausschau (aktive Filter)
 
 Wir möchten kurz auf aktive Filter eingehen, die mit Operationsverstärkern aufgebaut sind und in
-https://wehrend.github.io/pages/electronics-104/[electronics-104] gezeigt und erklärt werden.
+https://wehrend.github.io/de/pages/electronics-104/[electronics-104] gezeigt und erklärt werden.
 Der Operationsverstärker, den wir in der Abbildung unten sehen, ist ein Operationsverstärker, der als Spannungsfolger geschaltet ist.
 Das bedeutet, dass der Filter mit einer Schaltung mit einem Widerstand am Ausgang belastet werden kann, ohne das Verhalten
 der vorherigen Filterschaltung zu verändern...

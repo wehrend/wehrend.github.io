@@ -8,7 +8,7 @@ link:
 description:
 type: text
 bookHidden: true
-weigth: 1100
+weight: 1100
 icon: "svg/resistor.svg"
 ---
 {{< katex />}}
@@ -31,10 +31,14 @@ existing literature.
 === Free electrons and electric current
 
 What is electricity? Broadly spoken it is the flow of electrons in a conductor. In layman's term you can say,
-electrons on the outer shell - also called as valence band - of an atom are hopping from the valence band
-of an atom to the adjacent one. So essential electricity constitutes the movement of electrons through matter.
+electrons on the outer shell - also called the valence shell - of an atom are hopping from the outer shell
+of one atom to the adjacent one. So essential electricity constitutes the movement of electrons through matter.
 In practical application this matter is an electrical circuit, but also for example the lightning discharge
 occurs, in this case the ionised air can be considered as the (short) circuit.
+
+{{< asciihint warning >}}
+This is a simplified model used for intuition; real semiconductor physics behaves more complexly
+{{< /asciihint >}}
 
 ////
 write about it
@@ -169,8 +173,8 @@ image:./resistor_circuit.svg[width="250px"]
 *Exercise: Measure Resistance*
 To execute the following exercise you need one voltage meter and one amperemeter (or just two multimeter's), a variable voltage source and
 some sample wires of different materials but same in length and diameter.
-If you do not have the equipment, in theory you could also simulate this exercise in http://qucs.sourceforge.net[Qucs] or
-https://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html[LTspice].
+If you do not have the equipment, in theory you could also simulate this exercise in https://ra3xdh.github.io/[Qucs-S] or
+https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html[LTspice].
 
 But as we need to upfront define the parameters of sample wires we want
 to measure, this approach kinda torpedoes the purpose of the exercise, of learning how to do an indirect measurement of electrical
@@ -183,8 +187,9 @@ image:./resistance_measurement_l.svg[width=550]
 
 
 Now, for every wire measure the voltage and the current and plot a graph of it with voltage on x-axis and current on y-axis.
-You will see that for different materials, you get a linear graph but with a different slope. So you have find a relation
-between voltage current and resistance. In addition after measuring the different wires you can also use pen & paper: draw a line with
+You will see that for different materials, you get a linear graph but with a different slope. So you have found a relation
+between voltage, current and resistance: the slope of each line is the conductance G = I/U = 1/R of the wire,
+so the steeper the line, the smaller the resistance. In addition after measuring the different wires you can also use pen & paper: draw a line with
 a pencil or scribble a small area. Now connect these with the probes of the measurement assembly. You will see, that also
 the graphit trace work as a conductor - not an optimal one but a conductor.
 
@@ -197,7 +202,7 @@ This observance leads us to the most important formula you will encounter in an 
 // :figure-caption: Equation
 
 When we rearrange this equation to its simpler interpretable form, U = R·I, we recognize, that the voltage drop (U) on the Resistor corresponds
-to the resistance value ( R) times the current flowing thru (I). We did not speak about the current yet and we will postpone this to a later section.
+to the resistance value ( R) times the current flowing thru (I).
 As indicated in the brackets the unit of Resistance is Ω.
 // Todo: write more about / to the ohms law.
 
@@ -249,7 +254,7 @@ The further we get down on scale the more important parasitic effects become - w
 Resistance measurement
 
 Below figure shows the principal of resistance measurement applied within a digital multimeter - leaving aside the range switch.
-On the left side we have a constant current source, in the middle the resistor - or wire under measurement and on the left
+On the left side we have a constant current source, in the middle the resistor - or wire under measurement and on the right
 a voltmeter measuring the voltage. As with the constant current source the overall current in the circuit is known, the resistance
 can be scaled from that with the voltage measured.
 
@@ -259,10 +264,6 @@ image:./resistance_measurement_ll.svg[width=550]
 '''
 
 === Basic circuits
-
-{{< asciihint warning >}}
-This is a simplified model used for intuition; real semiconductor physics behaves more complexly
-{{< /asciihint >}}
 
 
 Basic circuits in electrical engineering consist of a source with internal resistance and a load. Depending on how the source is viewed,
@@ -277,7 +278,7 @@ The three laws described below form the basis for circuit calculations.
 
 ===== Ohm's law
 
-For every resistor, if the current and resistance value are known, the following applies
+For every resistor, if the voltage and resistance value are known, the following applies
 
 [role=“image”,“./ohms_law.svg” ,imgfmt=“svg”]
 \[ I[A] = \frac{U[V]}{R[\Omega]} \]
@@ -369,7 +370,7 @@ we obtain:
 
 The electrical component itself comes in all shapes and sizes dependent on the area of application.
 the miniature ones for surface mounted devices technique, used in all higher integrated electronic devices,
-the average 1/4 Watt resistor based on coal with 5 percent tolerance ( in the picture below shown central)
+the average 1/4 Watt carbon film resistor with 5 percent tolerance ( in the picture below shown central)
 and the more precise metal film resistors with 1 percent tolerance (blue, shown right in the picture).
 There are resistors with mechanically adjustable resistance called potentiometer (like the ones shown left in the picture )
 Other types are varistor where the resistance is dependent upon the voltage applied, some other types like

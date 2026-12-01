@@ -97,11 +97,9 @@ This creates **n-type** (negative) semiconductor material.
 [cols="2"]
 |===
 a| Examples of pentavalent donor elements (Group V): +
-    - Nitrogen (N) +
     - Phosphorus (P) +
     - Arsenic (As) +
     - Antimony (Sb) +
-    - Bismuth (Bi) +
 a| image:./covalent_bonding_As.svg[width="350px"]
 |===
 
@@ -145,7 +143,7 @@ diode -  As we can see only one half of the sine wave is used...
 
 link:./half_wave_rectifier.asc[ half wave rectifier - LTspice file]
 
-Below, there is the same circuit but with a capacitor to eliminate the ripples...
+Below, there is the same circuit but with a capacitor to reduce (smooth) the ripple...
 image:./half_wave_rectifier_with_C.png[half wave rectifier with C]
 
 link:./half_wave_rectifier_with_C.asc[half wave rectifier w/ capacitor - LTspice file]
@@ -375,7 +373,7 @@ Another quite proper method ist to engage a negative feedback...
 If part of the output voltage is fed back to the input of an amplifier,
 this is called feedback.  In-phase feedback is called “positive feedback”;
 in this case, the fed-back output signal is added to the input signal,
-leading to self-excitation (resonance). Opposite-phase feedback is called negative feedback;
+leading to self-excitation (oscillation). Opposite-phase feedback is called negative feedback;
 in this case, the returned output voltage cancels out part of the input voltage. In relation
 to the magnitude of the output signal, negative feedback therefore acts as a significant
 reduction in amplification (a reduced input signal leads to a correspondingly smaller output signal).
@@ -386,7 +384,8 @@ This negative feedback has one disadvantage but multiple great advantages over t
 loop. We make a lesser great amplification gain, but adopt a far better amplifier circuit - greater bandwidth, less
 distortion factor...
 
-Values fo this feedback resistor should be 30 to 70kOhm...
+The value of this feedback resistor depends on the operating point of the stage (supply voltage, collector and base resistors);
+it is best determined with a simulation, e.g. in LTspice.
 
 == BJT as Switch
 
@@ -547,9 +546,9 @@ a|
 Depending on circuit the transistor-based amplifier has different properties as shown in the
 table below...
 To compute tha amplifier factor of a circuit the dynamic input (alternate current) stem:[r_{BE} = h_{11}]
-and dynamic output impedance stem:[r_{CE}= 1: h_22] and the alternate current gain stem:[\beta = h_{21}]
+and dynamic output impedance stem:[r_{CE}= 1/h_{22}] and the alternate current gain stem:[\beta = h_{21}]
 
-Those h-parameters where discussed and explained later - first we want to have a look at the different circuits...
+We will not go deeper into the h-parameters here - first we want to have a look at the different circuits...
 
 
 === Basic transistor circuits (Overview)
@@ -595,7 +594,7 @@ a|
 \[V_{u} = 1- \frac{r_{BE}}{\beta \cdot R_{E} \parallel r_{CE}}\]
 (<1)
 a| Power gain
-a| 5000...1000
+a| 1000...10000
 a| 100...1000
 a| 50...500
 a| Input impedance
@@ -622,7 +621,7 @@ a|
 (100kOhm...10MOhm)
 a|
 [image src="./output_impedance_collector.svg" format="svg" alt="none"]
-\[r_{e} = r_{E} \parallel \frac{r_{BE} + R_{Generator}}{\beta} \]
+\[r_{a} = r_{E} \parallel \frac{r_{BE} + R_{Generator}}{\beta} \]
 (10 Ohm...1kOhm)
 a| Phase position
 a| 180°
@@ -736,11 +735,11 @@ polarity are moved in it – either electrons or “holes” – FETs are called
 
 == Functional principle of the field-effect transistor
 
-The principle of field-effect control is “old” compared to the bipolar transistor. As early as 1928, Julius Edgar Lilienfeld received a patent for the principle of
+The principle of field-effect control is “old” compared to the bipolar transistor. As early as 1925/26, Julius Edgar Lilienfeld applied for a patent (granted in 1930) on the principle of
 changing the resistance of an electric field.
 However, this discovery could not yet be put to practical use, because an electric field does not penetrate deeply into good (metallic) conductors;
 although the penetration depth in insulators is very large, they cannot be used as resistors ( =conductors). The development of semiconductors provided the
-suitable material that conducts on the one hand and allows the electric field to penetrate deeply on the other. In 1952, Shockley was able to present the first usable FET.
+suitable material that conducts on the one hand and allows the electric field to penetrate deeply on the other. In 1952, Shockley published the theory of the junction FET; Dacey and Ross built the first working one shortly afterwards (published in 1953).
 However, it took many years before it was ready for production.
 
 To understand the operating principle of the FET, let us recall the following basics:
@@ -761,11 +760,11 @@ pure crystal again, i.e., an insulator. This narrows the conductive cross-sectio
 If the (negative) gate voltage is increased, more and more electrons are displaced from the channel, i.e., its conductive part becomes increasingly narrower. At a
 certain gate voltage (the “cut-off voltage”), all electrons are finally displaced at one point, the channel is “cut off,” and it no longer conducts.
 
-The control also works in reverse: a very weakly doped p-channel is initially non-conductive. A positive gate voltage draws electrons into the channel
-and makes it conductive. The channel resistance decreases with increasing \(U_{GS}\).
-'‘’
+The control also works in reverse: a channel region in weakly p-doped silicon is initially non-conductive. A positive gate voltage draws electrons into it
+and forms a conductive n-channel. The channel resistance decreases with increasing \(U_{GS}\).
+____
 The FET is a resistor that can be controlled by the field strength of the control voltage.
-‘’'
+____
 The control range is very large. In principle, D and S can be swapped, but since FETs are not manufactured to be exactly symmetrical, the “correct”
 connection method achieves better results.
 Depending on how the FET principle is implemented, a distinction is made between different families of FETs.
@@ -802,16 +801,15 @@ Regardless of how voltage is applied to S and D, one of the pn junctions between
 If G receives a positive voltage \(U_{GS}\), the holes as positive charge carriers are immediately displaced from the channel area opposite the gate electrode, electrons from the substrate present with S (negative pole
 of the voltage source) are attracted, so that an n-conducting bridge, the “inversion layer,” is formed between D and S opposite G.
 The resistance of this layer decreases as \(U_{GS}\) increases.
-This type of MOSFET only becomes conductive when the channel region is enriched with electrons; it is therefore called an “enrichment type” and is also self-blocking because it does not conduct when the gate is open
+This type of MOSFET only becomes conductive when the channel region is enriched with electrons; it is therefore called an “enhancement type” and is also normally-off because it does not conduct when the gate is open
 or \(U_{GS}\) = 0V.
-Another type is manufactured in such a way that the channel region is already weakly n-doped. When G is open or \(U_{GS}\) = 0V, it conducts; it is “self-conducting.” With negative \(U_{GS}\), the electrons can be displaced from
+Another type is manufactured in such a way that the channel region is already weakly n-doped. When G is open or \(U_{GS}\) = 0V, it conducts; it is “normally-on.” With negative \(U_{GS}\), the electrons can be displaced from
 the channel region until they are cut off; with positive \(U_{GS}\), electrons can be sucked into the channel area, so that the channel resistance decreases further and \(I_{D}\) increases accordingly.
 Control with negative \(U_{GS}\), i.e., with the displacement of electrons, is preferred. Therefore, this family of MOSFETs is called “depletion type.”
-The special feature of self-conducting MOSFETs is that they can be controlled by both positive and negative gate voltages.
+The special feature of normally-on MOSFETs is that they can be controlled by both positive and negative gate voltages.
 
 The other MOSFET types are derivatives of the two main groups above, which will not be described in this introduction.
 
-Translated with DeepL.com (free version)
 
 == From the BJT to the FET
 

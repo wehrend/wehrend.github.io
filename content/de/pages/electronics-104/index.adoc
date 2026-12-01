@@ -25,12 +25,12 @@ Nach diesem Kapitel kennen Sie alle Grundlagen zu linearen Bauteilen, integriert
 Heute werden dringend benötigte elektronische Funktionen wie NF-Verstärker nicht mehr überwiegend aus „diskreten” (von lateinisch discretum = getrennt)
 Komponenten aufgebaut, sondern durch integrierte Schaltungen (lateinisch integrare = vereinen) ersetzt; umgangssprachlich werden sie als ICs
 (von englisch integrated circuit) bezeichnet. Besonders verbreitet sind monolithische integrierte Schaltungen (von griechisch monos = eins,
-griechisch lithos = Stein, Kristall). Hier wird ein einzelner Siliziumwafer mit einer Größe von einem oder wenigen mm² verwendet, um eine Vielzahl von
-Transistoren, Dioden, Widerständen und Kondensatoren mit kleiner Kapazität unter Verwendung der Planartechnik auf einem einzigen Siliziumwafer unterzubringen, die zusammen eine Gesamtfunktion erfüllen, z. B.
+griechisch lithos = Stein, Kristall). Hier wird ein einzelnes Siliziumplättchen (Die, Chip) mit einer Größe von einem oder wenigen mm² verwendet, um eine Vielzahl von
+Transistoren, Dioden, Widerständen und Kondensatoren mit kleiner Kapazität unter Verwendung der Planartechnik auf diesem Plättchen unterzubringen, die zusammen eine Gesamtfunktion erfüllen, z. B.
 die eines kompletten Niederfrequenzverstärkers, Empfängers, Zeitgebers, Computers, Uhren usw. Nur größere Bauteile wie Kondensatoren mit großer Kapazität,
 Spulen und natürlich die Ausführungsorgane wie Lautsprecher, Digitalanzeigen usw. werden diskret hinzugefügt. Integrierte Schaltungen
 arbeiten äußerst zuverlässig, da sie es ermöglichen, elektronische Komplexität auf sehr kleinem Raum zu erreichen, was mit diskreten
-Bauteilen nur schwer zu finanzieren wäre. In einem IC kostet eine Transistorfunktion einen Zehntel Cent.
+Bauteilen nur schwer zu finanzieren wäre. Als der Originaltext entstand (1980), kostete eine Transistorfunktion in einem IC etwa einen Zehntel Cent; heute kostet sie um viele Größenordnungen weniger.
 Auch in der Unterhaltungselektronik ersetzen ICs zunehmend diskrete Schaltungen. Integrierte NF-Verstärker bestehen in der Regel
 im Wesentlichen aus einem Operationsverstärker als Vorverstärker und einer Gegentakt-Endstufe. Eine Besonderheit des Operationsverstärkers
 ist seine Eingangsstufe, die als Differenzverstärker ausgeführt ist. Daher werden wir zunächst das Prinzip des Differenzverstärkers erläutern,
@@ -93,8 +93,8 @@ Sie wird durch negative Rückkopplung auf 20... 40 dB reduziert, wodurch sehr st
 Operationsverstärker aufgrund von Fertigungstoleranzen um 30 % unterscheiden, weicht die \(V_{U}\) im stark negativ gekoppelten Verstärker nur um ca.
 0,1 % ab.
 
-2. Operationsverstärker benötigen in der Regel eine doppelte Stromversorgung; dadurch kann die Ausgangsspannung positive oder negative Werte von 0
-(wichtig für Computeranwendungen) annehmen kann. In bestimmten Anwendungen kann die doppelte Stromversorgung mit
+2. Operationsverstärker benötigen in der Regel eine doppelte Stromversorgung; dadurch kann die Ausgangsspannung positive oder negative Werte um 0
+(wichtig für Computeranwendungen) annehmen. In bestimmten Anwendungen kann die doppelte Stromversorgung mit
 Hilfe eines Spannungsteilers umgangen werden.
 
 3. Operationsverstärker haben zwei Eingänge und (in der Regel) einen Ausgang sowie einen oder mehrere Hilfsanschlüsse.
@@ -111,8 +111,8 @@ tritt eine Phasenverschiebung von 180° zwischen - und Q auf. In Schaltplänen w
 Sind beide Eingänge angeschlossen, bestimmt die Differenz zwischen \(U_{+}\) und \(U_{-}\) das Verhalten des Ausgangs. Sind \(U_{+}\)  und \(U_{-}\) gleich,
 passiert am Ausgang nichts; der Ausgang geht auf O  (Gleichtaktunterdrückung).
 Die vielfältigen Anwendungsmöglichkeiten des Operationsverstärkers ergeben sich aus dem entgegengesetzten Verhalten der Eingänge.
-Wird \(U_{Q}\) auf (-) reduziert, entsteht eine negative Rückkopplung mit allen Möglichkeiten, den Verstärkungsfaktor, den Frequenzgang usw. zu variieren.
-Wenn \(U_{Q}\) auf (+) reduziert wird, entsteht eine positive Rückkopplung, was zu Oszillations- und Toggle-Schaltungen mit einer Vielzahl von Einstellmöglichkeiten führt.
+Wird \(U_{Q}\) auf (-) zurückgeführt, entsteht eine negative Rückkopplung mit allen Möglichkeiten, den Verstärkungsfaktor, den Frequenzgang usw. zu variieren.
+Wenn \(U_{Q}\) auf (+) zurückgeführt wird, entsteht eine positive Rückkopplung, was zu Oszillations- und Toggle-Schaltungen mit einer Vielzahl von Einstellmöglichkeiten führt.
 Das grundlegende Verhalten des Operationsverstärkers sollte experimentell untersucht werden (siehe unten).
 
 4. Selbst der beste Operationsverstärker ist nicht perfekt. Bei der Herstellung entstehen unvermeidbare Asymmetrien, die besonders im Differenzverstärker auffallen.
@@ -125,6 +125,8 @@ bilden sie Tiefpassfilter, die einerseits die Verstärkung hoher Frequenzen absc
 Aufgrund der Abfolge mehrerer Stufen im Operationsverstärker addieren sich die Phasenverschiebungen, sodass bei sehr hohen Frequenzen die negative Rückkopplung zu einer positiven Rückkopplung werden kann
 und der Verstärker instabil wird und möglicherweise sogar zu schwingen beginnt.
 Dies kann durch eine sogenannte „Frequenzkompensation” behoben werden. Durch Hinzufügen eines zusätzlichen Kondensators oder eines RC-Elements an
+den Kompensationsanschlüssen (beim 741 ist er bereits eingebaut) wird die Verstärkung bei hohen Frequenzen verringert, bevor die
+Phasenverschiebung 180° erreicht, sodass der Verstärker stabil bleibt.
 
 === Design und Typen
 
@@ -194,7 +196,7 @@ image:./op-amp-non-inverting.svg[width="450px"]
 
 
 Die „1“ kann bei groben Berechnungen weggelassen werden (es macht keinen großen Unterschied). Wenn \(V_{u}\) auf 100 (~40 dB) gesetzt ist, bedeutet die 1 nur 1 %.
-Wenn der Spannungsteiler aus zwei Widerständen der E-12-Serie (5 % Toleranz) besteht, kann die Abweichung von der Berechnung aufgrund der Fertigungstoleranzen der Widerstände
+Wenn der Spannungsteiler aus zwei Widerständen der E24-Reihe (5 % Toleranz) besteht, kann die Abweichung von der Berechnung aufgrund der Fertigungstoleranzen der Widerstände
 im schlimmsten Fall 10 % betragen. (Beachten Sie, dass der Originaltext schon recht alt ist; der Preisunterschied zwischen Kohlewiderständen (5 % Toleranz) und Metallfilmwiderständen (1 % Toleranz)
 ist heute fast unerheblich.
 
@@ -209,6 +211,8 @@ Diese Schaltung wird als „Spannungsfolger” bezeichnet und dient als Impedanz
 Experimenten 5 und 6.
 
 Für invertierende Verstärker gilt Folgendes
+
+\[ U_{a} = -\frac{R_{2}}{R_{1}} \cdot U_{e} \]
 
 
 [role="image", "./inverting-amplifier.svg", imgfmt="svg"]
@@ -243,7 +247,7 @@ nach Durchlaufen von 0 Volt auf negative Werte an. Auch \(U_{a}\) nimmt ab, durc
 Nun steuern wir den invertierenden Eingang (-) mit dem Spannungsteiler aus dem Experiment. \(V_{u}\) wird wieder auf ~10 gesetzt. Der nicht-invertierende Eingang erhält einen Strompfad zu 0.
 Wenn \(U_{e}\) am invertierenden Eingang positiv wird, wird \(U_{a}\) negativ; umgekehrt nimmt \(U_{a}\) positive Werte an, wenn \(U_{e}\) negativ ist.
 Bei Betrieb als invertierender Verstärker folgt \(U_{a}\) der Eingangsspannung mit umgekehrtem Vorzeichen, d. h. um 180° phasenverschoben.
-Das Verhalten ist vergleichbar mit dem des Transistors in https://wehrend.github.io/pages/electronics-103/#_transistor_in_emitter_circuit[the emitter circuit].
+Das Verhalten ist vergleichbar mit dem des Transistors in https://wehrend.github.io/de/pages/electronics-103/#_transistor_in_emitterschaltung[der Emitterschaltung].
 
 [role="image", "./inverting-amplifier3.svg", imgfmt="svg"]
 \large \[U_{a} =  - (\frac{R_{2}}{R_{1}}) \cdot U_{e}\]

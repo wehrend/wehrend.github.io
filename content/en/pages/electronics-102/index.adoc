@@ -38,13 +38,13 @@ The source voltage of the generator shifts th electrons located in the wire and 
 This way on the right plate originates an overflow of electrons (-Q) , while on the other plate a shortage
 of the same amount, +Q, originates.
 
-For a short amount of time, a charging current flows with the instantaneous value i, which in traditional direction,
-promotes a quantity of electricity +Q. The charging current i becomes zero, if the quantity of electricity +Q and -Q
-generated voltage equals out.
+For a short amount of time, a charging current with the instantaneous value i flows (in conventional direction)
+and moves the charge +Q onto one plate. The charging current i becomes zero as soon as the voltage
+between the plates equals the source voltage.
 
 The electrostatic field endures after detachment from the DC source, which can be verified with
-a high impedance voltmeter.The conclusion: The electrostatic field originates by the separated loads
-+Q, -Q. THe existing voltage shows, that energy is stored in the field. This arrangement is called a plate capacitor.
+a high impedance voltmeter.The conclusion: The electrostatic field originates by the separated charges
++Q, -Q. The existing voltage shows, that energy is stored in the field. This arrangement is called a plate capacitor.
 
 
 image:./electrostatic_field.svg[width=300]
@@ -97,8 +97,8 @@ as they have complementary properties.
 | image:./capacitor_scan.png[width="450px"]
 | image:./induction_scan.png[width="450px"]
 | stores energy in electrical field | stores energy in a magnetic field
-| leads in phase | lags in phase
-| blocks in DC Mode | in DC mode current is growing while, voltage is taken done, with the same rate
+| current leads voltage by 90° | current lags voltage by 90°
+| blocks DC (steady state) | DC (steady state): acts as a short circuit; after switch-on the current rises exponentially with τ = L/R while the voltage across the coil decays
 |=====
 
 
@@ -246,7 +246,10 @@ frequency response
 
 cutoff frequency (with example values of R=1kOhm, C= 1µF)
 [role="image","../images/electronic_basics/cutoff_fr.svg", imgfmt="svg"]
-\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^{-6}}= 10^3= 1000 \cdot 1/s\]
+\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^{-6}}= 10^3= 1000 \cdot 1/s, \qquad f_g = \frac{\omega_g}{2\pi} \approx 159\,\text{Hz}\]
+
+Note that ω~g~ is an angular frequency: these example values give a cutoff frequency f~g~ of about 159 Hz.
+The Python script and plots below use f~g~ = 1 kHz as an example instead (e.g. R = 1 kΩ, C = 159 nF).
 
 
 
@@ -371,10 +374,7 @@ frequency response
 
 cutoff frequency (with example values of R=1kOhm, C= 1µF)
 
-////
-[role="image", "../images/electronic_basics/cutoff_fr.svg", imgfmt="svg"]
-\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^6}= 10^3= 1000 \cdot 1/s\]
-////
+\[ \omega_g = \frac{1}{RC} = \frac{1}{1 \cdot 10^3 \cdot 1 \cdot 10^{-6}}= 10^3 \, 1/s, \qquad f_g = \frac{\omega_g}{2\pi} \approx 159\,\text{Hz}\]
 
 image:./highpass_bode_diagram.svg[width="1250px"]
 
@@ -499,16 +499,16 @@ The formula for this filter is as follows:
 [role="image","./formula.svg", imgfmt="svg"]
 \[ f_0 = \frac{1}{2\pi RC}\]
 
-So if we want to create a notch filter for 50Hz we need to calculate the values for R as well as C.lowpass_pz_plot
+So if we want to create a notch filter for 50Hz we need to calculate the values for R as well as C.
 The value for the RC constant is computed by the following equation:
 
 [role="image","./formula2.svg", imgfmt="svg"]
-\[ RC = \frac{1}{2\pi f_0}= 0.00318\]
+\[ RC = \frac{1}{2\pi f_0}= 0.00318\,\text{s} = 3.18\,\text{ms}\]
 
 If we set the Value for R = 10 kOhm , this leaves us with the following result(s):
 
 [role="image","./formula2.svg", imgfmt="svg"]
-\[ C = \frac{RC}{R}= \frac{0.00318}{10000}= \approx 0.0000003183 F = 318nF\]
+\[ C = \frac{RC}{R}= \frac{0.00318}{10000} \approx 0.0000003183 F = 318nF\]
 
 Which results in the following values for the particular components:
 
@@ -528,8 +528,12 @@ Which results in the following values for the particular components:
 | 330 nF
 | 2C
 |636.6nF
-| 680 nF
+| two 330 nF in parallel (660 nF)
 |===
+
+2C is built from two capacitors of the selected value C, just like R/2 is built from two resistors R:
+the twin-T only gives a deep notch if 2C is exactly twice C. Because 330 nF is slightly larger than the calculated
+318 nF, the notch moves to f~0~ = 1/(2π · 10 kΩ · 330 nF) ≈ 48 Hz.
 
 image:./twin_t_notch.png[width="1400px"]
 
