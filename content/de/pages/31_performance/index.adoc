@@ -1,0 +1,231 @@
+---
+title: "Performance messen"
+date: 2026-12-01
+weight: 310
+tags: ["performance", "RISC-V", "Vtune", "perf", "Amdahl's law", "CPI"]
+category: "digital_logik_4"
+link:
+description: "CPU-Zeit = Befehle × CPI × Taktperiode, das Gesetz von Amdahl - und warum unsere Single-Cycle-CPU langsam ist."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logik_4"
+---
+
+{{< katex />}}
+
+== Performance messen
+
+Im letzten Teil dieses CPU-Kurses, Teil 3, haben wir die Hardwarebeschreibungssprache Verilog eingeführt und gezeigt, wie man aus
+einfachen Grundbausteinen die verschiedenen Komponenten einer CPU baut. Diese CPU hat funktioniert, aber sie war nicht schnell.
+In Teil 4 geht es deshalb um Performance und darum, wie man sie verbessert.
+Verbessern kann man nur, was man messen kann. Deshalb beginnen wir damit, die Performance zu messen - die unserer CPU und ganz allgemein.
+„Schneller“ muss eine Zahl werden, kein bloßes Gefühl.
+Wir führen die CPU-Leistungsgleichung und das Gesetz von Amdahl ein. Beide helfen uns zu verstehen, wie sich die Performance unserer CPU verbessern lässt.
+
+[TIP]
+====
+Alle Beispiele dieses Kapitels liegen im Ordner `31_performance` unseres Repositorys link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-instruction-mix`.
+Wer es schon früher geklont hat, holt mit `git pull` den aktuellen Stand.
+====
+
+=== Was bedeutet „schnell“?
+
+Wir beginnen mit zwei verschiedenen Fragen:
+
+* Wie lange dauert *eine* Aufgabe (Latenz)?
+* Wie viele Aufgaben werden pro Sekunde fertig (Durchsatz)?
+
+Am besten veranschaulicht das ein Vergleich zwischen Auto und Bus auf dem Weg von A nach B: Das Auto hat die geringere Latenz,
+der Bus den höheren Durchsatz.
+
+Bei einer CPU entspricht das der Zeit, die ein Befehl braucht, und der Zahl der Befehle, die pro Sekunde fertig werden.
+Pipelining (darum geht es in Kapitel 33) verbessert den Durchsatz - nicht die Latenz!
+
+In Zahlen ausgedrückt: Die Performance einer CPU ist definiert als der Kehrwert der Ausführungszeit.
+Wenn wir sagen „A ist n-mal schneller als B“, meinen wir, dass die Ausführungszeit von B geteilt durch die Ausführungszeit von A gleich n ist.
+
+++++
+\[\large \text{Performance} = \frac{1}{t_\text{Ausführung}}\]
+++++
+
+Das einzig ehrliche Maß für Performance ist die Zeit, die ein echtes Programm braucht.
+Die Taktfrequenz allein sagt wenig aus, wie wir in den nächsten Abschnitten sehen werden.
+
+=== Die CPU-Leistungsgleichung
+
+Die zentrale Formel dieses Kapitels ist die CPU-Leistungsgleichung. Sie setzt die Ausführungszeit eines Programms mit drei Faktoren
+in Beziehung: der Zahl der ausgeführten Befehle, der mittleren Zahl von Takten pro Befehl und der Taktperiode.
+Später lernen wir noch ein zweites Gesetz kennen, das Gesetz von Amdahl, das uns hilft zu verstehen, wie sich die Performance
+unserer CPU verbessern lässt. Aber eins nach dem anderen.
+
+++++
+\[\large {t_{\text{CPU}}} = IC \cdot CPI \cdot T = IC \cdot \frac{CPI}{f}\]
+++++
+
+Die einzelnen Faktoren:
+
+* *IC* (Instruction Count): die Zahl der Befehle, die das Programm ausführt.
+  Sie hängt vom Programm selbst ab, vom Compiler und vom Befehlssatz (Instruction Set Architecture, ISA).
+  Ein mächtiger Befehl kann zum Beispiel eine Aufgabe mit weniger Befehlen erledigen als mehrere einfache.
+* *CPI* (Cycles per Instruction): die mittlere Zahl von Takten, die ein Befehl zur Ausführung braucht.
+  Sie hängt von der Mikroarchitektur der CPU ab. Eine Single-Cycle-CPU hat einen CPI von 1,
+  eine Multi-Cycle-CPU dagegen einen höheren, weil sie einen Befehl in mehreren Schritten ausführt.
+* *T*: die Taktperiode, also die Dauer eines Takts. Sie wird vom kritischen Pfad der Schaltung und von der verwendeten Technologie bestimmt.
+  Eine kürzere Taktperiode bedeutet eine höhere Taktfrequenz (f = 1/T) und kann zu kürzeren Ausführungszeiten führen.
+
+[NOTE]
+.Der kritische Pfad
+====
+Jedes Gatter braucht eine kurze Zeit, bis sein Ausgang auf eine Änderung an den Eingängen reagiert - die *Gatterlaufzeit*
+(propagation delay). Auf einem Pfad durch mehrere Gatter addieren sich diese Zeiten.
+
+In einer getakteten Schaltung beginnt jeder Pfad an einem Register und endet am nächsten Register (das RTL-Bild aus
+link:/de/pages/24_sequential_verilog/[Kapitel 24]). Der *kritische Pfad* ist der langsamste all dieser Pfade.
+Innerhalb einer Taktperiode muss auf ihm dreierlei passieren:
+
+* das erste Register gibt seinen neuen Wert weiter (*Clock-to-Q*-Zeit),
+* das Signal läuft durch die kombinatorische Logik,
+* und es muss kurz vor der Taktflanke am nächsten Register ankommen (*Setup-Zeit*).
+
+++++
+\[T \geq t_\text{clk-to-Q} + t_\text{Logik} + t_\text{Setup}\]
+++++
+
+Der kritische Pfad bestimmt also die kürzestmögliche Taktperiode. In unserer Single-Cycle-CPU ist es der Pfad
+von `lw`: Befehl holen, Register lesen, ALU, Datenspeicher und Zurückschreiben - 800 ps
+(link:/de/pages/17_cpu_control/[Kapitel 17]). In link:/de/pages/27_code_to_chip/[Kapitel 27] hat nextpnr ihn
+für uns auf dem FPGA gefunden.
+====
+
+++++
+\[\cancel{\text{Befehle}} \times \frac{\cancel{\text{Takte}}}{\cancel{\text{Befehl}}} \times \frac{\text{Sekunden}}{\cancel{\text{Takt}}} = \text{Sekunden}\]
+++++
+
+Die Einheiten bestätigen es: Befehle × Takte pro Befehl × Sekunden pro Takt = Sekunden.
+Die Gleichung ist exakt und keine bloße Näherung:
+Jede Beschleunigung muss mindestens einen der drei Faktoren verkleinern. Die drei Faktoren sind allerdings nicht unabhängig voneinander.
+Eine kürzere Taktperiode T erhöht oft den CPI und umgekehrt. Dieser Zielkonflikt zieht sich durch den ganzen Teil 4.
+
+Bei Patterson und Hennessy heißt diese Gleichung „classic CPU performance equation“;
+in manchen Vorlesungen wird sie auch „iron law of performance“ genannt.
+
+=== Unsere Single-Cycle-CPU in Zahlen
+
+Das Zählprogramm, das wir in Kapitel 15 eingeführt haben, eignet sich gut, um die Leistungsgleichung zu veranschaulichen.
+Es besteht aus 3 `addi`-Befehlen, gefolgt von 10 Durchläufen einer Schleife mit `add`, `sw` und `bne`.
+
+Wo endet das Programm?
+Die Zählschleife endet, wenn x1 = 10 ist (`bne` springt dann nicht mehr zurück).
+Danach erreicht die CPU bei 0x18 den Befehl `beq x0, x0, done`, der für immer auf sich selbst springt: RISC-V hat keinen
+Halt-Befehl, deshalb endet das Programm mit einer Endlosschleife (link:/de/pages/15_RISC_V/[Kapitel 15]).
+
+Die Zahl der ausgeführten Befehle ist also 33. Die Single-Cycle-CPU hat einen CPI von 1, und die Taktperiode beträgt 800 ps
+(siehe die Tabelle aus Kapitel 17). Das ergibt eine CPU-Zeit von 33 × 1 × 800 ps = 26,4 ns.
+Hier noch einmal die Tabelle aus Kapitel 17, die zeigt, wie lange jeder Befehlstyp in unserer Single-Cycle-CPU braucht:
+
+[width="100%"]
+|===
+| Befehl | Befehlsspeicher | Register lesen | ALU | Datenspeicher | Register schreiben | Summe
+| R-Typ | 200 ps | 100 ps | 200 ps | - | 100 ps | 600 ps
+| `lw` | 200 ps | 100 ps | 200 ps | 200 ps | 100 ps | *800 ps*
+| `sw` | 200 ps | 100 ps | 200 ps | 200 ps | - | 700 ps
+| `beq` | 200 ps | 100 ps | 200 ps | - | - | 500 ps
+|===
+
+Der Befehlsmix des Zählprogramms sieht so aus:
+`addi` 3 × 600 ps, `add` 10 × 600 ps, `sw` 10 × 700 ps, `bne` 10 × 500 ps => im Mittel 600 ps pro Befehl.
+
+Fazit: 25 % der Zeit wartet die CPU nur. Und der Takt wird von `lw` bestimmt - das in diesem Programm gar nicht vorkommt!
+Die Single-Cycle-CPU verschwendet also auf zweierlei Weise Zeit: Der langsamste Befehl gibt das Tempo für alle vor,
+und während ein Teil arbeitet (zum Beispiel die ALU), sind alle anderen Teile untätig.
+Die nächste Frage lautet also: Wie können wir das verbessern?
+
+==== Den Befehlsmix in der Simulation messen
+
+Wir beginnen mit dem Zählprogramm, das wir schon aus Kapitel 15 kennen.
+Der Befehlsmix ist der Anteil jedes Befehlstyps am Programm.
+Das Programm läuft ewig weiter, weil es keinen Halt-Befehl hat.
+Wir zählen deshalb nur die Befehle, bis das Programm die Endlosschleife bei 0x18 erreicht.
+Die erwartete Ausgabe der Simulation ist: `addi` 3, `add` 10, `sw` 10, `bne` 10, IC = 33, CPU-Zeit = 26,4 ns.
+In der Simulation können wir die Befehle nach Typ zählen (anhand des Opcodes) und die CPU-Zeit mit der Leistungsgleichung berechnen.
+Genau so werden in der echten Chipentwicklung Entwürfe bewertet, bevor sie gebaut werden.
+
+=== Das Gesetz von Amdahl
+
+Jetzt, wo wir wissen, WOHIN die Zeit geht (Befehlsmix, 25 % Warten), ist die naheliegende nächste Frage:
+Wenn ich einen Teil schneller mache, um wie viel schneller wird dann das ganze Programm?
+
+Die Antwort gibt das Gesetz von Amdahl für die Gesamtbeschleunigung eines Programms:
+
+++++
+\[\large \text{Speedup}_\text{gesamt} = \frac{1}{(1-p) + p/s}\]
+++++
+
+Dabei ist p der Anteil der Zeit, der von der Verbesserung profitiert, und s die Beschleunigung dieses Teils.
+
+Beispiel 1: 30 % der Zeit entfallen auf Speicherzugriffe, und diese werden 2× schneller => 1,18× (nicht 2×).
+Selbst mit unendlich schnellem Speicher: höchstens 1 / 0,7 = 1,43×.
+
+Beispiel 2 mit unserer CPU: Eine 2× schnellere ALU (200 => 100 ps) verkürzt den Single-Cycle-Takt von 800 auf 700 ps
+=> nur 1,14×, weil die ALU nur einer von fünf Schritten auf dem kritischen Pfad ist.
+
+Die Lehre daraus: Mach den häufigen Fall schnell. Optimiere das, was die meiste Zeit kostet, nicht das, was sich am leichtesten optimieren lässt.
+
+=== Warum die Taktfrequenz allein in die Irre führt
+
+Wir werfen einen Blick auf die nächsten Kapitel und sehen, wie die Leistungsgleichung für dasselbe Programm auf verschiedenen CPU-Entwürfen ausfällt:
+
+* Single-Cycle-CPU: T = 800 ps (1,25 GHz), 33 Takte, CPI 1,0 => 26,4 ns
+* Multi-Cycle-CPU: T = 200 ps (5 GHz), 122 Takte, CPI 3,7 => 24,4 ns (4× so hoher Takt, aber nur 8 % schneller!)
+* Pipeline-CPU: T = 200 ps (5 GHz), 37 Takte, CPI 1,12 => 7,4 ns (3,6× schneller)
+
+Die Schrittzahlen der Multi-Cycle-CPU (R-Typ/`addi` 4, `sw` 4, Sprung 3) leiten wir in Kapitel 32 her und erklären sie dort.
+
+* Die Multi-Cycle-CPU hat eine viermal so hohe Taktfrequenz, ist aber kaum schneller - der CPI hat den Gewinn aufgefressen.
+  Die Pipeline behält den kurzen Takt UND bringt den CPI nahe an 1. Das ist der Plan für Teil 4.
+* Historische Anmerkung: der „Megahertz-Mythos“ - Prozessoren wurden lange nach ihrer Taktfrequenz verkauft,
+  obwohl die Frequenz allein nicht sagt, wie schnell ein Programm läuft.
+
+Auch MIPS (Millionen Befehle pro Sekunde) ist als Maß problematisch - es lässt außer Acht, was ein Befehl tut.
+
+=== Die Wege zu einer schnelleren CPU
+
+[width="100%"]
+|===
+| Idee | Faktor | Kapitel
+| kürzerer Takt, mehrere Schritte | T sinkt, CPI steigt | 32 Multi-Cycle
+| Schritte überlappen (Fließband) | T sinkt, CPI ~1 | 33 Pipelining
+| Konflikte in der Pipeline auflösen | CPI näher an 1 | 34 Datenhazards, 35 Steuerhazards
+| außer der Reihe ausführen | CPI unter der In-Order-Grenze | 36 Tomasulo
+| ausführen, bevor es sicher ist | CPI | 37 Spekulation
+| schnellere Technologie / kürzerer kritischer Pfad | T | (Kapitel 27: Verdrahtung vs. Logik)
+| besserer Compiler, mächtigere Befehle | IC | (nicht Teil dieses Kurses)
+|===
+
+=== Selbst ausprobieren
+
+* Ein Programm mit `lw`: Ändere das Zählprogramm so, dass es den Wert jedes Mal aus dem Speicher lädt (`lw`, `add`, `sw`, `bne`).
+  Berechne die CPU-Zeit für Single-Cycle und Multi-Cycle (`lw` = 5 Schritte).
+* Ab welchem Anteil von Sprungbefehlen wäre die Multi-Cycle-CPU schneller als die Single-Cycle-CPU?
+* Amdahl: Ein Programm verbringt 80 % seiner Zeit in einer Schleife. Um wie viel schneller muss die Schleife werden,
+  damit das ganze Programm 2× schneller wird? Und 4× schneller?
+* Unsere CPU auf dem iCE40 (Kapitel 27) läuft mit höchstens 30,31 MHz: Wie lange würde das Zählprogramm dauern? (≈ 1,09 µs) -
+  und warum ist das so viel langsamer als die 800 ps pro Befehl aus Kapitel 17? (FPGA vs. ASIC, ALU aus einzelnen Zellen, Verdrahtung - Kapitel 27)
+* FPGA und ASIC: Warum ist das FPGA so viel langsamer als ein ASIC? (FPGA: ALU aus einzelnen Zellen, Verdrahtung - Kapitel 27)
+
+=== Zusammenfassung
+
+Wir haben gelernt, dass Performance der Kehrwert der Ausführungszeit ist und dass die CPU-Leistungsgleichung die Ausführungszeit
+mit der Befehlszahl, den Takten pro Befehl und der Taktperiode verknüpft.
+Das Gesetz von Amdahl zeigt, dass die Beschleunigung eines Programms durch den Teil begrenzt ist, der nicht von der Optimierung profitiert.
+Unsere Single-Cycle-CPU hat eine lange Taktperiode, weil der langsamste Befehl sie bestimmt, und verschwendet dadurch Zeit.
+Um die Performance zu verbessern, können wir die Taktperiode verkürzen, die Ausführung von Befehlen durch Pipelining überlappen
+und die zeitaufwendigsten Teile eines Programms optimieren.
+
+Ausblick: In den nächsten Kapiteln sehen wir uns Multi-Cycle- und Pipeline-CPUs an, mit denen sich die Taktperiode verkürzen
+und die Performance deutlich steigern lässt.
+
+(Gegliedert mit Claude AI, geschrieben von Sven Wehrend)
