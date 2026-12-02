@@ -82,6 +82,8 @@ image:./inverter_chain.svg[width=50%]
 
 Die Frequenz hängt von der Anzahl der Inverter sowie von der Laufzeit Tp ab (siehe Gleichung unten). Die Zeit, die das Signal benötigt, um
 durch das Gate zu laufen, wird als Laufzeit Tp bezeichnet.
+Dieselbe Laufzeit begrenzt jede getaktete Schaltung: Der langsamste Pfad zwischen zwei Registern,
+der *kritische Pfad*, bestimmt die kürzestmögliche Taktperiode (siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]).
 
 [role="image","../images/how_does_cpu/ring_oscillator_frequency.svg",imgfmt="svg", width="40%"]
 \[f_{ro} = \frac{1}{2nT_{p}}\]

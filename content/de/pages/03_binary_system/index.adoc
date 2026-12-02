@@ -148,6 +148,8 @@ image:./halfadder2fulladder.svg[width="75%"]
 
 Um die lange Verzögerung des Carry-Signals im RC-Addierer zu vermeiden,
 wurde der Carry-Lookahead entwickelt.
+Der Übertrag, der durch alle Stufen läuft, ist der *kritische Pfad* des RC-Addierers: Er bestimmt, wie schnell
+eine Schaltung mit diesem Addierer getaktet werden kann (siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]).
 Die Signale (g)enerate und (p)ropagate sind wie folgt definiert
 (wobei i der Index der Signifikanz ist):
 

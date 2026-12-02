@@ -96,7 +96,7 @@ während des ganzen Zeitfensters, das Flipflop ändert sich nur an Flanken...
 *Eingänge ändern sich nie auf Flanken.*
 
 Dafür gibt es zwei Gründe. In *echter Hardware* muss der Eingang eines Flipflops kurz vor und nach der Flanke stabil sein
-(Setup- und Hold-Zeiten; siehe Kapitel 22). Ändert er sich genau auf der Flanke, ist das Ergebnis nicht vorhersagbar.
+(Setup- und Hold-Zeiten; siehe Kapitel 22 und die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]). Ändert er sich genau auf der Flanke, ist das Ergebnis nicht vorhersagbar.
 In einer *Simulation* wäre das Ergebnis ebenfalls mehrdeutig: Passieren zwei Ereignisse zur selben Zeit, hängt das Ergebnis von der Reihenfolge ab,
 in der der Simulator sie abarbeitet. Das nennt man eine Race Condition.
 

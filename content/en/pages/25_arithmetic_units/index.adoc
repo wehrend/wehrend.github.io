@@ -240,7 +240,7 @@ operator `*`. If all of them match, it reports PASSED.
 The array multiplier delivers the result within one clock cycle, but it has two drawbacks.
 First, its size grows with the square of N: N rows of N AND gates and N−1 adders. Yosys synthesizes the 4-bit version
 into 64 cells, the 8-bit version already into 327. A 32-bit version would be huge.
-Second, the signals have to ripple through all adders one after another. This long path limits the clock frequency.
+Second, the signals have to ripple through all adders one after another. This long path - the *critical path* of the multiplier (see the box about the critical path in link:/pages/31_performance/[chapter 31]) - limits the clock frequency.
 
 === Sequential Multiplier
 

@@ -268,7 +268,7 @@ das sehen wir gleich.
 Nach dem Platzieren und Verdrahten kennt nextpnr die Verzögerung jeder Zelle und jeder Leitung. Es sucht den *kritischen Pfad*:
 den längsten Weg von einem Register durch kombinatorische Logik zum nächsten Register - wieder das RTL-Bild aus Kapitel 24.
 Seine Verzögerung muss kürzer sein als die Taktperiode, sonst würde das nächste Register einen Wert übernehmen, der noch nicht fertig ist
-(die Setup-Zeit aus link:/de/pages/12_clocks_and_registers/[Kapitel 12]).
+(die Setup-Zeit - siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]).
 
 Der Report zeigt das als maximale Frequenz, geprüft gegen den Takt, den wir mit `--freq 25` angegeben haben:
 

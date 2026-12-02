@@ -240,7 +240,7 @@ Die Testbench gibt unser Beispiel aus (13 · 11 = 143) und vergleicht dann alle 
 Der Array-Multiplizierer liefert das Ergebnis innerhalb eines Taktes, hat aber zwei Nachteile.
 Erstens wächst seine Größe mit dem Quadrat von N: N Zeilen mit je N AND-Gattern und N−1 Addierer. Yosys synthetisiert die 4-Bit-Version
 zu 64 Zellen, die 8-Bit-Version schon zu 327. Eine 32-Bit-Version wäre riesig.
-Zweitens müssen die Signale nacheinander durch alle Addierer laufen. Dieser lange Pfad begrenzt die Taktfrequenz.
+Zweitens müssen die Signale nacheinander durch alle Addierer laufen. Dieser lange Pfad - der *kritische Pfad* des Multiplizierers (siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]) - begrenzt die Taktfrequenz.
 
 === Sequentieller Multiplizierer
 

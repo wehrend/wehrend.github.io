@@ -268,7 +268,7 @@ we will see this in a moment.
 After placing and routing, nextpnr knows the delay of every cell and every wire. It looks for the *critical path*:
 the longest path from one register through combinational logic to the next register - the RTL picture from chapter 24 again.
 Its delay must be shorter than the clock period, otherwise the next register would take over a value that is not yet final
-(the setup time from link:/pages/12_clocks_and_registers/[chapter 12]).
+(the setup time - see the box about the critical path in link:/pages/31_performance/[chapter 31]).
 
 The report shows this as the maximum frequency, checked against the clock we specified with `--freq 25`:
 

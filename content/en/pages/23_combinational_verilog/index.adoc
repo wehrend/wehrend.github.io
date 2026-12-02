@@ -236,7 +236,7 @@ Yosys uses 8 LUTs and 8 carry cells (`SB_CARRY`) on the iCE40.
 
 We build the adder ourselves here to practice hierarchy - and because it shows what is behind the `+`.
 Its weakness is also visible: in the worst case the carry has to ripple through all N stages, so the delay grows
-with the width. Faster adders, such as the carry-lookahead adder from the link:/pages/03_binary_system/[chapter about
+with the width. This carry chain is the *critical path* of the adder (see the box about the critical path in link:/pages/31_performance/[chapter 31]). Faster adders, such as the carry-lookahead adder from the link:/pages/03_binary_system/[chapter about
 the binary system], calculate the carries in parallel.
 
 === The classic pitfall: unintended latches

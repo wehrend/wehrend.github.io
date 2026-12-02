@@ -183,7 +183,8 @@ include::counter_tb.v[]
 
 Die Zeile `always #5 clk = ~clk;` ist der Taktgenerator: Alle 5 ns wird der Takt invertiert, das ergibt eine Periode von 10 ns.
 Beachte, dass die Eingänge (bei 12, 22, 122 und 142 ns) sich *nicht* genau an einer Taktflanke ändern. Das ist gute Praxis:
-Auch in echter Hardware müssen Eingänge kurz vor und nach der Flanke stabil sein (Setup- und Hold-Zeit).
+Auch in echter Hardware müssen Eingänge kurz vor und nach der Flanke stabil sein (Setup- und Hold-Zeit,
+siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]).
 
 Die Waveform zeigt das Verhalten des Zählers:
 

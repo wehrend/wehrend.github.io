@@ -183,7 +183,8 @@ include::counter_tb.v[]
 
 The line `always #5 clk = ~clk;` is the clock generator: every 5 ns the clock is inverted, which results in a period of 10 ns.
 Note that the input changes (at 12, 22, 122 and 142 ns) do *not* happen at a clock edge. This is good practice:
-in real hardware, inputs must also be stable for a short time before and after the edge (setup and hold time).
+in real hardware, inputs must also be stable for a short time before and after the edge (setup and hold time,
+see the box about the critical path in link:/pages/31_performance/[chapter 31]).
 
 The waveform shows the behaviour of the counter:
 

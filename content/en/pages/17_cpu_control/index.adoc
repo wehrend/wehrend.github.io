@@ -323,6 +323,7 @@ With typical example values (as used by Patterson and Hennessy) we get:
 
 The clock period is therefore 800 ps, determined by `lw` - even though a `beq` would be done after 500 ps.
 Every instruction "waits" for the slowest one.
+The path of `lw` is the *critical path* of our CPU (see the box about the critical path in link:/pages/31_performance/[chapter 31]).
 
 === Outlook
 

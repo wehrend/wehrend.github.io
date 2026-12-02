@@ -96,7 +96,7 @@ during the whole time frame, while the flipflop only changes on edges...
 *Inputs never change on edges.* 
 
 This has two reasons. In *real hardware*, the input of a flipflop must be stable shortly before and after the edge
-(setup and hold times; see chapter 22). If it changes exactly at the edge, the result is unpredictable.
+(setup and hold times; see chapter 22 and the box about the critical path in link:/pages/31_performance/[chapter 31]). If it changes exactly at the edge, the result is unpredictable.
 In a *simulation*, the result would be ambiguous as well: if two events occur at the same time, the result depends on the order
 in which the simulator processes them. This is called a race condition.
 

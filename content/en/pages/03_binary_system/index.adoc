@@ -149,6 +149,8 @@ image:./halfadder2fulladder.svg[width="75%"]
 
 To avoid the long delay for the carry signal in the rc-adder, 
 the carry-Lookahead has been developed.
+The carry that ripples through all stages is the *critical path* of the rc-adder: it determines how fast
+a circuit with this adder can be clocked (see the box about the critical path in link:/pages/31_performance/[chapter 31]).
 The signals, (g)enerate and (p)ropagate are defined as follows
 (i being the index of the significance):
 

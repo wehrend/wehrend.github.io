@@ -238,7 +238,7 @@ Yosys auf dem iCE40 8 LUTs und 8 Carry-Zellen (`SB_CARRY`).
 
 Wir bauen den Addierer hier selbst, um Hierarchie zu üben - und weil es zeigt, was hinter dem `+` steckt.
 Seine Schwäche ist ebenfalls sichtbar: Im schlimmsten Fall muss der Übertrag durch alle N Stufen laufen, die Verzögerung wächst
-also mit der Breite. Schnellere Addierer, wie der Carry-Lookahead-Addierer aus dem link:/de/pages/03_binary_system/[Kapitel über
+also mit der Breite. Diese Übertragskette ist der *kritische Pfad* des Addierers (siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]). Schnellere Addierer, wie der Carry-Lookahead-Addierer aus dem link:/de/pages/03_binary_system/[Kapitel über
 das Binärsystem], berechnen die Überträge parallel.
 
 === Die klassische Falle: ungewollte Latches

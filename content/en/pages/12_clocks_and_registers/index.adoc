@@ -83,6 +83,8 @@ image:./inverter_chain.svg[width="400px"]
 
 The frequency is dependent on the number of inverters as well as the propagation time Tp (see the equation below). The time the signal needs to travel 
 trough the gate is known as propagation time Tp.
+The same propagation delay limits every clocked circuit: the slowest path between two registers,
+the *critical path*, determines the shortest possible clock period (see the box about the critical path in link:/pages/31_performance/[chapter 31]).
 
 [role="image","../images/how_does_cpu/ring_oscillator_frequency.svg",imgfmt="svg", width="40%"]
 \[f_{ro}  = \frac{1}{2nT_{p}}\]

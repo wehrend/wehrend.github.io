@@ -321,6 +321,7 @@ Mit typischen Beispielwerten (wie sie Patterson und Hennessy verwenden) ergibt s
 
 Die Taktperiode beträgt also 800 ps, bestimmt durch `lw` - obwohl ein `beq` schon nach 500 ps fertig wäre.
 Jeder Befehl „wartet“ auf den langsamsten.
+Der Pfad von `lw` ist der *kritische Pfad* unserer CPU (siehe die Box zum kritischen Pfad in link:/de/pages/31_performance/[Kapitel 31]).
 
 === Ausblick
 
