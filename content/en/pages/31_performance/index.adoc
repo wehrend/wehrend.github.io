@@ -1,6 +1,6 @@
 ---
 title: "Measuring Performance"
-date: 2026-12-01
+date: 2026-12-02
 weight: 310
 tags: ["performance", "RISC-V", "Vtune", "perf", "Amdahl's law", "CPI"]
 category: "digital_logic_4"
@@ -22,12 +22,6 @@ with those basic blocks. That CPU was working, but not fast. In this upcoming pa
 We can improve what's measurable, so we will start with measuring the performance (of our CPU) and in general. "Faster" must become a number,
 not just a feeling. 
 We will introduce the CPU performance equation and Amdahl's law, which will help us to understand how to improve the performance of our CPU.
-
-// TODO intro
-// - Part 3 ended with a working CPU, in simulation (ch. 26) and on a real FPGA (ch. 27). Now: how fast is it,
-//   and how do we make it faster?
-// - Before improving anything, we need a way to measure it. "Faster" must be a number, not a feeling.
-// - Hook from the end of chapter 17: the clock period of 800 ps is set by lw - "every instruction waits for the slowest one".
 
 [TIP]
 ====
@@ -55,14 +49,14 @@ If we say "A is n times faster than B", we mean that the execution time of B div
 \[\large \text{Performance} = \frac{1}{t_\text{execution}}\]
 ++++
 
-The only honest measure of perfocmancer is the time a real program needs. 
+The only honest measure of performance is the time a real program needs. 
 Clock frequency alone says little, as we will see in the next chapters.
 
 
 === The CPU performance equation (or iron law of performance)
 
 The central formula of this chapter is the CPU performance equation, which relates the execution time of a program to three factors: the number of instructions executed, the average number of clock cycles per instruction, and the clock period.
-Later on we will meet another law, Amdahl's law, which will help us to understand how to improve the performance of our CPU. But first, things fist. 
+Later on we will meet another law, Amdahl's law, which will help us to understand how to improve the performance of our CPU. But first things fist. 
 
 
 ++++
@@ -116,7 +110,7 @@ every speedup must reduce at least one of the three factors. The three factors a
 Shortening T often increases CPI, and vice versa. This trade-off runs through the whole part 4.
 
 This whole law is known as the "classic CPU performance equation" (Patterson/Hennessy); 
-in some lectures also called the "iron law of performance" - mention only in passing.
+in some lectures also called the "iron law of performance".
 
 === Our single-cycle CPU in numbers
 
@@ -130,7 +124,7 @@ instruction, so the program ends with an endless loop (link:/pages/15_RISC_V/[ch
 
 So the instruction count is 33. The single-cycle CPU has a CPI of 1, and the clock period is 800 ps (see table from chapter 17).
 That equates to a CPU time of  33 × 1 × 800 ps = 26.4 ns
-Here we seeing the table we introduced in chapter 15 again, which shows the time each instruction type takes in our single-cycle CPU:
+Here is the table from chapter 17 again, which shows the time each instruction type takes in our single-cycle CPU:
 
 
 [width="100%"]
@@ -152,7 +146,7 @@ So the next question is: how can we improve this?
 ==== Measuring the instruction mix in simulation
 We are starting with the example of the counter program, which we already know from chapter 15. 
 The instruction mix is the share of each instruction type in the program.
-The program runs forever as it doese not have a halt instruction, 
+The program runs forever as it does not have a halt instruction, 
 so we can only count the instructions until the program reaches the endless loop at 0x18.
 The expected output of the simulation is: addi 3, add 10, sw 10, bne 10, IC = 33, CPU time = 26.4 ns
 In simulation, we can count the instructions by type (from the opcode) and compute the CPU time with the performance equation.
@@ -182,10 +176,12 @@ Lesson: make the common case fast. Optimize what takes the most time, not what i
 
 === Why the clock frequency alone is misleading
 
-Previous chapters have shown that the clock frequency alone is misleading.
 We take a peek into the next chapters to see how the performance equation works out for the same program on different CPU designs.
+
 - single-cycle CPU:  T = 800 ps (1.25 GHz), 33 cycles, CPI 1.0  => 26.4 ns
+
 - multi-cycle CPU:   T = 200 ps (5 GHz),   122 cycles, CPI 3.7 => 24.4 ns  (4× the clock, only 8 % faster!)
+
 - pipeline CPU:      T = 200 ps (5 GHz),    37 cycles, CPI 1.12 => 7.4 ns  (3.6× faster)
 
 - (multi-cycle step counts: R-type/addi 4, sw 4, branch 3 - will be derived and explained in chapter 32)

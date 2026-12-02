@@ -1,6 +1,6 @@
 ---
 title: "Performance messen"
-date: 2026-12-01
+date: 2026-12-02
 weight: 310
 tags: ["performance", "RISC-V", "Vtune", "perf", "Amdahl's law", "CPI"]
 category: "digital_logik_4"
