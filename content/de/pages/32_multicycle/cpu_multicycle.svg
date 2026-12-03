@@ -43,10 +43,10 @@
     <text x="27" y="76" font-size="3">memory</text>
     <polyline points="55,62 59.5,62" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
     <!-- new registers: IR and OldPC (written together, IRWrite) -->
-    <rect x="62" y="26" width="6" height="8" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="62" y="26" width="6" height="8" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="63.6,34 65.0,31.6 66.4,34" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="65" y="38" font-size="3" text-anchor="middle">OldPC</text>
-    <rect x="62" y="44" width="6" height="42" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="62" y="44" width="6" height="42" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="63.6,86 65.0,83.6 66.4,86" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="65.0" y="43" font-size="3" text-anchor="middle">IR</text>
     <polyline points="68,30 127,30 127,60 131.5,60" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
@@ -69,10 +69,10 @@
     <text x="84.5" y="95" font-size="3">Imm Gen</text>
     <polyline points="113,58 115.5,58" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
     <polyline points="113,80 115.5,80" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
-    <rect x="118" y="53" width="6" height="10" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="118" y="53" width="6" height="10" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="119.6,63 121.0,60.6 122.4,63" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="121.0" y="52" font-size="3" text-anchor="middle">A</text>
-    <rect x="118" y="75" width="6" height="10" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="118" y="75" width="6" height="10" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="119.6,85 121.0,82.6 122.4,85" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="121.0" y="74" font-size="3" text-anchor="middle">B</text>
     <!-- one ALU for everything, with a multiplexer in front of each input -->
@@ -97,7 +97,7 @@
     <polyline points="172,67 177.5,67" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
     <circle cx="176" cy="67" r="0.5" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <polyline points="176,67 176,21 41,21" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
-    <rect x="180" y="62" width="6" height="10" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="180" y="62" width="6" height="10" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="181.6,72 183.0,69.6 184.4,72" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="183.0" y="61" font-size="3" text-anchor="middle">ALUOut</text>
     <polyline points="36.5,4.5 36.5,7.5" style="fill:none;stroke:blue;stroke-width:0.5px;" marker-end="url(#arrow)"/>
@@ -120,7 +120,7 @@
     <text x="209" y="58" font-size="3" style="fill:blue">MemWrite</text>
     <text x="209" y="86.5" font-size="3" style="fill:blue">MemRead</text>
     <polyline points="226,70 228.5,70" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
-    <rect x="231" y="65" width="6" height="10" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="231" y="65" width="6" height="10" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="232.6,75 234.0,72.6 235.4,75" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="234.0" y="64" font-size="3" text-anchor="middle">MDR</text>
     <polyline points="237,70 238.5,70 238.5,81 241.5,81" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>

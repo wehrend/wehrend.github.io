@@ -25,16 +25,16 @@
             </marker>
     </defs>
     <!-- pipeline registers -->
-    <rect x="64" y="21" width="4" height="77" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="64" y="21" width="4" height="77" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="64.6,98 66,95.6 67.4,98" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="66" y="19.5" font-size="3" text-anchor="middle">IF/ID</text>
-    <rect x="122" y="21" width="4" height="77" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="122" y="21" width="4" height="77" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="122.6,98 124,95.6 125.4,98" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="124" y="19.5" font-size="3" text-anchor="middle">ID/EX</text>
-    <rect x="172" y="21" width="4" height="77" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="172" y="21" width="4" height="77" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="172.6,98 174,95.6 175.4,98" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="174" y="19.5" font-size="3" text-anchor="middle">EX/MEM</text>
-    <rect x="228" y="21" width="4" height="77" style="fill:#c8ecc8;stroke:black;stroke-width:0.5px;"/>
+    <rect x="228" y="21" width="4" height="77" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
     <polyline points="228.6,98 230,95.6 231.4,98" style="fill:none;stroke:black;stroke-width:0.5px;"/>
     <text x="230" y="19.5" font-size="3" text-anchor="middle">MEM/WB</text>
     <!-- stage names -->
