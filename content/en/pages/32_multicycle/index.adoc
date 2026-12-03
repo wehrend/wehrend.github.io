@@ -1,0 +1,219 @@
+---
+title: "The Multi-Cycle CPU"
+date: 2026-12-04
+weight: 320
+tags: ["RISC-V", "multi-cycle", "finite state machine", "CPI"]
+category: "digital_logic_4"
+link:
+description: "Fast instructions need fewer clock cycles: the data path in steps and the control unit as a finite state machine."
+type: text
+bookHidden: true
+draft: false
+menu:
+  docs:
+    parent: "digital_logic_4"
+---
+
+{{< katex />}}
+
+== The Multi-Cycle CPU
+
+image:./cpu_multicycle.svg[width=100%,alt="The multi-cycle CPU"]
+
+In chapter 31 we saw that the single-cycle CPU is slow because the clock period is set by the slowest instruction (here: lw, 800 ps). 
+In this chapter we will split every instruction into short steps of one clock cycle each.
+Every instruction uses only as many steps as it needs, so the clock can be short, and fast instructions finish earlier.
+Our FPGA CPU in chapter 27 already needed two clock cycles per instruction because of the block RAM, so we are already a bit familiar with the idea.
+
+
+[TIP]
+====
+All examples of this chapter are in the folder `32_multicycle` of our repository link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-control-fsm`, `01-cpu`.
+If you cloned it earlier, `git pull` fetches the latest version.
+====
+
+=== From one long cycle to several short ones
+
+As the picture above shows, the single-cycle CPU executes every instruction in one long clock cycle 
+(with the critical path taking 800 ps).
+The multi-cycle CPU splits every instruction into several short steps of one clock cycle each (here 200 ps, since this is the slowest step).
+
+One step per clock cycle means that the clock period is set by the slowest step, not by the slowest instruction - this is a difference: 
+the slowest instruction (lw) takes 5 steps, but the clock period is set by the slowest step (200 ps).
+
+
+image:./single_vs_multicycle.svg[width=100%,alt="The single vs. multi-cycle CPU"]
+
+Note:
+
+- steps of 100 ps are padded to 200 ps - this is where some of the gain gets lost (see performance section).
+
+
+=== Which instruction needs which steps?
+
+[width="100%"]
+|===
+| Instruction       | IF | ID | EX | MEM | WB | Cycles 
+| R-type, addi      | x  | x  | x  |     | x  | 4 
+| lw                | x  | x  | x  |  x  | x  | 5 
+| sw                | x  | x  | x  |  x  |    | 4 
+| beq, bne          | x  | x  | x  |     |    | 3 
+|===
+
+- Explanation: sw writes no register, a branch is decided in EX (compare + new PC), R-type needs no memory.
+- These are the step counts that chapter 31 already used for its preview.
+
+
+=== The data path in steps
+
+Problem : Values must survive from one clock cycle to the next. 
+    In the single-cycle CPU everything happened between two edges; 
+    now the instruction, the operands and the results are needed in later cycles.
+
+Solution : Registers between the steps (RTL picture from chapter 24):
+  - IR - instruction register: holds the instruction during all steps (the PC already points to the next one)
+  - OldPC - address of the current instruction, written together with IR: the branch offset is relative to the branch itself,
+   but after FETCH the PC already points to the next instruction 
+  - A, B - the two operands read from the register file
+  - ALUOut - result of the ALU (address for lw/sw, result for R-type, branch target)
+  - MDR - memory data register: the value read by lw
+  Sharing hardware (a second advantage of multi-cycle):
+  - one ALU instead of ALU + two adders: PC + 4 in IF, branch target in ID, the actual operation in EX
+  - optionally one memory for instructions and data (classic multi-cycle design) - they are used in different steps
+Design decision (as implemented in hdl-training/32_multicycle): two memories as in chapter 26, 
+one shared ALU (PC + 4 in FETCH, branch target in DECODE, operation in EXEC/ADDR/BRANCH).
+Mention that the classic textbook version also shares ONE memory for instructions and data.
+
+image:./cpu_multicycle.svg[width="120%"]
+
+=== The control unit becomes a finite state machine
+
+- Single-cycle: the control unit was pure combinational logic - opcode in, control signals out (chapter 17).
+- Multi-cycle: the control signals depend on the opcode AND on the current step => the control unit needs a state.
+  It becomes a Moore machine from link:/pages/14_automata/[chapter 14].
+
+- States (first version):
+
+  FETCH => DECODE => one of: EXEC_R | ADDR (lw/sw) | BRANCH
+  EXEC_R => WB_ALU => FETCH
+  ADDR => MEM_READ => WB_MEM => FETCH   (lw)
+  ADDR => MEM_WRITE => FETCH            (sw)
+  BRANCH => FETCH
+
+  addi has its own state EXEC_I (A + imm), then the same WB_ALU as R-type.
+  (implemented names: FETCH, DECODE, EXEC_R(egister), EXEC_I(mmediate), ADDR, MEM_READ, MEM_WRITE, WB_ALU, WB_MEM, BRANCH)
+
+.Control signals per state (`control_fsm.v`)
+[cols="2,4,1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| State | What happens | IRWrite | PCWrite | PCWriteCond | PCSource | ALUSrcA | ALUSrcB | ALUOp | MemRead | MemWrite | RegWrite | MemtoReg
+
+| FETCH     | IR ← Mem[PC], OldPC ← PC, PC ← PC + 4 | 1 | 1 | 0 | ALU   | PC    | 4   | add   | 0 | 0 | 0 | –
+| DECODE    | A ← Reg[rs1], B ← Reg[rs2], ALUOut ← OldPC + imm | 0 | 0 | 0 | – | OldPC | imm | add   | 0 | 0 | 0 | –
+| EXEC_R    | ALUOut ← A op B                        | 0 | 0 | 0 | –     | A     | B   | funct | 0 | 0 | 0 | –
+| EXEC_I    | ALUOut ← A + imm                       | 0 | 0 | 0 | –     | A     | imm | add   | 0 | 0 | 0 | –
+| ADDR      | ALUOut ← A + imm (address)             | 0 | 0 | 0 | –     | A     | imm | add   | 0 | 0 | 0 | –
+| MEM_READ  | MDR ← Mem[ALUOut]                      | 0 | 0 | 0 | –     | –     | –   | –     | 1 | 0 | 0 | –
+| MEM_WRITE | Mem[ALUOut] ← B                        | 0 | 0 | 0 | –     | –     | –   | –     | 0 | 1 | 0 | –
+| WB_ALU    | Reg[rd] ← ALUOut                       | 0 | 0 | 0 | –     | –     | –   | –     | 0 | 0 | 1 | ALUOut
+| WB_MEM    | Reg[rd] ← MDR                          | 0 | 0 | 0 | –     | –     | –   | –     | 0 | 0 | 1 | MDR
+| BRANCH    | A − B; if taken: PC ← ALUOut           | 0 | 0 | 1 | ALUOut | A    | B   | sub   | 0 | 0 | 0 | –
+|===
+
+Encoding in the code: ALUSrcA `00` PC, `01` OldPC, `10` A; ALUSrcB `00` B, `01` 4, `10` imm;
+ALUOp `00` add, `01` sub, `10` funct (operation from funct3/funct7); PCSource `0` ALU result, `1` ALUOut; MemtoReg `0` ALUOut, `1` MDR.
+A, B and ALUOut have no enable: they are written in every cycle.
+
+image:./fsm_states.svg[width=100%,alt="The control unit as a finite state machine"]
+
+
+[NOTE]
+====
+microprogramming - instead of an FSM in logic, the control signals per step are stored in a small ROM
+(historically important, e.g. in CISC processors).
+====
+
+=== The control unit in Verilog
+
+// TODO intro: the FSM from the state diagram, written exactly like the traffic light in chapter 24:
+//      three parts - state register, next-state logic, output logic.
+
+[source,verilog]
+----
+include::./control_fsm_files/control_fsm.v[]
+----
+
+- state register: always @(posedge clk), the only part with a clock; synchronous reset to FETCH; 
+  10 states => 4 bits.
+
+- next-state logic: always @(*), pure combinational logic; 
+  only DECODE and ADDR look at the opcode, 
+  every other state has exactly one successor; 
+  unknown opcode => back to FETCH.
+
+- output logic: always @(*), pure combinational logic; 
+  the control signals depend only on the state (Moore machine); 
+  the table above is implemented as a case statement.
+
+note: EXEC_I and ADDR are identical, but they are separate states because they have different successors
+ (WB_ALU vs. MEM_READ/MEM_WRITE)
+==== The testbench
+
+The testbench feeds one opcode of each type and prints the states. 
+The output shows the state sequence and the number of cycles for each instruction.
+
+[source,verilog]
+----
+include::./control_fsm_files/control_fsm_tb.v[]
+----
+
+Output:
+
+----
+R-type: FETCH => DECODE => EXEC_R => WB_ALU   (4 cycles)
+addi  : FETCH => DECODE => EXEC_I => WB_ALU   (4 cycles)
+lw    : FETCH => DECODE => ADDR => MEM_READZ => WB_MEM   (5 cycles)
+sw    : FETCH => DECODE => ADDR => MEM_WRITE   (4 cycles)
+branch: FETCH => DECODE => BRANCH   (3 cycles)
+PASSED
+----
+
+These are exactly the paths in the state diagram and the cycle counts from the table above.
+
+=== Performance: was it worth it?
+
+- With the performance equation from chapter 31, measured with the testbench (instruction mix + cycles):
+    single-cycle: 33 × 1.0 × 800 ps = 26.4 ns
+    multi-cycle:  33 × 3.7 × 200 ps = 24.4 ns   => only 1.08× faster
+- Why so little?
+  * steps are not equally long: ID (100 ps) and WB (100 ps) are padded to 200 ps,
+  * every step adds the overhead of a register (clock-to-Q + setup, critical path box in chapter 31) - ignored so far,
+  * the counter program has no lw, which would profit most (800 ps => 5 × 200 ps = 1000 ps: even slower!)
+    => careful: per instruction, multi-cycle is only faster for branches (600 ps vs. 800 ps).
+- Where multi-cycle really helps: less hardware (one ALU, optionally one memory) - historically the main reason.
+- The real problem remains: in every cycle, most parts are idle. During EX of one instruction,
+  the instruction memory could already fetch the next one ... (we will see this in chapter 33).
+
+=== Outlook: the assembly line
+- What if every step works on a DIFFERENT instruction at the same time?
+  Same short clock (200 ps), but one instruction finishes in every cycle => CPI close to 1.
+- Preview from chapter 31: 37 cycles, 7.4 ns, 3.6× faster than single-cycle.
+
+
+=== Try it yourself
+
+- Draw the state sequence for lw, sw and bne by hand, then compare with the testbench output.
+- The lw program from chapter 31: how many cycles does it need on the multi-cycle CPU? Measure it.
+- for which instruction mix is the multi-cycle CPU slower than the single-cycle CPU? (hint: lw)
+- Add a state for a new instruction (e.g. jal, or slt from chapter 26) - which states can be reused?
+- With 20 ps register overhead per step (clock-to-Q + setup): T = 220 ps - how does the result change?
+
+=== Summary
+
+- Multi-cycle: one instruction is split into steps of one clock cycle each; the clock is set by the slowest step.
+- Registers between the steps keep the values (IR, A, B, ALUOut, MDR); hardware can be shared.
+- The control unit becomes a finite state machine (Moore machine from chapter 14).
+- CPI rises from 1 to 3.7, T falls from 800 to 200 ps - for our program only 8 % faster.
+- The parts are still idle most of the time => pipelining in chapter 33.
+

@@ -1,0 +1,219 @@
+---
+title: "Die Multi-Cycle-CPU"
+date: 2026-12-04
+weight: 320
+tags: ["RISC-V", "Multi-Cycle", "Endlicher Automat", "CPI"]
+category: "digital_logik_4"
+link:
+description: "Schnelle Befehle brauchen weniger Takte: der Datenpfad in Schritten und das Steuerwerk als endlicher Automat."
+type: text
+bookHidden: true
+draft: false
+menu:
+  docs:
+    parent: "digital_logik_4"
+---
+
+{{< katex />}}
+
+== Die Multi-Cycle-CPU
+
+image:./cpu_multicycle.svg[width=100%,alt="Die Multi-Cycle-CPU"]
+
+In Kapitel 31 haben wir gesehen, dass die Single-Cycle-CPU langsam ist, weil die Taktperiode vom langsamsten Befehl bestimmt wird (hier: lw, 800 ps).
+In diesem Kapitel zerlegen wir jeden Befehl in kurze Schritte von je einem Takt.
+Jeder Befehl braucht nur so viele Schritte, wie er wirklich benötigt. So kann der Takt kurz sein, und schnelle Befehle sind früher fertig.
+Unsere FPGA-CPU aus Kapitel 27 brauchte wegen des Block-RAMs schon zwei Takte pro Befehl, die Idee ist uns also nicht ganz neu.
+
+
+[TIP]
+====
+Alle Beispiele dieses Kapitels liegen im Ordner `32_multicycle` unseres Repositorys link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-control-fsm`, `01-cpu`.
+Wenn du es schon früher geklont hast, holt `git pull` die neueste Version.
+====
+
+=== Von einem langen Takt zu mehreren kurzen
+
+Wie das Bild oben zeigt, führt die Single-Cycle-CPU jeden Befehl in einem langen Takt aus
+(der kritische Pfad braucht 800 ps).
+Die Multi-Cycle-CPU zerlegt jeden Befehl in mehrere kurze Schritte von je einem Takt (hier 200 ps, denn so lang ist der langsamste Schritt).
+
+Ein Schritt pro Takt bedeutet: Die Taktperiode wird vom langsamsten Schritt bestimmt, nicht mehr vom langsamsten Befehl. Das ist ein Unterschied:
+Der langsamste Befehl (lw) braucht 5 Schritte, die Taktperiode richtet sich aber nach dem langsamsten Schritt (200 ps).
+
+
+image:./single_vs_multicycle.svg[width=100%,alt="Single-Cycle- und Multi-Cycle-CPU im Vergleich"]
+
+Hinweis:
+
+- Schritte von 100 ps werden auf 200 ps aufgefüllt - hier geht ein Teil des Gewinns verloren (siehe Abschnitt zur Performance).
+
+
+=== Welcher Befehl braucht welche Schritte?
+
+[width="100%"]
+|===
+| Befehl            | IF | ID | EX | MEM | WB | Takte
+| R-Typ, addi       | x  | x  | x  |     | x  | 4
+| lw                | x  | x  | x  |  x  | x  | 5
+| sw                | x  | x  | x  |  x  |    | 4
+| beq, bne          | x  | x  | x  |     |    | 3
+|===
+
+- Erklärung: sw schreibt kein Register, ein Sprung wird in EX entschieden (Vergleich + neuer PC), R-Typ-Befehle brauchen keinen Speicher.
+- Das sind die Schrittzahlen, die Kapitel 31 schon für seine Vorschau verwendet hat.
+
+
+=== Der Datenpfad in Schritten
+
+Problem : Werte müssen von einem Takt zum nächsten erhalten bleiben.
+    In der Single-Cycle-CPU passierte alles zwischen zwei Flanken;
+    jetzt werden der Befehl, die Operanden und die Ergebnisse in späteren Takten gebraucht.
+
+Lösung : Register zwischen den Schritten (RTL-Bild aus Kapitel 24):
+  - IR - Befehlsregister (instruction register): hält den Befehl während aller Schritte fest (der PC zeigt schon auf den nächsten)
+  - OldPC - Adresse des aktuellen Befehls, wird zusammen mit IR geschrieben: Der Sprungabstand bezieht sich auf den Sprungbefehl selbst,
+   nach FETCH zeigt der PC aber schon auf den nächsten Befehl
+  - A, B - die beiden Operanden aus dem Registersatz
+  - ALUOut - Ergebnis der ALU (Adresse für lw/sw, Ergebnis bei R-Typ-Befehlen, Sprungziel)
+  - MDR - Speicherdatenregister (memory data register): der von lw gelesene Wert
+  Hardware teilen (ein zweiter Vorteil der Multi-Cycle-CPU):
+  - eine ALU statt ALU + zwei Addierern: PC + 4 in IF, Sprungziel in ID, die eigentliche Operation in EX
+  - optional ein gemeinsamer Speicher für Befehle und Daten (klassischer Multi-Cycle-Entwurf) - sie werden in verschiedenen Schritten benutzt
+Entwurfsentscheidung (so umgesetzt in hdl-training/32_multicycle): zwei Speicher wie in Kapitel 26,
+eine gemeinsame ALU (PC + 4 in FETCH, Sprungziel in DECODE, Operation in EXEC/ADDR/BRANCH).
+Erwähnen, dass die klassische Lehrbuchversion auch EINEN Speicher für Befehle und Daten teilt.
+
+image:./cpu_multicycle.svg[width="120%"]
+
+=== Das Steuerwerk wird zum endlichen Automaten
+
+- Single-Cycle: Das Steuerwerk war reine Kombinatorik - Opcode rein, Steuersignale raus (Kapitel 17).
+- Multi-Cycle: Die Steuersignale hängen vom Opcode UND vom aktuellen Schritt ab => das Steuerwerk braucht einen Zustand.
+  Es wird zum Moore-Automaten aus link:/de/pages/14_automata/[Kapitel 14].
+
+- Zustände (erste Version):
+
+  FETCH => DECODE => eins von: EXEC_R | ADDR (lw/sw) | BRANCH
+  EXEC_R => WB_ALU => FETCH
+  ADDR => MEM_READ => WB_MEM => FETCH   (lw)
+  ADDR => MEM_WRITE => FETCH            (sw)
+  BRANCH => FETCH
+
+  addi hat einen eigenen Zustand EXEC_I (A + imm), danach dasselbe WB_ALU wie R-Typ-Befehle.
+  (Namen in der Umsetzung: FETCH, DECODE, EXEC_R(egister), EXEC_I(mmediate), ADDR, MEM_READ, MEM_WRITE, WB_ALU, WB_MEM, BRANCH)
+
+.Steuersignale pro Zustand (`control_fsm.v`)
+[cols="2,4,1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| Zustand | Was passiert | IRWrite | PCWrite | PCWriteCond | PCSource | ALUSrcA | ALUSrcB | ALUOp | MemRead | MemWrite | RegWrite | MemtoReg
+
+| FETCH     | IR ← Mem[PC], OldPC ← PC, PC ← PC + 4 | 1 | 1 | 0 | ALU   | PC    | 4   | add   | 0 | 0 | 0 | –
+| DECODE    | A ← Reg[rs1], B ← Reg[rs2], ALUOut ← OldPC + imm | 0 | 0 | 0 | – | OldPC | imm | add   | 0 | 0 | 0 | –
+| EXEC_R    | ALUOut ← A op B                        | 0 | 0 | 0 | –     | A     | B   | funct | 0 | 0 | 0 | –
+| EXEC_I    | ALUOut ← A + imm                       | 0 | 0 | 0 | –     | A     | imm | add   | 0 | 0 | 0 | –
+| ADDR      | ALUOut ← A + imm (Adresse)             | 0 | 0 | 0 | –     | A     | imm | add   | 0 | 0 | 0 | –
+| MEM_READ  | MDR ← Mem[ALUOut]                      | 0 | 0 | 0 | –     | –     | –   | –     | 1 | 0 | 0 | –
+| MEM_WRITE | Mem[ALUOut] ← B                        | 0 | 0 | 0 | –     | –     | –   | –     | 0 | 1 | 0 | –
+| WB_ALU    | Reg[rd] ← ALUOut                       | 0 | 0 | 0 | –     | –     | –   | –     | 0 | 0 | 1 | ALUOut
+| WB_MEM    | Reg[rd] ← MDR                          | 0 | 0 | 0 | –     | –     | –   | –     | 0 | 0 | 1 | MDR
+| BRANCH    | A − B; falls genommen: PC ← ALUOut     | 0 | 0 | 1 | ALUOut | A    | B   | sub   | 0 | 0 | 0 | –
+|===
+
+Kodierung im Code: ALUSrcA `00` PC, `01` OldPC, `10` A; ALUSrcB `00` B, `01` 4, `10` imm;
+ALUOp `00` add, `01` sub, `10` funct (Operation aus funct3/funct7); PCSource `0` ALU-Ergebnis, `1` ALUOut; MemtoReg `0` ALUOut, `1` MDR.
+A, B und ALUOut haben kein Enable: Sie werden in jedem Takt neu geschrieben.
+
+image:./fsm_states.svg[width=100%,alt="Das Steuerwerk als endlicher Automat"]
+
+
+[NOTE]
+====
+Mikroprogrammierung - statt eines Automaten aus Logikgattern stehen die Steuersignale für jeden Schritt in einem kleinen ROM
+(historisch wichtig, z. B. bei CISC-Prozessoren).
+====
+
+=== Das Steuerwerk in Verilog
+
+// TODO Einleitung: der Automat aus dem Zustandsdiagramm, genauso geschrieben wie die Ampel in Kapitel 24:
+//      drei Teile - Zustandsregister, Folgezustandslogik, Ausgabelogik.
+
+[source,verilog]
+----
+include::./control_fsm_files/control_fsm.v[]
+----
+
+- Zustandsregister: always @(posedge clk), der einzige Teil mit Takt; synchroner Reset nach FETCH;
+  10 Zustände => 4 Bit.
+
+- Folgezustandslogik: always @(*), reine Kombinatorik;
+  nur DECODE und ADDR schauen auf den Opcode,
+  jeder andere Zustand hat genau einen Nachfolger;
+  unbekannter Opcode => zurück nach FETCH.
+
+- Ausgabelogik: always @(*), reine Kombinatorik;
+  die Steuersignale hängen nur vom Zustand ab (Moore-Automat);
+  die Tabelle oben ist als case-Anweisung umgesetzt.
+
+Hinweis: EXEC_I und ADDR sind identisch, aber es sind getrennte Zustände, weil sie verschiedene Nachfolger haben
+ (WB_ALU bzw. MEM_READ/MEM_WRITE)
+
+==== Die Testbench
+
+Die Testbench legt einen Opcode jedes Typs an und gibt die Zustände aus.
+Die Ausgabe zeigt die Zustandsfolge und die Zahl der Takte für jeden Befehl.
+
+[source,verilog]
+----
+include::./control_fsm_files/control_fsm_tb.v[]
+----
+
+Ausgabe:
+
+----
+R-type: FETCH => DECODE => EXEC_R => WB_ALU   (4 cycles)
+addi  : FETCH => DECODE => EXEC_I => WB_ALU   (4 cycles)
+lw    : FETCH => DECODE => ADDR => MEM_READ => WB_MEM   (5 cycles)
+sw    : FETCH => DECODE => ADDR => MEM_WRITE   (4 cycles)
+branch: FETCH => DECODE => BRANCH   (3 cycles)
+PASSED
+----
+
+Das sind genau die Wege im Zustandsdiagramm und die Taktzahlen aus der Tabelle oben.
+
+=== Performance: Hat es sich gelohnt?
+
+- Mit der CPU-Leistungsgleichung aus Kapitel 31, gemessen mit der Testbench (Befehlsmix + Takte):
+    Single-Cycle: 33 × 1,0 × 800 ps = 26,4 ns
+    Multi-Cycle:  33 × 3,7 × 200 ps = 24,4 ns   => nur 1,08× schneller
+- Warum so wenig?
+  * Die Schritte sind nicht gleich lang: ID (100 ps) und WB (100 ps) werden auf 200 ps aufgefüllt,
+  * jeder Schritt kostet den Overhead eines Registers (Clock-to-Q + Setup, Kasten zum kritischen Pfad in Kapitel 31) - bisher vernachlässigt,
+  * das Zählprogramm enthält kein lw, das am meisten profitieren würde (800 ps => 5 × 200 ps = 1000 ps: sogar langsamer!)
+    => Vorsicht: Pro Befehl ist die Multi-Cycle-CPU nur bei Sprüngen schneller (600 ps statt 800 ps).
+- Wo Multi-Cycle wirklich hilft: weniger Hardware (eine ALU, optional ein Speicher) - historisch der Hauptgrund.
+- Das eigentliche Problem bleibt: In jedem Takt haben die meisten Teile nichts zu tun. Während EX eines Befehls
+  könnte der Befehlsspeicher schon den nächsten holen ... (das sehen wir in Kapitel 33).
+
+=== Ausblick: das Fließband
+- Was wäre, wenn jeder Schritt gleichzeitig an einem ANDEREN Befehl arbeitet?
+  Gleicher kurzer Takt (200 ps), aber in jedem Takt wird ein Befehl fertig => CPI nahe 1.
+- Vorschau aus Kapitel 31: 37 Takte, 7,4 ns, 3,6× schneller als die Single-Cycle-CPU.
+
+
+=== Probier es selbst
+
+- Zeichne die Zustandsfolge für lw, sw und bne von Hand und vergleiche sie mit der Ausgabe der Testbench.
+- Das lw-Programm aus Kapitel 31: Wie viele Takte braucht es auf der Multi-Cycle-CPU? Miss es nach.
+- Bei welchem Befehlsmix ist die Multi-Cycle-CPU langsamer als die Single-Cycle-CPU? (Tipp: lw)
+- Füge einen Zustand für einen neuen Befehl hinzu (z. B. jal oder slt aus Kapitel 26) - welche Zustände lassen sich wiederverwenden?
+- Mit 20 ps Register-Overhead pro Schritt (Clock-to-Q + Setup): T = 220 ps - wie ändert sich das Ergebnis?
+
+=== Zusammenfassung
+
+- Multi-Cycle: Ein Befehl wird in Schritte von je einem Takt zerlegt; der Takt richtet sich nach dem langsamsten Schritt.
+- Register zwischen den Schritten halten die Werte fest (IR, A, B, ALUOut, MDR); Hardware kann geteilt werden.
+- Das Steuerwerk wird zum endlichen Automaten (Moore-Automat aus Kapitel 14).
+- Der CPI steigt von 1 auf 3,7, T sinkt von 800 auf 200 ps - für unser Programm nur 8 % schneller.
+- Die Teile haben immer noch die meiste Zeit nichts zu tun => Pipelining in Kapitel 33.
