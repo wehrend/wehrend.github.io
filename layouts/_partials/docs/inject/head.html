@@ -1,0 +1,10 @@
+{{/* Gewähltes Farbschema so früh wie möglich setzen, damit die Seite beim Laden nicht hell aufblitzt.
+     Ohne gespeicherte Wahl bleibt data-theme leer und die Seite folgt dem System. */}}
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>

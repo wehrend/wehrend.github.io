@@ -398,3 +398,114 @@ td.code pre {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ---------- Quellcode (Asciidoctor + Rouge, rouge-css = "style") ----------
+   Rouge schreibt die Farben des hellen github-Stils als Inline-Styles in jedes Token.
+   Innere Tabelle (Zeilennummern) ohne eigene Rahmen und Hintergründe: */
+.markdown pre.rouge.highlight {
+  code, table, tbody, tr, td, pre {
+    border: 0;
+    margin: 0;
+    background: transparent;
+  }
+  /* weiße Token-Hintergründe des github-Stils ausblenden */
+  span {
+    background-color: transparent !important;
+  }
+  td.linenos {
+    padding-right: 1em;
+    user-select: none;
+  }
+  td, pre {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Dark Mode (BookTheme = 'auto' + Umschalter) ----------
+   Ohne Wahl folgt die Seite dem System (prefers-color-scheme). Der Umschalter im Menü
+   setzt data-theme="light" oder data-theme="dark" auf <html> und hat dann Vorrang.
+   Diagramme und Schaltpläne sind für hellen Hintergrund gezeichnet (schwarze Linien,
+   oft transparent). Im dunklen Modus bekommen sie deshalb ein helles "Blatt Papier"
+   als Untergrund, statt jedes SVG einzeln anzupassen. Fotos (jpg/webp) bleiben unverändert. */
+@mixin dark-extras {
+  .markdown img:not([src$=".jpg"]):not([src$=".jpeg"]):not([src$=".JPG"]):not([src$=".webp"]) {
+    background: #f4f4f2;
+    padding: 0.5rem;
+    border-radius: 6px;
+    box-sizing: content-box;
+  }
+
+  /* Rouge-Code: helle Inline-Farben gezielt invertieren statt sie einzeln zu überschreiben.
+     invert + hue-rotate(180deg) macht Weiß zu Dunkel und erhält die Farbtöne (Rot bleibt Rot). */
+  .markdown pre.rouge.highlight {
+    background-color: #ccd1d8 !important;   /* wird invertiert zu einem dunklen Blaugrau */
+    filter: invert(1) hue-rotate(180deg);
+    * {
+      background-color: transparent !important;
+    }
+  }
+
+  /* Karten, Hinweise und Buttons mit fest verdrahteten dunklen Rändern/Schatten */
+  .book-card {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .book-card:hover {
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
+  }
+  .book-hint {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .hcode-copy-btn {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: inherit;
+  }
+}
+
+// Theme-Variablen bei manueller Wahl (stärker als die Media Query aus book.scss)
+:root[data-theme="light"] {
+  @include theme-light;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  @include theme-dark;
+  color-scheme: dark;
+  @include dark-extras;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    @include dark-extras;
+  }
+}
+
+/* ---------- Umschalter Hell/Dunkel/Auto im Menü ---------- */
+.book-theme-toggle {
+  margin-bottom: 1rem;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: start;
+  }
+  svg {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+  .theme-icon { display: none; }
+}
+:root:not([data-theme]) .book-theme-toggle .theme-icon-auto,
+:root[data-theme="light"] .book-theme-toggle .theme-icon-light,
+:root[data-theme="dark"] .book-theme-toggle .theme-icon-dark {
+  display: inline;
+}
+
