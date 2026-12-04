@@ -1,0 +1,272 @@
+---
+title: "Pipelining"
+date: 2026-12-03
+weight: 330
+tags: ["RISC-V", "Pipelining", "Pipeline-Register", "Durchsatz", "Latenz", "CPI"]
+category: "digital_logik_4"
+link:
+description: "Jede Stufe arbeitet gleichzeitig an einem anderen Befehl: die fünfstufige Pipeline, ihre Register - und warum sie ohne Hilfe noch nicht funktioniert."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logik_4"
+---
+
+{{< katex />}}
+
+== Pipelining
+
+Rückblick auf Kapitel 32: Die Multi-Cycle-CPU zerlegt einen Befehl in Schritte,
+aber in jedem Takt haben die meisten Teile nichts zu tun (während EX tut der Befehlsspeicher
+nichts, während MEM tut die ALU nichts ...).
+Idee: Jedes Teil arbeitet gleichzeitig an einem anderen Befehl - wie an einem Fließband
+oder wie im klassischen Wäsche-Beispiel: Waschmaschine, Trockner, Zusammenlegen - die nächste Ladung kommt in die Waschmaschine,
+sobald die erste in den Trockner wandert.
+Ziel dieses Kapitels: die fünfstufige Pipeline in Verilog und ein erster Blick darauf, was dabei schiefgeht.
+
+[TIP]
+====
+Alle Beispiele dieses Kapitels liegen im Ordner `33_pipelining` unseres Repositorys link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-cpu`.
+Wenn du es schon früher geklont hast, holt `git pull` die neueste Version.
+====
+
+image:./cpu_pipelined.svg[width=100%,alt="Die CPU mit Pipeline"]
+
+=== Das Fließband-Prinzip
+
+[NOTE]
+====
+Wir unterscheiden hier zwei Begriffe für Performance: Latenz und Durchsatz
+
+- Latenz: wie lange EIN Befehl vom Holen bis zum Zurückschreiben braucht
+- Durchsatz: wie viele Befehle pro Zeiteinheit fertig werden
+- Pipelining macht einen einzelnen Befehl NICHT schneller - es sorgt dafür, dass MEHR Befehle fertig werden
+====
+
+image:./pipeline_diagram.svg[width=100%,alt="Pipeline-Diagramm: Befehle als Zeilen, Takte als Spalten"]
+
+Abzählen: k Stufen, n Befehle, keine Wartezyklen:
+
+++++
+\[ \text{Takte} = k + (n - 1) \]
+++++
+
+Der erste Befehl braucht k Takte, um die Pipeline zu „füllen“, danach wird in jedem Takt ein Befehl fertig.
+
+Zählprogramm: 5 + (33 - 1) = 37 Takte (die Vorschau-Zahl aus Kapitel 31).
+
+- Für großes n geht der CPI gegen 1 - und das mit dem kurzen 200-ps-Takt der Multi-Cycle-CPU.
+
+
+=== Die fünf Stufen
+
+- Die fünf Stufen sind dieselben Schritte wie bei der Multi-Cycle-CPU (Kapitel 32) - aber jetzt ist jede ein eigenes Stück Hardware:
+  IF (Befehl holen: Befehlsspeicher, PC + 4) | ID (Befehl dekodieren: Decoder, Registersatz, Immediate)
+  | EX (Ausführen: ALU, Sprungziel) | MEM (Speicherzugriff: Datenspeicher, Sprungentscheidung) | WB (Zurückschreiben: Register schreiben)
+
+- Jeder Befehl durchläuft alle fünf Stufen, auch wenn er in einer davon nichts tut (add in MEM, sw in WB).
+  Grund: Zwei Befehle dürfen nie im selben Takt dieselbe Stufe brauchen.
+  => Die Latenz pro Befehl beträgt jetzt 5 × 200 ps = 1000 ps, sogar für add (Single-Cycle: 800 ps für jeden Befehl).
+
+- Der Takt wird von der langsamsten Stufe bestimmt (200 ps) - die Stufen sollten ausgeglichen sein.
+  ID und WB brauchen nur 100 ps (derselbe Verlust wie in Kapitel 32).
+
+- Warum sich keine Hardware mehr teilen lässt (im Gegensatz zu Kapitel 32):
+  * die ALU ist mit EX eines Befehls beschäftigt, während IF eines anderen PC + 4 braucht => eigener Addierer
+  * Befehls- und Datenspeicher werden im selben Takt gebraucht (IF und MEM) => zwei Speicher
+  * Teilen würde einen STRUKTURELLEN HAZARD erzeugen (Begriff, genauer erklärt in Kapitel 34)
+
+[NOTE]
+====
+*RISC vs. CISC - warum Pipelining so gut zu RISC passt*
+
+In link:/de/pages/15_risc_v/[Kapitel 15] haben wir Befehlssätze in RISC (reduced instruction set computer,
+z. B. RISC-V, ARM, MIPS) und CISC (complex instruction set computer, z. B. x86) eingeteilt. Jetzt sehen wir, warum
+der Unterschied so wichtig ist:
+
+* *Gleiche Länge für jeden Befehl* (32 Bit bei RISC-V): IF holt immer genau ein Wort, und ID weiß,
+  wo die Registernummern stehen, bevor es weiß, was der Befehl tut. x86-Befehle sind 1 bis 15 Byte
+  lang - der Prozessor muss einen Befehl erst dekodieren, bevor er überhaupt weiß, wo der nächste beginnt.
+* *Load/Store-Architektur*: Nur `lw` und `sw` greifen auf den Speicher zu, also braucht jeder Befehl den Speicher höchstens einmal,
+  in seiner MEM-Stufe. Ein CISC-Befehl wie `add [address], eax` liest aus dem Speicher, addiert und schreibt wieder in den Speicher -
+  das passt nicht in einen Durchlauf durch fünf Stufen.
+* *Einfache, regelmäßige Befehle*: Jeder Befehl durchläuft dieselben Stufen in derselben Reihenfolge.
+  Komplexe CISC-Befehle wurden von einem Mikroprogramm über viele Takte ausgeführt (der Kasten in
+  link:/de/pages/32_multicycle/[Kapitel 32]).
+
+Deshalb wurde RISC Anfang der 1980er-Jahre zusammen mit dem Pipelining entwickelt (Berkeley RISC von David Patterson,
+Stanford MIPS von John Hennessy - die Autoren unseres Lehrbuchs). CISC ist nicht verschwunden: Moderne x86-Prozessoren
+übersetzen ihre komplexen Befehle in einfache, RISC-artige Mikro-Operationen und schicken diese durch die Pipeline.
+====
+
+
+=== Pipeline-Register
+
+image:./cpu_pipelined.svg[width="120%",alt="Der Datenpfad mit Pipeline und den vier Pipeline-Registern"]
+
+Zwischen zwei Stufen sitzt jeweils ein Pipeline-Register (IF/ID, ID/EX, EX/MEM, MEM/WB);
+bei jeder steigenden Flanke rückt jeder Befehl eine Stufe weiter.
+Vergleich mit Kapitel 32 (Tabelle): Die Register der Multi-Cycle-CPU (IR, A, B, ALUOut, MDR) halten Werte EINES Befehls,
+die Pipeline-Register halten Werte von bis zu VIER verschiedenen Befehlen gleichzeitig.
+
+[width="100%"]
+|===
+| | Multi-Cycle (Kap. 32) | Pipeline (Kap. 33)
+| Was steht in den Registern? | Werte eines Befehls | Werte von bis zu vier Befehlen
+| Hardware | geteilt (eine ALU) | ein eigenes Stück pro Stufe
+| Steuerung | Automat, pro Takt | Signale wandern mit dem Befehl mit
+|===
+
+- Was ein Befehl mit sich trägt (aus cpu.v):
+  * IF/ID: PC, Befehl
+  * ID/EX: PC, rd1, rd2, imm, rd, funct3/funct7, Steuersignale für EX, MEM, WB
+  * EX/MEM: Sprungziel, Zero/genommen, ALU-Ergebnis, rd2 (Daten für sw), rd, Steuersignale für MEM, WB
+  * MEM/WB: Speicherdaten, ALU-Ergebnis, rd, Steuersignale für WB
+
+- Die orange Leitung: Warum rd bis WB mitwandern und zurückkommen muss - in IF/ID steht schon ein anderer Befehl,
+  wenn das Ergebnis geschrieben wird. (Ein klassischer Fehler im ersten eigenen Pipeline-Entwurf.)
+
+=== Die Steuerung in der Pipeline
+
+Überraschung: Das Steuerwerk wird wieder einfach - die kombinatorische Steuerung aus Kapitel 17 (`control.v`),
+unverändert, in der ID-Stufe. Kein Automat mehr.
+Die Steuersignale werden einmal in ID erzeugt und wandern durch die Pipeline-Register;
+  jede Stufe nutzt ihre Gruppe und reicht den Rest weiter (EX: ALUSrc, ALUOp; MEM: MemRead, MemWrite, Branch;
+  WB: RegWrite, MemtoReg).
+
+Leere Stufe nach dem Reset („Blase“, engl. bubble): alle Steuersignale 0 => nichts passiert.
+
+=== Zwei Details
+
+- Registersatz: Ein Befehl schreibt in WB, während ein späterer in ID liest - im SELBEN Takt.
+  Lehrbücher: in der ersten Hälfte des Takts schreiben, in der zweiten lesen.
+  Hier: Durchreichen (write-through) in `regfile.v` (wird das Register gerade geschrieben, wird der neue Wert direkt weitergegeben) -
+  ohne negative Taktflanke (siehe Kapitel 27, warum die negative Flanke auf dem FPGA schadet).
+
+- Sprungentscheidung in MEM: Der PC bekommt das Sprungziel erst am Ende der MEM-Stufe des Sprungbefehls.
+  Bis dahin sind die drei folgenden Befehle schon in IF, ID und EX - und sie werden ausgeführt.
+
+
+=== Die CPU mit Pipeline in Verilog
+
+[source,verilog]
+----
+include::./cpu_files/cpu.v[]
+----
+
+- Was sich gegenüber der Single-Cycle-CPU aus Kapitel 26 geändert hat: nur Schnitte und Register, die Bauteile (ALU, Registersatz, Speicher,
+  Steuerung, imm_gen) sind dieselben Module.
+- regfile.v (Durchreichen), instr_mem.v (mit nop gefüllt, damit Befehle, die hinter einem Sprung geholt werden, harmlos sind).
+
+[source,verilog]
+----
+include::./cpu_files/cpu_tb.v[]
+----
+
+- Testbench cpu_tb.v: gibt aus, welcher Befehl in welcher Stufe ist - das Pipeline-Diagramm von oben, erzeugt von der Simulation.
+  Ausgabe (die ersten Takte):
+
+----
+cycle   1   IF addi 00   ID -    00   EX -    00   MEM -    00   WB -    00
+cycle   2   IF addi 04   ID addi 00   EX -    00   MEM -    00   WB -    00
+cycle   3   IF addi 08   ID addi 04   EX addi 00   MEM -    00   WB -    00
+cycle   4   IF nop  0c   ID addi 08   EX addi 04   MEM addi 00   WB -    00
+cycle   5   IF add  10   ID nop  0c   EX addi 08   MEM addi 04   WB addi 00
+...
+----
+
+- Achte auf die Diagonale: Ein Befehl wandert nach rechts unten; eine Spalte = ein Zeitpunkt, fünf Befehle.
+
+=== Es funktioniert noch nicht: Hazards
+
+
+[source,verilog]
+----
+include::./cpu_files/hazard_tb.v[]
+----
+
+- hazard_tb.v lässt dasselbe Zählprogramm laufen wie cpu_tb.v, aber ohne nops.
+  Es schlägt fehl: Der Speicherbefehl schreibt 0 statt 1, und nach einem einzigen Speichern hängt das Programm in der Endlosschleife bei 0x18 fest.
+
+[IMPORTANT]
+====
+Zwei Ursachen (nur die Begriffe, die Lösungen folgen in Kapitel 34 und 35):
+
+* DATEN-HAZARD: add x1, x1, x2 liest x2, bevor addi x2 es geschrieben hat
+  (geschrieben in WB, gelesen in ID - einen Takt zu früh; sw und bne lesen x1 sogar zwei Takte zu früh)
+
+* STEUER-HAZARD: Die 3 Befehle hinter bne werden ausgeführt, auch wenn der Sprung genommen wird
+    (hier: beq x0,x0,0 bei 0x18 - das Programm springt in sein eigenes Ende)
+
+* (STRUKTURELLER HAZARD: durch den Entwurf vermieden - zwei Speicher, eigene Addierer)
+
+====
+
+Die Notlösung vorerst: Das Programm hält selbst genug Abstand => program_nops.hex
+
+- mindestens 2 Befehle zwischen dem Schreiben und dem Lesen eines Registers
+
+- 3 Befehle hinter jedem Sprung
+
+- Lücken mit nop gefüllt (= addi x0, x0, 0)
+
+[source]
+----
+include::./cpu_files/program_nops.hex[]
+----
+
+Frühe MIPS-Prozessoren überließen einen Teil davon dem Compiler: Der Befehl nach einem Sprung wurde immer ausgeführt
+(Branch Delay Slot), und der Compiler musste dort etwas Sinnvolles hinstellen - oder ein nop.
+
+=== Performance: Hat es sich gelohnt?
+
+Gemessen mit cpu_tb.v: 33 nützliche Befehle + 48 nops in 85 Takten +
+CPI (nützliche Befehle) = 2,58, CPU-Zeit 85 × 200 ps = 17,0 ns
+
+Vergleich (CPU-Leistungsgleichung, Kapitel 31):
+
+[width="100%"]
+|===
+| CPU | Takte | T | CPU-Zeit | Speedup
+| Single-Cycle | 33 | 800 ps | 26,4 ns | 1,0
+| Multi-Cycle | 122 | 200 ps | 24,4 ns | 1,08
+| Pipeline mit nops | 85 | 200 ps | 17,0 ns | 1,55
+| ideale Pipeline | 37 | 200 ps | 7,4 ns | 3,6
+|===
+
+Mehr als die Hälfte aller ausgeführten Befehle sind nops => die Lücke zwischen 17,0 ns und 7,4 ns
+ist die Motivation für die folgenden Kapitel 34 und 35.
+Noch vernachlässigt: der Register-Overhead pro Stufe (Clock-to-Q + Setup, Kapitel 31) - er schadet umso mehr, je mehr Stufen es gibt.
+
+=== Pipelines in echten Prozessoren
+
+- Die klassische fünfstufige Pipeline geht auf die MIPS R2000 (1985) zurück. Unsere CPU nutzt dieselben fünf Stufen, aber für RISC-V -
+  das Lehrbuch von Patterson & Hennessy hat es genauso gemacht (warum RISC so gut zum Pipelining passt: siehe den Kasten im Abschnitt über die fünf Stufen).
+- Längere Pipelines => kürzere Stufen => höherer Takt - aber mehr Hazards und mehr Register-Overhead.
+  Beispiel: Intel ging von 10 Stufen (Pentium III) auf 20 (Pentium 4, 2000) und 31 (Pentium 4 „Prescott“, 2004)
+  und danach bei den folgenden Core-Prozessoren wieder auf deutlich kürzere Pipelines zurück - der Gewinn beim Takt wog die Verluste nicht mehr auf.
+- Kleine Mikrocontroller nutzen kurze Pipelines (z. B. ARM Cortex-M0: 3 Stufen,
+  siehe link:/de/pages/mcu_vs_cpu/[Mikrocontroller vs. Mikroprozessor]).
+
+
+=== Probier es selbst
+
+- Zeichne das Pipeline-Diagramm für die ersten 10 Takte von program_nops.hex von Hand und vergleiche es mit cpu_tb.v.
+- Schiebe sw hinter bne in einen der drei Plätze („delayed branch“, frühe MIPS). Es wird sowieso ausgeführt -
+  ein nop weniger pro Schleifendurchlauf. Wie viele Takte sind es jetzt? (Die Endbedingung der Testbench muss angepasst werden:
+  das letzte sw kommt jetzt nach dem letzten bne.)
+- Was wäre, wenn der Sprung in EX statt in MEM entschieden würde? Wie viele nops braucht es hinter bne, und wie viele Takte ergeben sich?
+- Entferne das Durchreichen aus regfile.v: Welches Programm schlägt fehl, und wie viele nops wären stattdessen nötig?
+- Mit 20 ps Register-Overhead pro Stufe: T = 220 ps - rechne die Tabelle neu aus.
+
+=== Zusammenfassung
+
+- Pipelining überlappt Befehle: Jede Stufe arbeitet an einem anderen Befehl.
+- Die Latenz eines Befehls wird nicht besser (sie wird schlechter), der Durchsatz schon: im Idealfall ein Befehl pro Takt.
+- Pipeline-Register trennen die Stufen und tragen Daten UND Steuersignale mit; rd muss bis WB mitwandern.
+- Das Steuerwerk ist wieder kombinatorisch (Kapitel 17) und sitzt in ID.
+- Ohne Hilfe rechnet die Pipeline falsch (Daten- und Steuer-Hazards). Mit nops funktioniert sie,
+  ist aber nur 1,55× statt 3,6× schneller.
+- Ausblick: Kapitel 34 beseitigt die meisten nops wegen Daten-Hazards (Forwarding, Stalls), Kapitel 35 die nops hinter Sprüngen (Flush, Sprungvorhersage).
