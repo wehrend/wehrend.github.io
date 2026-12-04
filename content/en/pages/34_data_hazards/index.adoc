@@ -1,0 +1,355 @@
+---
+title: "Data Hazards"
+date: 2026-12-06
+weight: 340
+tags: ["RISC-V", "pipelining", "data hazard", "forwarding", "stall", "load-use"]
+category: "digital_logic_4"
+link:
+description: "Results are ready earlier than they are written: forwarding, the load-use stall - and how the pipeline gets rid of most of its nops."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logic_4"
+---
+
+{{< katex />}}
+
+== Data Hazards
+
+Recap of chapter 33: without nops, the pipeline computes wrong results (see `hazard_tb.v`).
+With nops it works, but more than half of all executed instructions are nops (85 cycles instead of 37).
+
+In this chapter, the hardware itself takes care of data hazards - so the program no longer has to.
+Two techniques do the job: forwarding (most cases, no lost cycle) and stalling (the one case forwarding cannot fix).
+The nops behind branches stay for now - they are the topic of chapter 35.
+
+[TIP]
+====
+All examples of this chapter are in the folder `34_data_hazards` of our repository link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-forwarding`, `01-load-use`.
+If you cloned it earlier, `git pull` fetches the latest version.
+====
+
+=== Three kinds of hazards
+
+[NOTE]
+====
+A *hazard* is a situation in which the next instruction cannot execute in the next cycle as planned.
+There are three kinds:
+
+* *Structural hazard*: two instructions need the same hardware in the same cycle.
+  Example: ONE memory for instructions and data - IF and MEM would collide. That was fine in the
+  multi-cycle CPU of chapter 32, but it is a problem in the pipeline. Our design avoids it: two memories, separate adders.
+* *Data hazard*: an instruction needs a result that is not written yet - this chapter.
+* *Control hazard*: the pipeline does not know yet which instruction comes next - chapter 35.
+====
+
+=== The data hazard in detail
+
+Example from chapter 33: `add x1, x1, x2` directly followed by `sw x1, 4(x0)`.
+`add` writes x1 in WB (cycle 5), but `sw` reads x1 in ID (cycle 3) - two cycles too early.
+
+image:./files/dependency_arrows.svg[width=100%,alt="Pipeline diagram with dependency arrows, without and with forwarding"]
+
+As the upper half of the figure shows, the arrows point backwards in time - impossible without help.
+
+The name of this kind of hazard is RAW (read after write). It is the only kind of data hazard in our in-order pipeline.
+
+Key observation: the result of `add` does not appear only in WB - it is already computed at the end of EX
+and sits in the EX/MEM register. `sw` needs it only at the start of its own EX stage, one cycle later
+(lower half of the figure).
+
+*The value exists in time, it is just in the wrong place.*
+
+=== Forwarding
+
+==== The idea
+
+Instead of waiting for the register file, we take the value directly from the pipeline register
+where it already is, and feed it into the ALU. This is called forwarding (or bypassing).
+
+There are two places where a newer value can be:
+
+* in EX/MEM - the result of the instruction directly before
+* in MEM/WB - the result of the instruction two before, or a loaded value
+
+The third case (three instructions before) is already handled by the write-through of the register file (see chapter 33).
+
+So each ALU input gets a 3-input multiplexer: register file (00), EX/MEM (10), MEM/WB (01).
+Something has to decide, in every cycle, which input is the right one: the *forwarding unit*.
+
+==== Deriving the forwarding unit
+
+We build the logic step by step from questions - for ALU input A (rs1). Input B (rs2) works the same way.
+
+. Does the instruction in MEM write a register at all? => `EX/MEM.RegWrite` +
+  (`sw` and branches do not - their "rd" bits are something else)
+. Is that register x0? => `EX/MEM.rd != 0` +
+  (x0 is always 0, even if an instruction "writes" it - forwarding a value would be wrong)
+. Is it the register the instruction in EX reads? => `EX/MEM.rd == ID/EX.rs1`
+
+If all three answers are yes, we have a "hit M": the current value of rs1 is in EX/MEM.
+The same three questions for the instruction in WB give a "hit W".
+
+[start=4]
+. What if BOTH hit? Example: `add x1, ...` ; `add x1, ...` ; `add x5, x1, x1` +
+  Both older instructions write x1 - the newer one (in MEM) holds the current value => M before W.
+
+The result as pseudocode:
+
+----
+if   EX/MEM.RegWrite and EX/MEM.rd != 0 and EX/MEM.rd == ID/EX.rs1   => ForwardA = 10
+elif MEM/WB.RegWrite and MEM/WB.rd != 0 and MEM/WB.rd == ID/EX.rs1   => ForwardA = 01
+else                                                               => ForwardA = 00
+----
+
+The same as a circuit - pure combinational logic, only comparators and AND gates
+(link:/pages/00_combinatorial_logic/[combinational logic]); the priority works like the
+link:/pages/06_priority_encoder_and-decoder/[priority encoder]:
+
+image:./files/forwarding_unit.svg[width=100%,alt="Inside the forwarding unit: comparators, AND gates and the priority"]
+
+A walk through the figure:
+
+* top: questions 1 and 2 (`mem_writes`, `wb_writes`)
+* middle: question 3 (the comparators `=`)
+* `&`: all three answers are yes (hit M / hit W)
+* right: question 4 (the priority)
+
+In Verilog, the pseudocode becomes one `always @(*)` block with `if` / `else if` / `else` -
+the order of the branches IS the priority:
+
+[source,verilog]
+----
+include::./files/forwarding_unit.v[]
+----
+
+==== The forwarding unit in the CPU
+
+image:./files/cpu_forwarding.svg[width=100%,alt="The forwarding unit and the two new multiplexers in the pipeline"]
+
+* Where the unit sits: in EX, below the ALU. Its inputs come from three pipeline registers:
+  rs1/rs2 from ID/EX, rd and RegWrite from EX/MEM and from MEM/WB (orange, like the rd line in chapter 33).
+* Its outputs ForwardA/ForwardB control the two new multiplexers in front of the ALU.
+* The green paths: the ALU result in EX/MEM (M) and the output of the WB multiplexer (W) go back to the multiplexers.
+* New in the pipeline registers: ID/EX must carry rs1 and rs2, so EX knows which registers the instruction reads.
+  rs2 only for instructions that really read it (R-type, `sw`, branches) - for `addi` and `lw` these bits belong to the immediate.
+* Do not forget `sw`: the store data must also come out of the ForwardB multiplexer, not straight from ID/EX
+  (`add x1 ...` followed by `sw x1, 4(x0)` is exactly our counter program).
+* The figure is a simplified excerpt (ID/EX to WB); compare it with `cpu_pipelined.svg` from chapter 33.
+
+The testbench output (`00-forwarding/cpu_tb.v`) shows all cases in three cycles:
+
+----
+cycle   6   ... EX add  0c ...   fwd A -- B  W     add x1,x1,x2 gets x2 from MEM/WB (addi x2 two before)
+cycle   7   ... EX sw   10 ...   fwd A -- B  M     sw gets x1 from EX/MEM (add directly before)
+cycle   8   ... EX bne  14 ...   fwd A  W B --     bne gets x1 from MEM/WB (add two before)
+----
+
+=== The limit of forwarding: the load-use hazard
+
+`lw x4, 4(x0)` directly followed by `add x5, x3, x4`:
+the loaded value exists only at the END of MEM, but `add` needs it at the START of its EX - at the same moment.
+Forwarding cannot send a value back in time.
+
+image:./files/load_use_stall.svg[width=100%,alt="Load-use hazard without and with one stall cycle"]
+
+The solution: stall for one cycle (interlock).
+
+* The *hazard detection unit* in ID checks:
+  `ID/EX.MemRead and (ID/EX.rd == IF/ID.rs1 or ID/EX.rd == IF/ID.rs2)`
+* If so, PC and IF/ID keep their values (write enable = 0) - IF and ID repeat the same instructions -
+  and ID/EX gets all control signals 0: a *bubble* (a nop created by the hardware).
+* One cycle later, the value comes from MEM/WB via forwarding.
+
+What happens WITHOUT the stall (`00-forwarding/load_tb.v`, FAILED on purpose)?
+The forwarding unit sees "lw writes x4" and forwards what is in EX/MEM - but for a load, that is the ADDRESS, not the data.
+Result: memory[12] = 3 + 4 (the address!) = 7 instead of 8, memory[16] = 12 + 12 = 24 instead of 16.
+
+The compiler can help: if it puts an independent instruction between `lw` and its use (instruction scheduling),
+the stall disappears.
+
+// TODO small example with two loads (before/after reordering)
+
+=== Verilog
+
+==== 00-forwarding: what changes in cpu.v
+
+Compared with the pipeline of chapter 33, `cpu.v` changes in only four places (marked NEW in the code):
+
+[source,diff]
+----
+     reg [4:0]  id_ex_rd;
++    reg [4:0]  id_ex_rs1, id_ex_rs2;                            // NEW: for the forwarding unit
+ ...
+             id_ex_rd         <= if_id_inst[11:7];
++            id_ex_rs1        <= rs1;                         // NEW
++            id_ex_rs2        <= (!alu_src || mem_write) ? rs2 : 5'd0;
+ ...
++    // NEW: forwarding - where is the current value of rs1 and rs2?
++    wire [1:0] forward_a, forward_b;
++
++    forwarding_unit fwd (
++        .id_ex_rs1(id_ex_rs1), .id_ex_rs2(id_ex_rs2),
++        .ex_mem_reg_write(ex_mem_reg_write), .ex_mem_rd(ex_mem_rd),
++        .mem_wb_reg_write(mem_wb_reg_write), .mem_wb_rd(mem_wb_rd),
++        .forward_a(forward_a), .forward_b(forward_b)
++    );
++
++    // NEW: one 3-input multiplexer in front of each ALU input
++    wire [31:0] fwd_a = (forward_a == 2'b10) ? ex_mem_alu_result :   // from EX/MEM
++                        (forward_a == 2'b01) ? wb_data           :   // from MEM/WB
++                                               id_ex_rd1;            // from the register file
++    wire [31:0] fwd_b = (forward_b == 2'b10) ? ex_mem_alu_result :
++                        (forward_b == 2'b01) ? wb_data           :
++                                               id_ex_rd2;
++
+-    wire [31:0] alu_b = id_ex_alu_src ? id_ex_imm : id_ex_rd2;
++    wire [31:0] alu_b = id_ex_alu_src ? id_ex_imm : fwd_b;
+ ...
+-        .a(id_ex_rd1), .b(alu_b), .ctrl(alu_ctrl),
++        .a(fwd_a), .b(alu_b), .ctrl(alu_ctrl),
+ ...
+-            ex_mem_rd2           <= id_ex_rd2;      // the value sw stores
++            ex_mem_rd2           <= fwd_b;          // the value sw stores, forwarded as well
+----
+
+. ID/EX carries rs1 and rs2 - rs2 only if the instruction really reads it.
+. The forwarding unit is instantiated in EX.
+. Two multiplexers choose between register file, EX/MEM and MEM/WB. The 3-input multiplexer
+  is written as a chain of `? :` - exactly like the 2-input multiplexers before.
+. The ALU and the store data of `sw` get their operands from these multiplexers instead of directly from ID/EX.
+
+.The complete cpu.v
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_forwarding.v[]
+----
+====
+
+
+==== 00-forwarding: program and testbench
+
+The program is the counter program WITHOUT the data-hazard nops - `add`, `sw` and `bne` now follow each other directly.
+Only the 3 nops behind `bne` stay, until chapter 35.
+
+The testbench `cpu_tb.v` prints the pipeline diagram plus the forwarding signals of the instruction in EX
+(`--` no forwarding, `M` from EX/MEM, `W` from MEM/WB) - cycles 6-8 were shown above. At the end:
+
+----
+33 useful instructions + 27 nops in 64 cycles
+  CPI (useful instructions only) = 1.94
+  CPU time with 200 ps per cycle: 64 x 200 ps = 12.8 ns
+  for comparison: single-cycle 26.4 ns, multi-cycle 24.4 ns, pipeline with nops 17.0 ns,
+                  ideal pipeline 37 x 200 ps = 7.4 ns
+PASSED: counted to 10, 33 useful instructions in 64 cycles
+----
+
+==== 01-load-use: the stall
+
+The load-use stall adds three more changes to `cpu.v` (marked STALL in the code):
+
+[source,diff]
+----
++    // STALL: load-use hazard?
++    wire stall;
++
++    hazard_unit hz (
++        .id_ex_mem_read(id_ex_mem_read), .id_ex_rd(id_ex_rd),
++        .if_id_rs1(rs1), .if_id_rs2(uses_rs2 ? rs2 : 5'd0),
++        .stall(stall)
++    );
+ ...
+-        if (rst) pc <= 0;
+-        else     pc <= pc_next;
++        if (rst)         pc <= 0;
++        else if (!stall) pc <= pc_next;           // STALL: keep the PC
+ ...
+-        end else begin
++        end else if (!stall) begin               // STALL: keep the instruction in ID
+             if_id_pc   <= pc;
+             if_id_inst <= inst;
+ ...
+-        if (rst) begin
++        if (rst || stall) begin                  // STALL: a bubble instead of the instruction
+             {id_ex_reg_write, id_ex_mem_to_reg, id_ex_mem_read, id_ex_mem_write,
+              id_ex_branch, id_ex_alu_src, id_ex_alu_op} <= 0;
+----
+
+. The hazard unit sits in ID and produces one signal: `stall`.
+. `stall` holds the PC and IF/ID - IF and ID repeat their instructions.
+. `stall` turns the next ID/EX entry into a bubble, using the same branch as the reset:
+  a bubble is nothing else than "all control signals 0".
+
+[source,verilog]
+----
+include::./files/hazard_unit.v[]
+----
+
+The testbench `load_tb.v` runs `program_load.hex` and marks the stall (`bub` = bubble):
+
+----
+cycle  7   IF add  18   ID lw   14   EX lw   10   MEM sw   0c   WB sw   08   fwd A -- B --
+cycle  8   IF sw   1c   ID add  18   EX lw   14   MEM lw   10   WB sw   0c   fwd A -- B --   STALL
+cycle  9   IF sw   1c   ID add  18   EX bub  00   MEM lw   14   WB lw   10   fwd A -- B --
+cycle 10   IF lw   20   ID sw   1c   EX add  18   MEM bub  00   WB lw   14   fwd A -- B  W
+...
+11 instructions + 2 stall cycles in 17 cycles
+  = 11 instructions + 4 cycles to fill the pipeline + 2 stalls
+  CPI = 1.55
+----
+
+In cycle 8, `add` is in ID and needs x4, which `lw` in EX is just loading: STALL.
+In cycle 9, IF and ID repeat `sw` and `add`, and a bubble moves into EX - exactly the figure above.
+In cycle 10, `add` is in EX and gets x4 from MEM/WB (`B W`).
+
+=== Performance: was it worth it?
+
+
+
+- Counter program (measured with 00-forwarding/cpu_tb.v):
+  3 + 10 × 3 instructions + 9 × 3 branch nops = 60 instructions => 60 + 4 = 64 cycles, 64 × 200 ps = 12.8 ns
+
+[width="100%",options="header"]
+|===
+| CPU | cycles | CPU time | speedup
+| single-cycle | 33 | 26.4 ns | 1.0
+| multi-cycle | 122 | 24.4 ns | 1.08
+| pipeline with nops (ch. 33) | 85 | 17.0 ns | 1.55
+| pipeline with forwarding | 64 | 12.8 ns | 2.06
+| ideal pipeline | 37 | 7.4 ns | 3.6
+|===
+
+- All data-hazard nops are gone; what remains are the 27 branch nops => chapter 35.
+- Load-use program (01-load-use/load_tb.v): 11 instructions + 4 fill cycles + 2 stalls = 17 cycles, CPI 1.55.
+- The price: the forwarding multiplexers sit on the critical path of EX (chapter 31) -
+   in a real design T grows a little. Forwarding still pays off by far.
+
+
+=== Forwarding in real processors
+
+
+- Every pipelined processor forwards - it is not optional.
+- Historical: MIPS = "Microprocessor without Interlocked Pipeline Stages" - the R2000 (MIPS I) had no load-use stall;
+  instead the instruction after a load could not use its result (load delay slot), the compiler had to fill it.
+  From MIPS II on (first implemented in the R6000, 1989) the load delay slot was gone and the hardware stalls by itself;
+  the widespread R4000 (1991) works the same way.
+
+=== Try it yourself
+
+- Swap the priority in the forwarding unit (MEM/WB before EX/MEM): which three-instruction program fails?
+- Remove the forwarding for the store data: which instruction of the counter program stores the wrong value?
+- Remove the write-through from regfile.v: is a third forwarding path needed, or does it still work? Why?
+- Write a small program with two loads and two uses; reorder it so that no stall remains.
+- Branches compare in EX: does bne get its operand by forwarding as well? Check in the testbench.
+
+=== Summary
+
+- Data hazards (RAW): an instruction needs a result that is not in the register file yet.
+- Forwarding takes the result from EX/MEM or MEM/WB directly to the ALU - no lost cycle.
+- Load-use: the loaded value comes too late even for forwarding => one stall cycle (bubble), detected in ID.
+- The program no longer needs data-hazard nops: 85 => 64 cycles for the counter program.
+- Outlook: chapter 35 tackles the branch nops (control hazards).
