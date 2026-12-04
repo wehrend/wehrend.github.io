@@ -270,3 +270,5 @@ Noch vernachlässigt: der Register-Overhead pro Stufe (Clock-to-Q + Setup, Kapit
 - Ohne Hilfe rechnet die Pipeline falsch (Daten- und Steuer-Hazards). Mit nops funktioniert sie,
   ist aber nur 1,55× statt 3,6× schneller.
 - Ausblick: Kapitel 34 beseitigt die meisten nops wegen Daten-Hazards (Forwarding, Stalls), Kapitel 35 die nops hinter Sprüngen (Flush, Sprungvorhersage).
+
+(Gegliedert mit Claude AI, geschrieben von Sven Wehrend)

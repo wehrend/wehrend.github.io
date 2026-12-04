@@ -217,3 +217,5 @@ Das sind genau die Wege im Zustandsdiagramm und die Taktzahlen aus der Tabelle o
 - Das Steuerwerk wird zum endlichen Automaten (Moore-Automat aus Kapitel 14).
 - Der CPI steigt von 1 auf 3,7, T sinkt von 800 auf 200 ps - für unser Programm nur 8 % schneller.
 - Die Teile haben immer noch die meiste Zeit nichts zu tun => Pipelining in Kapitel 33.
+
+(Gegliedert mit Claude AI, geschrieben von Sven Wehrend)

@@ -270,3 +270,5 @@ Still ignored: register overhead per stage (clock-to-Q + setup, chapter 31) - it
 - Without help, the pipeline computes wrong results (data and control hazards). With nops it works, 
   but only 1.55× faster instead of 3.6×.
 - Outlook: chapter 34 removes most data-hazard nops (forwarding, stalls), chapter 35 the branch nops (flush, branch prediction).
+
+(Outlined with Claude AI, written by Sven Wehrend)

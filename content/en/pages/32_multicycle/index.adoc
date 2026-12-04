@@ -217,3 +217,4 @@ These are exactly the paths in the state diagram and the cycle counts from the t
 - CPI rises from 1 to 3.7, T falls from 800 to 200 ps - for our program only 8 % faster.
 - The parts are still idle most of the time => pipelining in chapter 33.
 
+(Outlined with Claude AI, written by Sven Wehrend)
