@@ -1,0 +1,87 @@
+<svg width="250px" height="100px" viewBox="0 0 250 100" xmlns="http://www.w3.org/2000/svg" version="1.1" font-family="Helvetica,Arial,sans-serif">
+  <rect x="142" y="11" width="20" height="55" style="fill:#eeeeee;stroke:#888;stroke-width:0.3px;stroke-dasharray:1,1"/>
+  <text x="59" y="15" font-size="3" text-anchor="end" style="fill:#555">Takt</text>
+  <text x="72.0" y="15" font-size="3.4" text-anchor="middle">1</text>
+  <line x1="62" y1="16.5" x2="62" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="92.0" y="15" font-size="3.4" text-anchor="middle">2</text>
+  <line x1="82" y1="16.5" x2="82" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="112.0" y="15" font-size="3.4" text-anchor="middle">3</text>
+  <line x1="102" y1="16.5" x2="102" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="132.0" y="15" font-size="3.4" text-anchor="middle">4</text>
+  <line x1="122" y1="16.5" x2="122" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="152.0" y="15" font-size="3.4" text-anchor="middle">5</text>
+  <line x1="142" y1="16.5" x2="142" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="172.0" y="15" font-size="3.4" text-anchor="middle">6</text>
+  <line x1="162" y1="16.5" x2="162" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="192.0" y="15" font-size="3.4" text-anchor="middle">7</text>
+  <line x1="182" y1="16.5" x2="182" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="212.0" y="15" font-size="3.4" text-anchor="middle">8</text>
+  <line x1="202" y1="16.5" x2="202" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="232.0" y="15" font-size="3.4" text-anchor="middle">9</text>
+  <line x1="222" y1="16.5" x2="222" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="242" y1="16.5" x2="242" y2="68" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="59" y="22.8" font-size="3.3" text-anchor="end" font-family="monospace" xml:space="preserve">addi x1, x0, 0</text>
+  <rect x="62.8" y="18" width="18.4" height="7" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="72.0" y="22.8" font-size="3.2" text-anchor="middle">IF</text>
+  <rect x="82.8" y="18" width="18.4" height="7" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="92.0" y="22.8" font-size="3.2" text-anchor="middle">ID</text>
+  <rect x="102.8" y="18" width="18.4" height="7" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="112.0" y="22.8" font-size="3.2" text-anchor="middle">EX</text>
+  <rect x="122.8" y="18" width="18.4" height="7" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="132.0" y="22.8" font-size="3.2" text-anchor="middle">MEM</text>
+  <rect x="142.8" y="18" width="18.4" height="7" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="152.0" y="22.8" font-size="3.2" text-anchor="middle">WB</text>
+  <text x="59" y="32.8" font-size="3.3" text-anchor="end" font-family="monospace" xml:space="preserve">addi x2, x0, 1</text>
+  <rect x="82.8" y="28" width="18.4" height="7" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="92.0" y="32.8" font-size="3.2" text-anchor="middle">IF</text>
+  <rect x="102.8" y="28" width="18.4" height="7" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="112.0" y="32.8" font-size="3.2" text-anchor="middle">ID</text>
+  <rect x="122.8" y="28" width="18.4" height="7" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="132.0" y="32.8" font-size="3.2" text-anchor="middle">EX</text>
+  <rect x="142.8" y="28" width="18.4" height="7" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="152.0" y="32.8" font-size="3.2" text-anchor="middle">MEM</text>
+  <rect x="162.8" y="28" width="18.4" height="7" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="172.0" y="32.8" font-size="3.2" text-anchor="middle">WB</text>
+  <text x="59" y="42.8" font-size="3.3" text-anchor="end" font-family="monospace" xml:space="preserve">addi x3, x0, 10</text>
+  <rect x="102.8" y="38" width="18.4" height="7" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="112.0" y="42.8" font-size="3.2" text-anchor="middle">IF</text>
+  <rect x="122.8" y="38" width="18.4" height="7" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="132.0" y="42.8" font-size="3.2" text-anchor="middle">ID</text>
+  <rect x="142.8" y="38" width="18.4" height="7" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="152.0" y="42.8" font-size="3.2" text-anchor="middle">EX</text>
+  <rect x="162.8" y="38" width="18.4" height="7" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="172.0" y="42.8" font-size="3.2" text-anchor="middle">MEM</text>
+  <rect x="182.8" y="38" width="18.4" height="7" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="192.0" y="42.8" font-size="3.2" text-anchor="middle">WB</text>
+  <text x="59" y="52.8" font-size="3.3" text-anchor="end" font-family="monospace" xml:space="preserve">nop</text>
+  <rect x="122.8" y="48" width="18.4" height="7" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="132.0" y="52.8" font-size="3.2" text-anchor="middle">IF</text>
+  <rect x="142.8" y="48" width="18.4" height="7" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="152.0" y="52.8" font-size="3.2" text-anchor="middle">ID</text>
+  <rect x="162.8" y="48" width="18.4" height="7" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="172.0" y="52.8" font-size="3.2" text-anchor="middle">EX</text>
+  <rect x="182.8" y="48" width="18.4" height="7" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="192.0" y="52.8" font-size="3.2" text-anchor="middle">MEM</text>
+  <rect x="202.8" y="48" width="18.4" height="7" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="212.0" y="52.8" font-size="3.2" text-anchor="middle">WB</text>
+  <text x="59" y="62.8" font-size="3.3" text-anchor="end" font-family="monospace" xml:space="preserve">add  x1, x1, x2</text>
+  <rect x="142.8" y="58" width="18.4" height="7" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="152.0" y="62.8" font-size="3.2" text-anchor="middle">IF</text>
+  <rect x="162.8" y="58" width="18.4" height="7" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="172.0" y="62.8" font-size="3.2" text-anchor="middle">ID</text>
+  <rect x="182.8" y="58" width="18.4" height="7" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="192.0" y="62.8" font-size="3.2" text-anchor="middle">EX</text>
+  <rect x="202.8" y="58" width="18.4" height="7" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="212.0" y="62.8" font-size="3.2" text-anchor="middle">MEM</text>
+  <rect x="222.8" y="58" width="18.4" height="7" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="232.0" y="62.8" font-size="3.2" text-anchor="middle">WB</text>
+  <text x="152" y="4.2" font-size="2.8" text-anchor="middle" style="fill:#444">Takt 5: fünf Befehle, einer in jeder Stufe ↓</text>
+  <polyline points="63,73 63,75 141,75 141,73" style="fill:none;stroke:black;stroke-width:0.35px"/>
+  <text x="102.0" y="79" font-size="2.9" text-anchor="middle">Pipeline füllen: 4 Takte</text>
+  <polyline points="143,73 143,75 241,75 241,73" style="fill:none;stroke:black;stroke-width:0.35px"/>
+  <text x="192.0" y="79" font-size="2.9" text-anchor="middle">ab Takt 5: in jedem Takt wird ein Befehl fertig</text>
+  <text x="242" y="86" font-size="3.2" text-anchor="end" font-weight="bold">5 Befehle in 5 + (5 − 1) = 9 Takten</text>
+  <line x1="62" y1="90" x2="244" y2="90" style="stroke:black;stroke-width:0.4px"/>
+  <polygon points="244,89 246,90 244,91" style="fill:black"/>
+  <text x="59" y="91" font-size="3" text-anchor="end" style="fill:#555">Zeit</text>
+</svg>

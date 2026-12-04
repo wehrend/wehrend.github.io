@@ -18,17 +18,13 @@ menu:
 
 == Pipelining
 
-
-image:./cpu_pipelined.svg[width=100%,alt="The pipelined CPU"]
-
-
-// TODO intro (OUTLINE - Outlined with Claude AI, written by Sven Wehrend)
-// - Recap chapter 32: the multi-cycle CPU splits an instruction into steps, but in every cycle
-//   most parts are idle (during EX the instruction memory does nothing, during MEM the ALU does nothing ...).
-// - Idea: let every part work on a DIFFERENT instruction at the same time - like an assembly line
-//   (or the classic laundry example: washer, dryer, folding - the next load goes into the washer
-//   as soon as the first one moves to the dryer).
-// - Goal of this chapter: the five-stage pipeline in Verilog, and the first look at what goes wrong.
+Recap of chapter 32: The multi-cycle CPU splits an instruction into steps,
+but in every cycle most parts are idle (during EX the instruction memory 
+does nothing, during MEM the ALU does nothing ...). 
+Idea: let every part work on a different instruction at the same time - like an assembly line. 
+or the classic laundry example: washer, dryer, folding - the next load goes into the washer
+as soon as the first one moves to the dryer. 
+Goal of this chapter: the five-stage pipeline in Verilog, and the first look at what goes wrong.
 
 [TIP]
 ====
@@ -37,157 +33,213 @@ All examples of this chapter are in the folder `33_pipelining` of our repository
 If you cloned it earlier, `git pull` fetches the latest version.
 ====
 
+image:./cpu_pipelined.svg[width=100%,alt="The pipelined CPU"]
+
 === The assembly line idea
 
-// - Throughput vs. latency (new terms, maybe a blue NOTE box):
-//   * latency: how long ONE instruction takes from fetch to write back
-//   * throughput: how many instructions finish per unit of time
-//   * pipelining does NOT make a single instruction faster - it makes MORE instructions finish
-// - FIGURE (TODO): pipeline diagram - instructions as rows, clock cycles as columns,
-//   boxes IF ID EX MEM WB shifted by one cycle per instruction (same colors as single_vs_multicycle.svg).
-// - Counting: k stages, n instructions, no stalls:
-//
-//   ++++
-//   \[ \text{cycles} = k + (n - 1) \]
-//   ++++
-//
-//   the first instruction needs k cycles to "fill" the pipeline, after that one instruction finishes per cycle.
-//   Counter program: 5 + (33 - 1) = 37 cycles (the preview number from chapter 31).
-// - Speedup over the multi-cycle CPU approaches k for large n; CPI approaches 1 with a 200 ps clock.
+[NOTE]
+====
+We discuss different terms for performance here: latency, throughput
+
+- latency: how long ONE instruction takes from fetch to write back
+- throughput: how many instructions finish per unit of time
+- pipelining does NOT make a single instruction faster - it makes MORE instructions finish
+====
+
+image:./pipeline_diagram.svg[width=100%,alt="Pipeline diagram: instructions as rows, clock cycles as columns"]
+
+Counting: k stages, n instructions, no stalls:
+
+++++
+\[ \text{cycles} = k + (n - 1) \]
+++++
+
+The first instruction needs k cycles to "fill" the pipeline, after that one instruction finishes per cycle.
+
+Counter program: 5 + (33 - 1) = 37 cycles (the preview number from chapter 31).
+
+- Speedup over the multi-cycle CPU approaches k for large n; CPI approaches 1 with a 200 ps clock.
+
 
 === The five stages
 
-// - The same steps as in chapter 32 - but now as separate pieces of hardware:
-//   IF (instruction memory, PC + 4) | ID (decode, register file, immediate) | EX (ALU, branch target)
-//   | MEM (data memory, branch decision) | WB (write register)
-// - EVERY instruction runs through ALL five stages, even if it does nothing in one of them
-//   (add in MEM, sw in WB). Reason: two instructions must never want the same stage in the same cycle.
-//   => latency per instruction is now 5 × 200 ps = 1000 ps, even for add (single-cycle: 600-800 ps).
-// - The clock is set by the slowest stage (200 ps) - stages should be balanced.
-//   ID and WB only need 100 ps (same loss as in chapter 32).
-// - Why no hardware can be shared any more (contrast to chapter 32):
-//   * the ALU is busy with EX of one instruction while IF of another needs PC + 4 => separate adder
-//   * instruction and data memory are needed in the same cycle (IF and MEM) => two memories
-//   * sharing would create a STRUCTURAL HAZARD (term, explained properly in chapter 34)
+- The five stages of the pipeline are the same as the steps of the multi-cycle CPU (chapter 32):
+   IF (instruction fetch), ID (instruction decode), EX (execute), MEM (memory access), WB (write back).
+
+- The same steps as in chapter 32 - but now as separate pieces of hardware:
+  IF (instruction memory, PC + 4) | ID (decode, register file, immediate) | EX (ALU, branch target)
+  | MEM (data memory, branch decision) | WB (write register)
+
+- Every instruction runs through all five stages, even if it does nothing in one of them (add in MEM, sw in WB). 
+  Reason: two instructions must never want the same stage in the same cycle.
+  => latency per instruction is now 5 × 200 ps = 1000 ps, even for add (single-cycle: 600-800 ps).
+
+- The clock is set by the slowest stage (200 ps) - stages should be balanced.
+  ID and WB only need 100 ps (same loss as in chapter 32).
+
+- Why no hardware can be shared any more (contrast to chapter 32):
+  * the ALU is busy with EX of one instruction while IF of another needs PC + 4 => separate adder
+  * instruction and data memory are needed in the same cycle (IF and MEM) => two memories
+  * sharing would create a STRUCTURAL HAZARD (term, explained properly in chapter 34)
+
 
 === Pipeline registers
 
 image:./cpu_pipelined.svg[width="120%",alt="The pipelined data path with the four pipeline registers"]
 
-// - Between two stages sits a pipeline register (IF/ID, ID/EX, EX/MEM, MEM/WB);
-//   at every rising edge, every instruction moves one stage further.
-// - Compare with chapter 32 (table): the multi-cycle registers (IR, A, B, ALUOut, MDR) hold values of ONE instruction,
-//   the pipeline registers hold values of up to FOUR different instructions at the same time.
-//
-//   | | Multi-cycle (ch. 32) | Pipeline (ch. 33)
-//   | What is in the registers? | values of one instruction | values of up to four instructions
-//   | Hardware | shared (one ALU) | one piece per stage
-//   | Control | FSM, per cycle | signals travel with the instruction
-//   | Destination register rd | stays in IR | must travel along (orange line)
-//
-// - What an instruction carries along (from cpu.v):
-//   * IF/ID: PC, instruction
-//   * ID/EX: PC, rd1, rd2, imm, rd, funct3/funct7, control signals for EX, MEM, WB
-//   * EX/MEM: branch target, Zero/taken, ALU result, rd2 (store data), rd, control signals for MEM, WB
-//   * MEM/WB: memory data, ALU result, rd, control signals for WB
-// - The orange line: why rd must travel to WB and come back - IF/ID already holds a different instruction
-//   when the result is written. (A classic bug in a first pipeline design.)
+Between two stages sits a pipeline register (IF/ID, ID/EX, EX/MEM, MEM/WB);
+at every rising edge, every instruction moves one stage further.
+Compare with chapter 32 (table): the multi-cycle registers (IR, A, B, ALUOut, MDR) hold values of ONE instruction,
+the pipeline registers hold values of up to FOUR different instructions at the same time.
+
+[width="100%"]
+|===
+| | Multi-cycle (ch. 32) | Pipeline (ch. 33)
+| What is in the registers? | values of one instruction | values of up to four instructions
+| Hardware | shared (one ALU) | one piece per stage
+| Control | FSM, per cycle | signals travel with the instruction
+|===
+
+- What an instruction carries along (from cpu.v):
+  * IF/ID: PC, instruction
+  * ID/EX: PC, rd1, rd2, imm, rd, funct3/funct7, control signals for EX, MEM, WB
+  * EX/MEM: branch target, Zero/taken, ALU result, rd2 (store data), rd, control signals for MEM, WB
+  * MEM/WB: memory data, ALU result, rd, control signals for WB
+
+- The orange line: why rd must travel to WB and come back - IF/ID already holds a different instruction
+  when the result is written. (A classic bug in a first pipeline design.)
 
 === Control in the pipeline
 
-// - Surprise: the control unit becomes simple again - the combinational control from chapter 17 (`control.v`),
-//   unchanged, in the ID stage. No FSM any more.
-// - The control signals are generated once in ID and travel through the pipeline registers;
-//   each stage uses its group and passes the rest on (EX: ALUSrc, ALUOp; MEM: MemRead, MemWrite, Branch;
-//   WB: RegWrite, MemtoReg).
-// - Empty stage after reset ("bubble"): all control signals 0 => nothing happens.
+Surprise: the control unit becomes simple again - the combinational control from chapter 17 (`control.v`),
+unchanged, in the ID stage. No FSM any more.
+The control signals are generated once in ID and travel through the pipeline registers;
+  each stage uses its group and passes the rest on (EX: ALUSrc, ALUOp; MEM: MemRead, MemWrite, Branch;
+  WB: RegWrite, MemtoReg).
+
+Empty stage after reset ("bubble"): all control signals 0 => nothing happens.
 
 === Two details
 
-// - Register file: an instruction writes in WB while a later one reads in ID - in the SAME cycle.
-//   Textbooks: write in the first half of the cycle, read in the second half.
-//   Here: write-through in `regfile.v` (if the register is being written right now, pass the new value through) -
-//   no negative clock edge (see chapter 27, why the negative edge hurts on the FPGA).
-// - Branch decision in MEM: the PC gets the branch target only at the end of the MEM stage of the branch.
-//   By then, the three following instructions are already in IF, ID and EX - and they are executed.
+- Register file: an instruction writes in WB while a later one reads in ID - in the SAME cycle.
+  Textbooks: write in the first half of the cycle, read in the second half.
+  Here: write-through in `regfile.v` (if the register is being written right now, pass the new value through) -
+  no negative clock edge (see chapter 27, why the negative edge hurts on the FPGA).
+
+- Branch decision in MEM: the PC gets the branch target only at the end of the MEM stage of the branch.
+  By then, the three following instructions are already in IF, ID and EX - and they are executed.
+
 
 === The pipelined CPU in Verilog
 
-// - cpu.v: structure (one section per stage, one always block per pipeline register)
-//   [source,verilog] include::./cpu_files/cpu.v[]
-// - What changed compared to chapter 26: only cuts and registers, the components (ALU, register file, memories,
-//   control, imm_gen) are the same modules.
-// - regfile.v (write-through), instr_mem.v (filled with nop so instructions fetched beyond a branch are harmless).
-// - Testbench cpu_tb.v: prints which instruction is in which stage - the pipeline diagram from above, produced by the simulation.
-//   Output (first cycles):
-//
-//   ----
-//   cycle   1   IF addi 00   ID -    00   EX -    00   MEM -    00   WB -    00
-//   cycle   2   IF addi 04   ID addi 00   EX -    00   MEM -    00   WB -    00
-//   cycle   3   IF addi 08   ID addi 04   EX addi 00   MEM -    00   WB -    00
-//   cycle   4   IF nop  0c   ID addi 08   EX addi 04   MEM addi 00   WB -    00
-//   cycle   5   IF add  10   ID nop  0c   EX addi 08   MEM addi 04   WB addi 00
-//   ...
-//   ----
-//
-// - Point out: the diagonal - one instruction moves down-right; one column = one moment in time, five instructions.
+[source,verilog]
+----
+include::./cpu_files/cpu.v[ ]
+----
+
+- What changed compared to chapter 32: only cuts and registers, the components (ALU, register file, memories,
+  control, imm_gen) are the same modules.
+- regfile.v (write-through), instr_mem.v (filled with nop so instructions fetched beyond a branch are harmless).
+
+[source,verilog]
+----
+include::./cpu_files/cpu_tb.v[ ]
+----
+
+- Testbench cpu_tb.v: prints which instruction is in which stage - the pipeline diagram from above, produced by the simulation.
+  Output (first cycles):
+
+----
+cycle   1   IF addi 00   ID -    00   EX -    00   MEM -    00   WB -    00
+cycle   2   IF addi 04   ID addi 00   EX -    00   MEM -    00   WB -    00
+cycle   3   IF addi 08   ID addi 04   EX addi 00   MEM -    00   WB -    00
+cycle   4   IF nop  0c   ID addi 08   EX addi 04   MEM addi 00   WB -    00
+cycle   5   IF add  10   ID nop  0c   EX addi 08   MEM addi 04   WB addi 00
+...
+----
+
+- Point out: the diagonal - one instruction moves down-right; one column = one moment in time, five instructions.
 
 === It does not work yet: hazards
 
-// - hazard_tb.v runs the ORIGINAL counter program from chapter 26 on the pipeline => FAILED
-//   (stores 0 instead of 1, gets stuck in the endless loop at 0x18 after one store).
-// - Two causes (terms only, the solutions follow in chapters 34 and 35):
-//   * DATA HAZARD: add x1, x1, x2 reads x2 before addi x2 has written it
-//     (written in WB, read in ID - 3 cycles too early)
-//   * CONTROL HAZARD: the 3 instructions behind bne are executed even when the branch is taken
-//     (here: beq x0,x0,0 at 0x18 - the program jumps into its own end)
-//   * (STRUCTURAL HAZARD: avoided by design - two memories, separate adders)
-// - The workaround for now: the program keeps enough distance itself => program_nops.hex
-//   * at least 2 instructions between writing and reading a register
-//   * 3 instructions behind every branch
-//   * gaps filled with nop (= addi x0, x0, 0)
-//   This is what early RISC processors (MIPS) left to the compiler.
+
+[source,verilog]
+----
+include::./cpu_files/hazard_tb.v[ ]
+----
+
+- hazard_tb.v runs the same counter program as cpu_tb.v, but without nops. 
+  It fails: the store instruction writes 0 instead of 1, and the program gets stuck in an endless loop at 0x18 after one store.
+
+[IMPORTANT]
+====
+Two causes (terms only, the solutions follow in chapters 34 and 35):
+
+* DATA HAZARD: add x1, x1, x2 reads x2 before addi x2 has written it
+  (written in WB, read in ID - 3 cycles too early)
+
+* CONTROL HAZARD: the 3 instructions behind bne are executed even when the branch is taken
+    (here: beq x0,x0,0 at 0x18 - the program jumps into its own end)
+
+* (STRUCTURAL HAZARD: avoided by design - two memories, separate adders)
+
+==== 
+
+The workaround for now: the program keeps enough distance itself => program_nops.hex
+
+- at least 2 instructions between writing and reading a register
+
+- 3 instructions behind every branch
+
+- gaps filled with nop (= addi x0, x0, 0)
+
+This is what early RISC processors (MIPS) left to the compiler.
 
 === Performance: was it worth it?
 
-// - Measured by cpu_tb.v: 33 useful instructions + 48 nops in 85 cycles
-//   CPI (useful instructions) = 2.58, CPU time 85 × 200 ps = 17.0 ns
-// - Comparison (performance equation, chapter 31):
-//
-//   | CPU | cycles | T | CPU time | speedup
-//   | single-cycle | 33 | 800 ps | 26.4 ns | 1.0
-//   | multi-cycle | 122 | 200 ps | 24.4 ns | 1.08
-//   | pipeline with nops | 85 | 200 ps | 17.0 ns | 1.55
-//   | ideal pipeline | 37 | 200 ps | 7.4 ns | 3.6
-//
-// - More than half of all executed instructions are nops => the gap between 17.0 ns and 7.4 ns
-//   is the motivation for chapters 34 and 35.
-// - Still ignored: register overhead per stage (clock-to-Q + setup, chapter 31) - it hurts more with more stages.
+Measured by cpu_tb.v: 33 useful instructions + 48 nops in 85 cycles
+CPI (useful instructions) = 2.58, CPU time 85 × 200 ps = 17.0 ns
+
+Comparison (performance equation, chapter 31):
+
+[width="100%"]
+|===
+| CPU | cycles | T | CPU time | speedup
+| single-cycle | 33 | 800 ps | 26.4 ns | 1.0
+| multi-cycle | 122 | 200 ps | 24.4 ns | 1.08
+| pipeline with nops | 85 | 200 ps | 17.0 ns | 1.55
+| ideal pipeline | 37 | 200 ps | 7.4 ns | 3.6
+|===
+
+More than half of all executed instructiions are nops => the gap between 17.0 ns and 7.4 ns
+is the motivation of upcoming chapters 34 and 35.
+Still ignored: register overhead per stage (clock-to-Q + setup, chapter 31) - it hurts more with moe stages. 
 
 === Pipelines in real processors
 
-// - Classic five-stage RISC pipeline: MIPS R2000 (1985), the model for this chapter and for most textbooks.
-// - Longer pipelines => shorter stages => higher clock - but more hazards and more register overhead.
+- Classic five-stage RISC pipeline: MIPS R2000 (1985), the model for this chapter and for most textbooks.
+- Longer pipelines => shorter stages => higher clock - but more hazards and more register overhead.
 //   (TODO verify numbers before writing: e.g. Pentium 4 with around 20-31 stages, modern cores around 14-20.)
-// - Small microcontrollers use short pipelines (e.g. ARM Cortex-M0: 3 stages) - link to the MCU vs. CPU page.
+- Small microcontrollers use short pipelines (e.g. ARM Cortex-M0: 3 stages)
+link:/pages/mcu_vs_cpu/[Microcontroller vs. microprocessor]
+
 
 === Try it yourself
 
-// - Draw the pipeline diagram for the first 10 cycles of program_nops.hex by hand, then compare with cpu_tb.v.
-// - Move sw behind bne into one of the three slots ("delayed branch", early MIPS). It is executed anyway -
-//   one nop less per loop. How many cycles now? (the testbench's end condition has to be adapted:
-//   the last sw now comes after the last bne)
-// - What if the branch were decided in EX instead of MEM? How many nops are needed behind bne, and how many cycles result?
-// - Remove the write-through from regfile.v: which program fails, and how many nops would be needed instead?
-// - With 20 ps register overhead per stage: T = 220 ps - recompute the table.
+- Draw the pipeline diagram for the first 10 cycles of program_nops.hex by hand, then compare with cpu_tb.v.
+- Move sw behind bne into one of the three slots ("delayed branch", early MIPS). It is executed anyway -
+  one nop less per loop. How many cycles now? (the testbench's end condition has to be adapted:
+  the last sw now comes after the last bne)
+- What if the branch were decided in EX instead of MEM? How many nops are needed behind bne, and how many cycles result?
+- Remove the write-through from regfile.v: which program fails, and how many nops would be needed instead?
+- With 20 ps register overhead per stage: T = 220 ps - recompute the table.
 
 === Summary
 
-// - Pipelining overlaps instructions: every stage works on a different instruction.
-// - Latency of one instruction does not improve (it gets worse), throughput does: ideally one instruction per cycle.
-// - Pipeline registers separate the stages and carry data AND control signals along; rd must travel to WB.
-// - The control unit is combinational again (chapter 17), placed in ID.
-// - Without help, the pipeline computes wrong results (data and control hazards). With nops it works,
-//   but only 1.55× faster instead of 3.6×.
-// - Outlook: chapter 34 removes most data-hazard nops (forwarding, stalls),
-//   chapter 35 the branch nops (flush, branch prediction).
+- Pipelining overlaps instructions: every stage works on a different instruction.
+- Latency of one instruction does not improve (it gets worse), throughput does: ideally one instruction per cycle.
+- Pipeline registers separate the stages and carry data AND control signals along; rd must travel to WB.
+- The control unit is combinational again (chapter 17), placed in ID.
+- Without help, the pipeline computes wrong results (data and control hazards). With nops it works, 
+  but only 1.55× faster instead of 3.6×.
+- Outlook: chapter 34 removes most data-hazard nops (forwarding, stalls), chapter 35 the branch nops (flush, branch prediction).
