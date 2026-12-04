@@ -21,8 +21,8 @@ menu:
 Recap of chapter 32: The multi-cycle CPU splits an instruction into steps,
 but in every cycle most parts are idle (during EX the instruction memory 
 does nothing, during MEM the ALU does nothing ...). 
-Idea: let every part work on a different instruction at the same time - like an assembly line. 
-or the classic laundry example: washer, dryer, folding - the next load goes into the washer
+Idea: let every part work on a different instruction at the same time - like an assembly line, 
+or like the classic laundry example: washer, dryer, folding - the next load goes into the washer
 as soon as the first one moves to the dryer. 
 Goal of this chapter: the five-stage pipeline in Verilog, and the first look at what goes wrong.
 
@@ -58,21 +58,18 @@ The first instruction needs k cycles to "fill" the pipeline, after that one inst
 
 Counter program: 5 + (33 - 1) = 37 cycles (the preview number from chapter 31).
 
-- Speedup over the multi-cycle CPU approaches k for large n; CPI approaches 1 with a 200 ps clock.
+- For large n, the CPI approaches 1 - with the short 200 ps clock of the multi-cycle CPU.
 
 
 === The five stages
 
-- The five stages of the pipeline are the same as the steps of the multi-cycle CPU (chapter 32):
-   IF (instruction fetch), ID (instruction decode), EX (execute), MEM (memory access), WB (write back).
-
-- The same steps as in chapter 32 - but now as separate pieces of hardware:
-  IF (instruction memory, PC + 4) | ID (decode, register file, immediate) | EX (ALU, branch target)
-  | MEM (data memory, branch decision) | WB (write register)
+- The five stages are the same steps as in the multi-cycle CPU (chapter 32) - but now each one is a separate piece of hardware:
+  IF (instruction fetch: instruction memory, PC + 4) | ID (instruction decode: decoder, register file, immediate)
+  | EX (execute: ALU, branch target) | MEM (memory access: data memory, branch decision) | WB (write back: write register)
 
 - Every instruction runs through all five stages, even if it does nothing in one of them (add in MEM, sw in WB). 
   Reason: two instructions must never want the same stage in the same cycle.
-  => latency per instruction is now 5 × 200 ps = 1000 ps, even for add (single-cycle: 600-800 ps).
+  => latency per instruction is now 5 × 200 ps = 1000 ps, even for add (single-cycle: 800 ps for every instruction).
 
 - The clock is set by the slowest stage (200 ps) - stages should be balanced.
   ID and WB only need 100 ps (same loss as in chapter 32).
@@ -81,6 +78,29 @@ Counter program: 5 + (33 - 1) = 37 cycles (the preview number from chapter 31).
   * the ALU is busy with EX of one instruction while IF of another needs PC + 4 => separate adder
   * instruction and data memory are needed in the same cycle (IF and MEM) => two memories
   * sharing would create a STRUCTURAL HAZARD (term, explained properly in chapter 34)
+
+[NOTE]
+====
+*RISC vs. CISC - why pipelining fits RISC so well*
+
+In link:/pages/15_risc_v/[chapter 15] we divided instruction sets into RISC (reduced instruction set computer,
+e.g. RISC-V, ARM, MIPS) and CISC (complex instruction set computer, e.g. x86). Now we can see why the
+difference matters so much:
+
+* *Same length for every instruction* (32 bits for RISC-V): IF always fetches exactly one word, and ID knows
+  where the register numbers are before it knows what the instruction does. x86 instructions are 1 to 15 bytes
+  long - the processor has to decode an instruction before it even knows where the next one starts.
+* *Load/store architecture*: only `lw` and `sw` access memory, so every instruction needs memory at most once,
+  in its MEM stage. A CISC instruction like `add [address], eax` reads memory, adds and writes memory again -
+  it does not fit into one pass through five stages.
+* *Simple, regular instructions*: every instruction passes through the same stages in the same order.
+  Complex CISC instructions were executed by a microprogram over many cycles (the box in
+  link:/pages/32_multicycle/[chapter 32]).
+
+That is why RISC was developed together with pipelining in the early 1980s (Berkeley RISC by David Patterson,
+Stanford MIPS by John Hennessy - the authors of our textbook). CISC did not disappear: modern x86 processors
+translate their complex instructions into simple, RISC-like micro-operations and pipeline those.
+====
 
 
 === Pipeline registers
@@ -134,16 +154,16 @@ Empty stage after reset ("bubble"): all control signals 0 => nothing happens.
 
 [source,verilog]
 ----
-include::./cpu_files/cpu.v[ ]
+include::./cpu_files/cpu.v[]
 ----
 
-- What changed compared to chapter 32: only cuts and registers, the components (ALU, register file, memories,
+- What changed compared to the single-cycle CPU of chapter 26: only cuts and registers, the components (ALU, register file, memories,
   control, imm_gen) are the same modules.
 - regfile.v (write-through), instr_mem.v (filled with nop so instructions fetched beyond a branch are harmless).
 
 [source,verilog]
 ----
-include::./cpu_files/cpu_tb.v[ ]
+include::./cpu_files/cpu_tb.v[]
 ----
 
 - Testbench cpu_tb.v: prints which instruction is in which stage - the pipeline diagram from above, produced by the simulation.
@@ -165,7 +185,7 @@ cycle   5   IF add  10   ID nop  0c   EX addi 08   MEM addi 04   WB addi 00
 
 [source,verilog]
 ----
-include::./cpu_files/hazard_tb.v[ ]
+include::./cpu_files/hazard_tb.v[]
 ----
 
 - hazard_tb.v runs the same counter program as cpu_tb.v, but without nops. 
@@ -176,14 +196,14 @@ include::./cpu_files/hazard_tb.v[ ]
 Two causes (terms only, the solutions follow in chapters 34 and 35):
 
 * DATA HAZARD: add x1, x1, x2 reads x2 before addi x2 has written it
-  (written in WB, read in ID - 3 cycles too early)
+  (written in WB, read in ID - one cycle too early; sw and bne read x1 even two cycles too early)
 
 * CONTROL HAZARD: the 3 instructions behind bne are executed even when the branch is taken
     (here: beq x0,x0,0 at 0x18 - the program jumps into its own end)
 
 * (STRUCTURAL HAZARD: avoided by design - two memories, separate adders)
 
-==== 
+====
 
 The workaround for now: the program keeps enough distance itself => program_nops.hex
 
@@ -193,11 +213,17 @@ The workaround for now: the program keeps enough distance itself => program_nops
 
 - gaps filled with nop (= addi x0, x0, 0)
 
-This is what early RISC processors (MIPS) left to the compiler.
+[source]
+----
+include::./cpu_files/program_nops.hex[]
+----
+
+Early MIPS processors left part of this to the compiler: the instruction after a branch was always executed
+(branch delay slot), and the compiler had to put something useful - or a nop - there.
 
 === Performance: was it worth it?
 
-Measured by cpu_tb.v: 33 useful instructions + 48 nops in 85 cycles
+Measured by cpu_tb.v: 33 useful instructions + 48 nops in 85 cycles +
 CPI (useful instructions) = 2.58, CPU time 85 × 200 ps = 17.0 ns
 
 Comparison (performance equation, chapter 31):
@@ -211,17 +237,19 @@ Comparison (performance equation, chapter 31):
 | ideal pipeline | 37 | 200 ps | 7.4 ns | 3.6
 |===
 
-More than half of all executed instructiions are nops => the gap between 17.0 ns and 7.4 ns
-is the motivation of upcoming chapters 34 and 35.
-Still ignored: register overhead per stage (clock-to-Q + setup, chapter 31) - it hurts more with moe stages. 
+More than half of all executed instructions are nops => the gap between 17.0 ns and 7.4 ns
+is the motivation for the upcoming chapters 34 and 35.
+Still ignored: register overhead per stage (clock-to-Q + setup, chapter 31) - it hurts more with more stages. 
 
 === Pipelines in real processors
 
-- Classic five-stage RISC pipeline: MIPS R2000 (1985), the model for this chapter and for most textbooks.
+- The classic five-stage pipeline goes back to the MIPS R2000 (1985). Our CPU uses the same five stages, but for RISC-V -
+  the textbook by Patterson & Hennessy did the same (why RISC suits pipelining: see the box in the section on the five stages).
 - Longer pipelines => shorter stages => higher clock - but more hazards and more register overhead.
-//   (TODO verify numbers before writing: e.g. Pentium 4 with around 20-31 stages, modern cores around 14-20.)
-- Small microcontrollers use short pipelines (e.g. ARM Cortex-M0: 3 stages)
-link:/pages/mcu_vs_cpu/[Microcontroller vs. microprocessor]
+  Example: Intel went from 10 stages (Pentium III) to 20 (Pentium 4, 2000) and 31 (Pentium 4 "Prescott", 2004),
+  then back to much shorter pipelines in the following Core processors - the clock gain no longer paid for the losses.
+- Small microcontrollers use short pipelines (e.g. ARM Cortex-M0: 3 stages,
+  see link:/pages/mcu_vs_cpu/[microcontroller vs. microprocessor]).
 
 
 === Try it yourself
