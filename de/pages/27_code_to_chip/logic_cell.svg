@@ -1,0 +1,63 @@
+<svg width="130.0" height="62.0" viewBox="0.0 0.0 130.0 62.0"
+     xmlns="http://www.w3.org/2000/svg" version="1.1" font-family="sans-serif">
+    <!-- one logic cell of the iCE40: 4-input LUT, carry logic, D flip-flop, output multiplexer -->
+    <defs>
+        <marker id="arrow" markerWidth="5" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L3,3z" fill="black" />
+        </marker>
+    </defs>
+    <!-- cell border -->
+    <rect x="14" y="4" width="98" height="52" rx="1.5" style="fill:none;stroke:#888;stroke-width:0.4px;stroke-dasharray:1.5,1;"/>
+    <text x="16" y="8.5" font-size="3" fill="#666">logic cell</text>
+
+    <!-- inputs -->
+    <g style="stroke:black;stroke-width:0.5px;">
+        <line x1="4" y1="16" x2="22" y2="16" marker-end="url(#arrow)"/>
+        <line x1="4" y1="21" x2="22" y2="21" marker-end="url(#arrow)"/>
+        <line x1="4" y1="26" x2="22" y2="26" marker-end="url(#arrow)"/>
+        <line x1="4" y1="31" x2="22" y2="31" marker-end="url(#arrow)"/>
+    </g>
+    <text x="1" y="15" font-size="2.8">I0</text>
+    <text x="1" y="20" font-size="2.8">I1</text>
+    <text x="1" y="25" font-size="2.8">I2</text>
+    <text x="1" y="30" font-size="2.8">I3</text>
+
+    <!-- LUT: 16 memory bits -->
+    <rect x="25" y="12" width="24" height="23" style="fill:#e8f0fb;stroke:black;stroke-width:0.5px;"/>
+    <text x="37" y="19" font-size="4" text-anchor="middle">LUT4</text>
+    <text x="37" y="23.5" font-size="2.6" text-anchor="middle">16 bits of</text>
+    <text x="37" y="27" font-size="2.6" text-anchor="middle">truth table</text>
+    <g style="fill:white;stroke:#1f5fa8;stroke-width:0.3px;"><rect x="27.5" y="29.6" width="1.9" height="1.9"/><rect x="29.9" y="29.6" width="1.9" height="1.9"/><rect x="32.3" y="29.6" width="1.9" height="1.9"/><rect x="34.7" y="29.6" width="1.9" height="1.9"/><rect x="37.1" y="29.6" width="1.9" height="1.9"/><rect x="39.5" y="29.6" width="1.9" height="1.9"/><rect x="41.9" y="29.6" width="1.9" height="1.9"/><rect x="44.3" y="29.6" width="1.9" height="1.9"/><rect x="27.5" y="31.9" width="1.9" height="1.9"/><rect x="29.9" y="31.9" width="1.9" height="1.9"/><rect x="32.3" y="31.9" width="1.9" height="1.9"/><rect x="34.7" y="31.9" width="1.9" height="1.9"/><rect x="37.1" y="31.9" width="1.9" height="1.9"/><rect x="39.5" y="31.9" width="1.9" height="1.9"/><rect x="41.9" y="31.9" width="1.9" height="1.9"/><rect x="44.3" y="31.9" width="1.9" height="1.9"/></g>
+
+    <!-- carry logic -->
+    <rect x="25" y="41" width="24" height="10" style="fill:white;stroke:black;stroke-width:0.5px;"/>
+    <text x="37" y="47.5" font-size="3" text-anchor="middle">carry logic</text>
+    <line x1="37" y1="60" x2="37" y2="54" style="stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="39" y="60" font-size="2.6">carry in</text>
+    <line x1="49" y1="46" x2="118" y2="46" style="stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="104" y="44.5" font-size="2.6">carry out</text>
+
+    <!-- LUT output -> flip-flop and bypass -->
+    <line x1="49" y1="23.5" x2="56" y2="23.5" style="stroke:black;stroke-width:0.5px;"/>
+    <circle cx="56" cy="23.5" r="0.6" fill="black"/>
+    <line x1="56" y1="23.5" x2="61" y2="23.5" style="stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="56,23.5 56,39 86,39 86,30.5 88,30.5" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+
+    <!-- D flip-flop -->
+    <rect x="64" y="15" width="6" height="17" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <polyline points="64,15 67,19 70,15 64,15" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <text x="60.5" y="36.5" font-size="2.6">D flip-flop</text>
+    <line x1="70" y1="23.5" x2="85" y2="23.5" style="stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+
+    <!-- output multiplexer -->
+    <polygon points="88,19 94,21.5 94,32 88,34.5" style="fill:white;stroke:black;stroke-width:0.5px;"/>
+    <text x="91" y="28" font-size="2.4" text-anchor="middle">mux</text>
+    <line x1="94" y1="26.75" x2="118" y2="26.75" style="stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="120" y="28" font-size="3">out</text>
+    <text x="96" y="22" font-size="2.4" fill="#555">stored or</text>
+    <text x="96" y="25" font-size="2.4" fill="#555">direct</text>
+
+    <!-- clock -->
+    <line x1="67" y1="9" x2="67" y2="15" style="stroke:black;stroke-width:0.5px;"/>
+    <text x="64.5" y="8" font-size="3">Clk</text>
+</svg>

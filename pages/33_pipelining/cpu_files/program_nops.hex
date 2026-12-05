@@ -1,0 +1,20 @@
+// The counter program from chapter 26, prepared for the pipeline WITHOUT hazard handling (chapter 33).
+// The pipeline itself does not notice dependencies, so the program has to keep enough distance:
+//   - a value written by one instruction can be read at the earliest 3 instructions later
+//     (the producer writes it in WB while the consumer reads it in ID, see regfile.v)
+//   - a branch is decided in the MEM stage: the 3 instructions after it are already in
+//     the pipeline and are always executed
+// Every gap is filled with "nop" = addi x0, x0, 0, which changes nothing.
+00000093  // 0x00:        addi x1, x0, 0      x1 = 0  (counter)
+00100113  // 0x04:        addi x2, x0, 1      x2 = 1  (step)
+00a00193  // 0x08:        addi x3, x0, 10     x3 = 10 (end value)
+00000013  // 0x0C:        nop                 add needs x2: only 2 instructions after 0x04
+002080b3  // 0x10: loop:  add  x1, x1, x2     x1 = x1 + x2
+00000013  // 0x14:        nop                 sw needs the new x1 ...
+00000013  // 0x18:        nop                 ... so 2 nops in between
+00102223  // 0x1C:        sw   x1, 4(x0)      memory[4] = x1
+fe3098e3  // 0x20:        bne  x1, x3, loop   offset -16
+00000013  // 0x24:        nop                 these 3 instructions are already in the pipeline
+00000013  // 0x28:        nop                 when bne is decided, so they must not
+00000013  // 0x2C:        nop                 do anything
+00000063  // 0x30: done:  beq  x0, x0, done   endless loop, offset 0
