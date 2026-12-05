@@ -1,0 +1,21 @@
+{{/* Site override of hugo-book's taxonomy list (sidebar on tag/category pages):
+     terms sorted by number of pages, most frequent first (ties alphabetically). */}}
+<nav>
+  <ul>
+  {{ range $name, $taxonomy := .Site.Taxonomies }}
+    {{ with $.Site.GetPage (printf "/%s" $name | urlize) }}
+    <li class="book-section-flat">
+      <a>{{ partial "docs/text/i18n" .Title }}</a>
+      <ul>
+      {{ range $taxonomy.ByCount }}
+        <li class="flex align-center">
+          <a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a>
+          <span>{{ .Count }}</span>
+        </li>
+      {{ end }}
+      </ul>
+    </li>
+    {{ end }}
+  {{ end }}
+  </ul>
+</nav>

@@ -4,6 +4,7 @@ date: 2024-01-20
 tags: ["LTB","duckburg"]
 draft: false
 type: blog
+bookPostThumbnail: title.jpg
 aliases: ["/posts/web/ltb162/"]
 ---
 
