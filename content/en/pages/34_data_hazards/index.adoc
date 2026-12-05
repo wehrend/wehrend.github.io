@@ -1,6 +1,6 @@
 ---
 title: "Data Hazards"
-date: 2026-12-04
+date: 2026-12-06
 weight: 340
 tags: ["RISC-V", "pipelining", "data hazard", "forwarding", "stall", "load-use"]
 category: "digital_logic_4"

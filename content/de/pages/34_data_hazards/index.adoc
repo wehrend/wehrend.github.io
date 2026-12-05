@@ -1,0 +1,351 @@
+---
+title: "Daten-Hazards"
+date: 2026-12-06
+weight: 340
+tags: ["RISC-V", "Pipelining", "Daten-Hazard", "Forwarding", "Stall", "Load-Use"]
+category: "digital_logik_4"
+link:
+description: "Ergebnisse sind früher fertig, als sie geschrieben werden: Forwarding, der Load-Use-Stall - und wie die Pipeline die meisten ihrer nops loswird."
+type: text
+bookHidden: true
+draft: true
+menu:
+  docs:
+    parent: "digital_logik_4"
+---
+
+{{< katex />}}
+
+== Daten-Hazards
+
+Rückblick auf Kapitel 33: Ohne nops rechnet die Pipeline falsch (siehe `hazard_tb.v`).
+Mit nops funktioniert sie, aber mehr als die Hälfte aller ausgeführten Befehle sind nops (85 Takte statt 37).
+
+In diesem Kapitel kümmert sich die Hardware selbst um Daten-Hazards - das Programm muss es nicht mehr tun.
+Zwei Techniken erledigen das: Forwarding (die meisten Fälle, ohne verlorenen Takt) und Anhalten (Stall, für den einen Fall, den Forwarding nicht lösen kann).
+Die nops hinter Sprüngen bleiben vorerst - sie sind das Thema von Kapitel 35.
+
+[TIP]
+====
+Alle Beispiele dieses Kapitels liegen im Ordner `34_data_hazards` unseres Repositorys link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-forwarding`, `01-load-use`.
+Wenn du es schon früher geklont hast, holt `git pull` die neueste Version.
+====
+
+=== Drei Arten von Hazards
+
+[NOTE]
+====
+Ein *Hazard* ist eine Situation, in der der nächste Befehl nicht wie geplant im nächsten Takt ausgeführt werden kann.
+Es gibt drei Arten:
+
+* *Struktureller Hazard*: Zwei Befehle brauchen im selben Takt dieselbe Hardware.
+  Beispiel: EIN Speicher für Befehle und Daten - IF und MEM würden sich in die Quere kommen. In der
+  Multi-Cycle-CPU aus Kapitel 32 war das kein Problem, in der Pipeline schon. Unser Entwurf vermeidet es: zwei Speicher, eigene Addierer.
+* *Daten-Hazard*: Ein Befehl braucht ein Ergebnis, das noch nicht geschrieben ist - dieses Kapitel.
+* *Steuer-Hazard*: Die Pipeline weiß noch nicht, welcher Befehl als nächster kommt - Kapitel 35.
+====
+
+=== Der Daten-Hazard im Detail
+
+Beispiel aus Kapitel 33: `add x1, x1, x2`, direkt gefolgt von `sw x1, 4(x0)`.
+`add` schreibt x1 in WB (Takt 5), aber `sw` liest x1 schon in ID (Takt 3) - zwei Takte zu früh.
+
+image:./files/dependency_arrows.svg[width=100%,alt="Pipeline-Diagramm mit Abhängigkeitspfeilen, ohne und mit Forwarding"]
+
+Wie die obere Hälfte des Bildes zeigt, zeigen die Pfeile rückwärts in der Zeit - ohne Hilfe unmöglich.
+
+Diese Art von Hazard heißt RAW (read after write, Lesen nach Schreiben). Sie ist die einzige Art von Daten-Hazard in unserer In-Order-Pipeline.
+
+Die entscheidende Beobachtung: Das Ergebnis von `add` entsteht nicht erst in WB - es ist schon am Ende von EX berechnet
+und steht im Register EX/MEM. `sw` braucht es erst zu Beginn seiner eigenen EX-Stufe, einen Takt später
+(untere Hälfte des Bildes).
+
+*Der Wert ist rechtzeitig da, er steht nur an der falschen Stelle.*
+
+=== Forwarding
+
+==== Die Idee
+
+Statt auf den Registersatz zu warten, nehmen wir den Wert direkt aus dem Pipeline-Register,
+in dem er schon steht, und führen ihn zur ALU. Das nennt man Forwarding (oder Bypassing).
+
+Es gibt zwei Stellen, an denen ein neuerer Wert stehen kann:
+
+* in EX/MEM - das Ergebnis des Befehls direkt davor
+* in MEM/WB - das Ergebnis des Befehls zwei davor oder ein geladener Wert
+
+Den dritten Fall (drei Befehle davor) erledigt schon das Durchreichen (write-through) im Registersatz (siehe Kapitel 33).
+
+Jeder ALU-Eingang bekommt also einen Multiplexer mit drei Eingängen: Registersatz (00), EX/MEM (10), MEM/WB (01).
+Irgendetwas muss in jedem Takt entscheiden, welcher Eingang der richtige ist: die *Forwarding-Unit*.
+
+==== Herleitung der Forwarding-Unit
+
+Wir bauen die Logik Schritt für Schritt aus Fragen auf - für ALU-Eingang A (rs1). Eingang B (rs2) funktioniert genauso.
+
+. Schreibt der Befehl in MEM überhaupt ein Register? => `EX/MEM.RegWrite` +
+  (`sw` und Sprünge tun das nicht - ihre „rd“-Bits bedeuten etwas anderes)
+. Ist dieses Register x0? => `EX/MEM.rd != 0` +
+  (x0 ist immer 0, auch wenn ein Befehl es „schreibt“ - einen Wert weiterzuleiten wäre falsch)
+. Ist es das Register, das der Befehl in EX liest? => `EX/MEM.rd == ID/EX.rs1`
+
+Lauten alle drei Antworten ja, haben wir einen „hit M“: Der aktuelle Wert von rs1 steht in EX/MEM.
+Dieselben drei Fragen für den Befehl in WB ergeben einen „hit W“.
+
+[start=4]
+. Was, wenn BEIDE zutreffen? Beispiel: `add x1, ...` ; `add x1, ...` ; `add x5, x1, x1` +
+  Beide älteren Befehle schreiben x1 - der neuere (in MEM) hat den aktuellen Wert => M vor W.
+
+Das Ergebnis als Pseudocode:
+
+----
+if   EX/MEM.RegWrite and EX/MEM.rd != 0 and EX/MEM.rd == ID/EX.rs1   => ForwardA = 10
+elif MEM/WB.RegWrite and MEM/WB.rd != 0 and MEM/WB.rd == ID/EX.rs1   => ForwardA = 01
+else                                                               => ForwardA = 00
+----
+
+Dasselbe als Schaltung - reine Kombinatorik, nur Vergleicher und UND-Gatter
+(link:/de/pages/00_combinatorial_logic/[kombinatorische Logik]); die Priorität funktioniert wie der
+link:/de/pages/06_priority_encoder_and-decoder/[Prioritätsencoder]:
+
+image:./files/forwarding_unit_de.svg[width=100%,alt="Das Innenleben der Forwarding-Unit: Vergleicher, UND-Gatter und Priorität"]
+
+Ein Rundgang durch das Bild:
+
+* oben: Fragen 1 und 2 (`mem_writes`, `wb_writes`)
+* Mitte: Frage 3 (die Vergleicher `=`)
+* `&`: alle drei Antworten sind ja (hit M / hit W)
+* rechts: Frage 4 (die Priorität)
+
+In Verilog wird der Pseudocode zu einem einzigen `always @(*)`-Block mit `if` / `else if` / `else` -
+die Reihenfolge der Zweige IST die Priorität:
+
+[source,verilog]
+----
+include::./files/forwarding_unit.v[]
+----
+
+==== Die Forwarding-Unit in der CPU
+
+image:./files/cpu_forwarding.svg[width=100%,alt="Die Forwarding-Unit und die beiden neuen Multiplexer in der Pipeline"]
+
+* Wo die Unit sitzt: in EX, unter der ALU. Ihre Eingänge kommen aus drei Pipeline-Registern:
+  rs1/rs2 aus ID/EX, rd und RegWrite aus EX/MEM und aus MEM/WB (orange, wie die rd-Leitung in Kapitel 33).
+* Ihre Ausgänge ForwardA/ForwardB steuern die beiden neuen Multiplexer vor der ALU.
+* Die grünen Pfade: Das ALU-Ergebnis in EX/MEM (M) und der Ausgang des WB-Multiplexers (W) gehen zurück zu den Multiplexern.
+* Neu in den Pipeline-Registern: ID/EX muss rs1 und rs2 mitführen, damit EX weiß, welche Register der Befehl liest.
+  rs2 nur bei Befehlen, die ihn wirklich lesen (R-Typ, `sw`, Sprünge) - bei `addi` und `lw` gehören diese Bits zur Konstante.
+* `sw` nicht vergessen: Auch die Daten zum Speichern müssen aus dem ForwardB-Multiplexer kommen, nicht direkt aus ID/EX
+  (`add x1 ...` gefolgt von `sw x1, 4(x0)` ist genau unser Zählprogramm).
+* Das Bild ist ein vereinfachter Ausschnitt (ID/EX bis WB); vergleiche es mit `cpu_pipelined.svg` aus Kapitel 33.
+
+Die Ausgabe der Testbench (`00-forwarding/cpu_tb.v`) zeigt alle Fälle in drei Takten:
+
+----
+cycle   6   ... EX add  0c ...   fwd A -- B  W     add x1,x1,x2 gets x2 from MEM/WB (addi x2 two before)
+cycle   7   ... EX sw   10 ...   fwd A -- B  M     sw gets x1 from EX/MEM (add directly before)
+cycle   8   ... EX bne  14 ...   fwd A  W B --     bne gets x1 from MEM/WB (add two before)
+----
+
+=== Die Grenze des Forwardings: der Load-Use-Hazard
+
+`lw x4, 4(x0)`, direkt gefolgt von `add x5, x3, x4`:
+Der geladene Wert steht erst am ENDE von MEM fest, aber `add` braucht ihn zu BEGINN seiner EX-Stufe - im selben Moment.
+Forwarding kann keinen Wert in die Vergangenheit schicken.
+
+image:./files/load_use_stall.svg[width=100%,alt="Load-Use-Hazard ohne und mit einem Stall-Takt"]
+
+Die Lösung: einen Takt lang anhalten (Stall, auch Interlock).
+
+* Die *Hazard Detection Unit* in ID prüft:
+  `ID/EX.MemRead and (ID/EX.rd == IF/ID.rs1 or ID/EX.rd == IF/ID.rs2)`
+* Wenn ja, behalten PC und IF/ID ihre Werte (Write-Enable = 0) - IF und ID wiederholen dieselben Befehle -
+  und ID/EX bekommt lauter Steuersignale 0: eine *Blase* (bubble, ein von der Hardware erzeugtes nop).
+* Einen Takt später kommt der Wert per Forwarding aus MEM/WB.
+
+Was passiert OHNE den Stall (`00-forwarding/load_tb.v`, schlägt absichtlich fehl)?
+Die Forwarding-Unit sieht „lw schreibt x4“ und leitet weiter, was in EX/MEM steht - bei einem Load ist das aber die ADRESSE, nicht die Daten.
+Ergebnis: memory[12] = 3 + 4 (die Adresse!) = 7 statt 8, memory[16] = 12 + 12 = 24 statt 16.
+
+Der Compiler kann helfen: Stellt er einen unabhängigen Befehl zwischen `lw` und seine Verwendung (Instruction Scheduling),
+verschwindet der Stall.
+
+// TODO kleines Beispiel mit zwei Loads (vor/nach dem Umsortieren)
+
+=== Verilog
+
+==== 00-forwarding: Was sich in cpu.v ändert
+
+Gegenüber der Pipeline aus Kapitel 33 ändert sich `cpu.v` nur an vier Stellen (im Code mit NEW markiert):
+
+[source,diff]
+----
+     reg [4:0]  id_ex_rd;
++    reg [4:0]  id_ex_rs1, id_ex_rs2;                            // NEW: for the forwarding unit
+ ...
+             id_ex_rd         <= if_id_inst[11:7];
++            id_ex_rs1        <= rs1;                         // NEW
++            id_ex_rs2        <= (!alu_src || mem_write) ? rs2 : 5'd0;
+ ...
++    // NEW: forwarding - where is the current value of rs1 and rs2?
++    wire [1:0] forward_a, forward_b;
++
++    forwarding_unit fwd (
++        .id_ex_rs1(id_ex_rs1), .id_ex_rs2(id_ex_rs2),
++        .ex_mem_reg_write(ex_mem_reg_write), .ex_mem_rd(ex_mem_rd),
++        .mem_wb_reg_write(mem_wb_reg_write), .mem_wb_rd(mem_wb_rd),
++        .forward_a(forward_a), .forward_b(forward_b)
++    );
++
++    // NEW: one 3-input multiplexer in front of each ALU input
++    wire [31:0] fwd_a = (forward_a == 2'b10) ? ex_mem_alu_result :   // from EX/MEM
++                        (forward_a == 2'b01) ? wb_data           :   // from MEM/WB
++                                               id_ex_rd1;            // from the register file
++    wire [31:0] fwd_b = (forward_b == 2'b10) ? ex_mem_alu_result :
++                        (forward_b == 2'b01) ? wb_data           :
++                                               id_ex_rd2;
++
+-    wire [31:0] alu_b = id_ex_alu_src ? id_ex_imm : id_ex_rd2;
++    wire [31:0] alu_b = id_ex_alu_src ? id_ex_imm : fwd_b;
+ ...
+-        .a(id_ex_rd1), .b(alu_b), .ctrl(alu_ctrl),
++        .a(fwd_a), .b(alu_b), .ctrl(alu_ctrl),
+ ...
+-            ex_mem_rd2           <= id_ex_rd2;      // the value sw stores
++            ex_mem_rd2           <= fwd_b;          // the value sw stores, forwarded as well
+----
+
+. ID/EX führt rs1 und rs2 mit - rs2 nur, wenn der Befehl ihn wirklich liest.
+. Die Forwarding-Unit wird in EX eingebunden.
+. Zwei Multiplexer wählen zwischen Registersatz, EX/MEM und MEM/WB. Der Multiplexer mit drei Eingängen
+  ist als Kette von `? :` geschrieben - genau wie die Multiplexer mit zwei Eingängen vorher.
+. Die ALU und die Speicherdaten von `sw` bekommen ihre Operanden aus diesen Multiplexern statt direkt aus ID/EX.
+
+.Das vollständige cpu.v
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_forwarding.v[]
+----
+====
+
+==== 00-forwarding: Programm und Testbench
+
+Das Programm ist das Zählprogramm OHNE die nops für Daten-Hazards - `add`, `sw` und `bne` folgen jetzt direkt aufeinander.
+Nur die 3 nops hinter `bne` bleiben, bis Kapitel 35.
+
+Die Testbench `cpu_tb.v` gibt das Pipeline-Diagramm und die Forwarding-Signale des Befehls in EX aus
+(`--` kein Forwarding, `M` aus EX/MEM, `W` aus MEM/WB) - die Takte 6–8 standen schon oben. Am Ende:
+
+----
+33 useful instructions + 27 nops in 64 cycles
+  CPI (useful instructions only) = 1.94
+  CPU time with 200 ps per cycle: 64 x 200 ps = 12.8 ns
+  for comparison: single-cycle 26.4 ns, multi-cycle 24.4 ns, pipeline with nops 17.0 ns,
+                  ideal pipeline 37 x 200 ps = 7.4 ns
+PASSED: counted to 10, 33 useful instructions in 64 cycles
+----
+
+==== 01-load-use: der Stall
+
+Der Load-Use-Stall bringt drei weitere Änderungen in `cpu.v` (im Code mit STALL markiert):
+
+[source,diff]
+----
++    // STALL: load-use hazard?
++    wire stall;
++
++    hazard_unit hz (
++        .id_ex_mem_read(id_ex_mem_read), .id_ex_rd(id_ex_rd),
++        .if_id_rs1(rs1), .if_id_rs2(uses_rs2 ? rs2 : 5'd0),
++        .stall(stall)
++    );
+ ...
+-        if (rst) pc <= 0;
+-        else     pc <= pc_next;
++        if (rst)         pc <= 0;
++        else if (!stall) pc <= pc_next;           // STALL: keep the PC
+ ...
+-        end else begin
++        end else if (!stall) begin               // STALL: keep the instruction in ID
+             if_id_pc   <= pc;
+             if_id_inst <= inst;
+ ...
+-        if (rst) begin
++        if (rst || stall) begin                  // STALL: a bubble instead of the instruction
+             {id_ex_reg_write, id_ex_mem_to_reg, id_ex_mem_read, id_ex_mem_write,
+              id_ex_branch, id_ex_alu_src, id_ex_alu_op} <= 0;
+----
+
+. Die Hazard-Unit sitzt in ID und erzeugt ein einziges Signal: `stall`.
+. `stall` hält den PC und IF/ID fest - IF und ID wiederholen ihre Befehle.
+. `stall` macht aus dem nächsten Eintrag in ID/EX eine Blase, und zwar im selben Zweig wie der Reset:
+  Eine Blase ist nichts anderes als „alle Steuersignale 0“.
+
+[source,verilog]
+----
+include::./files/hazard_unit.v[]
+----
+
+Die Testbench `load_tb.v` lässt `program_load.hex` laufen und markiert den Stall (`bub` = Blase):
+
+----
+cycle  7   IF add  18   ID lw   14   EX lw   10   MEM sw   0c   WB sw   08   fwd A -- B --
+cycle  8   IF sw   1c   ID add  18   EX lw   14   MEM lw   10   WB sw   0c   fwd A -- B --   STALL
+cycle  9   IF sw   1c   ID add  18   EX bub  00   MEM lw   14   WB lw   10   fwd A -- B --
+cycle 10   IF lw   20   ID sw   1c   EX add  18   MEM bub  00   WB lw   14   fwd A -- B  W
+...
+11 instructions + 2 stall cycles in 17 cycles
+  = 11 instructions + 4 cycles to fill the pipeline + 2 stalls
+  CPI = 1.55
+----
+
+In Takt 8 steht `add` in ID und braucht x4, das `lw` in EX gerade lädt: STALL.
+In Takt 9 wiederholen IF und ID `sw` und `add`, und eine Blase rückt nach EX - genau wie im Bild oben.
+In Takt 10 steht `add` in EX und bekommt x4 aus MEM/WB (`B W`).
+
+=== Performance: Hat es sich gelohnt?
+
+- Zählprogramm (gemessen mit 00-forwarding/cpu_tb.v):
+  3 + 10 × 3 Befehle + 9 × 3 nops hinter Sprüngen = 60 Befehle => 60 + 4 = 64 Takte, 64 × 200 ps = 12,8 ns
+
+[width="100%",options="header"]
+|===
+| CPU | Takte | CPU-Zeit | Speedup
+| Single-Cycle | 33 | 26,4 ns | 1,0
+| Multi-Cycle | 122 | 24,4 ns | 1,08
+| Pipeline mit nops (Kap. 33) | 85 | 17,0 ns | 1,55
+| Pipeline mit Forwarding | 64 | 12,8 ns | 2,06
+| ideale Pipeline | 37 | 7,4 ns | 3,6
+|===
+
+- Alle nops für Daten-Hazards sind weg; übrig bleiben die 27 nops hinter Sprüngen => Kapitel 35.
+- Load-Use-Programm (01-load-use/load_tb.v): 11 Befehle + 4 Takte zum Füllen + 2 Stalls = 17 Takte, CPI 1,55.
+- Der Preis: Die Forwarding-Multiplexer liegen auf dem kritischen Pfad von EX (Kapitel 31) -
+   in einem echten Entwurf wird T etwas länger. Forwarding lohnt sich trotzdem bei Weitem.
+
+=== Forwarding in echten Prozessoren
+
+- Jeder Prozessor mit Pipeline nutzt Forwarding - es ist nicht optional.
+- Geschichtlich: MIPS = „Microprocessor without Interlocked Pipeline Stages“ - die R2000 (MIPS I) hatte keinen Load-Use-Stall;
+  stattdessen durfte der Befehl nach einem Load dessen Ergebnis nicht verwenden (Load Delay Slot), der Compiler musste ihn füllen.
+  Ab MIPS II (zuerst umgesetzt in der R6000, 1989) gab es keinen Load Delay Slot mehr, und die Hardware hält selbst an;
+  die weit verbreitete R4000 (1991) arbeitet genauso.
+
+=== Probier es selbst
+
+- Vertausche die Priorität in der Forwarding-Unit (MEM/WB vor EX/MEM): Welches Programm aus drei Befehlen schlägt fehl?
+- Entferne das Forwarding für die Speicherdaten: Welcher Befehl des Zählprogramms speichert den falschen Wert?
+- Entferne das Durchreichen aus regfile.v: Braucht es einen dritten Forwarding-Pfad, oder funktioniert es trotzdem? Warum?
+- Schreibe ein kleines Programm mit zwei Loads und zwei Verwendungen; sortiere es so um, dass kein Stall übrig bleibt.
+- Sprünge vergleichen in EX: Bekommt bne seinen Operanden ebenfalls per Forwarding? Prüfe es in der Testbench.
+
+=== Zusammenfassung
+
+- Daten-Hazards (RAW): Ein Befehl braucht ein Ergebnis, das noch nicht im Registersatz steht.
+- Forwarding bringt das Ergebnis direkt aus EX/MEM oder MEM/WB zur ALU - ohne verlorenen Takt.
+- Load-Use: Der geladene Wert kommt sogar für Forwarding zu spät => ein Stall-Takt (Blase), erkannt in ID.
+- Das Programm braucht keine nops für Daten-Hazards mehr: 85 => 64 Takte für das Zählprogramm.
+- Ausblick: Kapitel 35 nimmt sich die nops hinter Sprüngen vor (Steuer-Hazards).
