@@ -232,15 +232,80 @@ include::./files/cpu_forwarding.v[]
 ====
 
 
-// - 00-forwarding: forwarding_unit.v (shown above), cpu.v changes (marked NEW in the code):
-//   rs1/rs2 in ID/EX, two 3-input multiplexers in front of the ALU, store data from the ForwardB multiplexer
-// - Program: the counter program WITHOUT the data-hazard nops (the 3 nops behind bne stay until chapter 35).
-// - Testbench: pipeline diagram plus the forwarding signals per cycle (A/B: -- none, M = EX/MEM, W = MEM/WB); PASSED at the end.
-//   (cycles 6-8 already discussed in the section on the forwarding unit in the CPU)
-// - 01-load-use: hazard_unit.v (new module), cpu.v: write enable for PC and IF/ID, bubble into ID/EX.
-//   Program with lw directly followed by a use (program_load.hex); testbench shows STALL and bubble ("bub") per cycle.
-//   Output: the stall in cycle 8 - IF and ID repeat sw and add, a bubble moves into EX.
-// - Show the diff to chapter 33 rather than the whole cpu.v again (only the changed parts).
+==== 00-forwarding: program and testbench
+
+The program is the counter program WITHOUT the data-hazard nops - `add`, `sw` and `bne` now follow each other directly.
+Only the 3 nops behind `bne` stay, until chapter 35.
+
+The testbench `cpu_tb.v` prints the pipeline diagram plus the forwarding signals of the instruction in EX
+(`--` no forwarding, `M` from EX/MEM, `W` from MEM/WB) - cycles 6-8 were shown above. At the end:
+
+----
+33 useful instructions + 27 nops in 64 cycles
+  CPI (useful instructions only) = 1.94
+  CPU time with 200 ps per cycle: 64 x 200 ps = 12.8 ns
+  for comparison: single-cycle 26.4 ns, multi-cycle 24.4 ns, pipeline with nops 17.0 ns,
+                  ideal pipeline 37 x 200 ps = 7.4 ns
+PASSED: counted to 10, 33 useful instructions in 64 cycles
+----
+
+==== 01-load-use: the stall
+
+The load-use stall adds three more changes to `cpu.v` (marked STALL in the code):
+
+[source,diff]
+----
++    // STALL: load-use hazard?
++    wire stall;
++
++    hazard_unit hz (
++        .id_ex_mem_read(id_ex_mem_read), .id_ex_rd(id_ex_rd),
++        .if_id_rs1(rs1), .if_id_rs2(uses_rs2 ? rs2 : 5'd0),
++        .stall(stall)
++    );
+ ...
+-        if (rst) pc <= 0;
+-        else     pc <= pc_next;
++        if (rst)         pc <= 0;
++        else if (!stall) pc <= pc_next;           // STALL: keep the PC
+ ...
+-        end else begin
++        end else if (!stall) begin               // STALL: keep the instruction in ID
+             if_id_pc   <= pc;
+             if_id_inst <= inst;
+ ...
+-        if (rst) begin
++        if (rst || stall) begin                  // STALL: a bubble instead of the instruction
+             {id_ex_reg_write, id_ex_mem_to_reg, id_ex_mem_read, id_ex_mem_write,
+              id_ex_branch, id_ex_alu_src, id_ex_alu_op} <= 0;
+----
+
+. The hazard unit sits in ID and produces one signal: `stall`.
+. `stall` holds the PC and IF/ID - IF and ID repeat their instructions.
+. `stall` turns the next ID/EX entry into a bubble, using the same branch as the reset:
+  a bubble is nothing else than "all control signals 0".
+
+[source,verilog]
+----
+include::./files/hazard_unit.v[]
+----
+
+The testbench `load_tb.v` runs `program_load.hex` and marks the stall (`bub` = bubble):
+
+----
+cycle  7   IF add  18   ID lw   14   EX lw   10   MEM sw   0c   WB sw   08   fwd A -- B --
+cycle  8   IF sw   1c   ID add  18   EX lw   14   MEM lw   10   WB sw   0c   fwd A -- B --   STALL
+cycle  9   IF sw   1c   ID add  18   EX bub  00   MEM lw   14   WB lw   10   fwd A -- B --
+cycle 10   IF lw   20   ID sw   1c   EX add  18   MEM bub  00   WB lw   14   fwd A -- B  W
+...
+11 instructions + 2 stall cycles in 17 cycles
+  = 11 instructions + 4 cycles to fill the pipeline + 2 stalls
+  CPI = 1.55
+----
+
+In cycle 8, `add` is in ID and needs x4, which `lw` in EX is just loading: STALL.
+In cycle 9, IF and ID repeat `sw` and `add`, and a bubble moves into EX - exactly the figure above.
+In cycle 10, `add` is in EX and gets x4 from MEM/WB (`B W`).
 
 === Performance: was it worth it?
 
@@ -249,7 +314,7 @@ include::./files/cpu_forwarding.v[]
 - Counter program (measured with 00-forwarding/cpu_tb.v):
   3 + 10 × 3 instructions + 9 × 3 branch nops = 60 instructions => 60 + 4 = 64 cycles, 64 × 200 ps = 12.8 ns
 
-[width="100%"]
+[width="100%",options="header"]
 |===
 | CPU | cycles | CPU time | speedup
 | single-cycle | 33 | 26.4 ns | 1.0
@@ -269,10 +334,10 @@ include::./files/cpu_forwarding.v[]
 
 
 - Every pipelined processor forwards - it is not optional.
-- Historical: MIPS = "Microprocessor without Interlocked Pipeline Stages" - the R2000 had no load-use stall;
+- Historical: MIPS = "Microprocessor without Interlocked Pipeline Stages" - the R2000 (MIPS I) had no load-use stall;
   instead the instruction after a load could not use its result (load delay slot), the compiler had to fill it.
-  Later MIPS processors added the interlock in hardware.
-- (TODO verify before writing: exact MIPS model that introduced load interlocks.)
+  From MIPS II on (first implemented in the R6000, 1989) the load delay slot was gone and the hardware stalls by itself;
+  the widespread R4000 (1991) works the same way.
 
 === Try it yourself
 
