@@ -108,7 +108,11 @@ Dasselbe als Schaltung - reine Kombinatorik, nur Vergleicher und UND-Gatter
 (link:/de/pages/00_combinatorial_logic/[kombinatorische Logik]); die Priorität funktioniert wie der
 link:/de/pages/06_priority_encoder_and-decoder/[Prioritätsencoder]:
 
+<<<<<<< HEAD
 image:./files/forwarding_unit.svg[width=100%,alt="Das Innenleben der Forwarding-Unit: Vergleicher, UND-Gatter und Priorität"]
+=======
+image:./files/forwarding_unit_de.svg[width=100%,alt="Das Innenleben der Forwarding-Unit: Vergleicher, UND-Gatter und Priorität"]
+>>>>>>> b5a349eb (write chapter 34_data_hazards (en + de))
 
 Ein Rundgang durch das Bild:
 
