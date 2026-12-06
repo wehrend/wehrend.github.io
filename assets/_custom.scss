@@ -509,3 +509,27 @@ td.code pre {
   display: inline;
 }
 
+/* ---------- Tag-Cloud (/tags/) ---------- */
+.markdown ul.tag-cloud {
+  list-style: none;
+  padding: 0;
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.2rem;
+  line-height: 1.3;
+
+  li { margin: 0; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+}
+.tag-cloud-1 { font-size: 0.85rem; opacity: 0.8; }
+.tag-cloud-2 { font-size: 1rem; }
+.tag-cloud-3 { font-size: 1.2rem; }
+.tag-cloud-4 { font-size: 1.45rem; }
+.tag-cloud-5 { font-size: 1.75rem; }
+.tag-cloud-6 { font-size: 2.1rem; font-weight: 600; }
+.tag-cloud-intro { opacity: 0.75; }
+.tag-cloud-back { margin-bottom: 1.5rem; }

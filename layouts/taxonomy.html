@@ -1,0 +1,28 @@
+{{/* Übersichtsseite einer Taxonomie (/tags/, /de/tags/): Tag-Cloud.
+     Schriftgröße wächst mit der Anzahl der Artikel, sortiert alphabetisch. */}}
+{{ define "main" }}
+<article class="markdown book-article">
+  <h1>{{ partial "docs/text/i18n" .Title }}</h1>
+  {{ $terms := .Data.Terms.Alphabetical }}
+  {{ $max := 1 }}
+  {{ range $terms }}{{ if gt .Count $max }}{{ $max = .Count }}{{ end }}{{ end }}
+  {{ $de := eq .Site.Language.Lang "de" }}
+  <p class="tag-cloud-intro">
+    {{ if $de }}{{ len $terms }} Themen – je größer, desto mehr Artikel.{{ else }}{{ len $terms }} topics – the larger, the more articles.{{ end }}
+  </p>
+  <ul class="tag-cloud">
+    {{ range $terms }}
+      {{/* Stufe 1–6 nach Anzahl, logarithmisch, damit wenige große Tags die Cloud nicht dominieren */}}
+      {{ $step := 1 }}
+      {{ if gt $max 1 }}
+        {{ $step = add 1 (math.Round (mul 5 (div (math.Log .Count) (math.Log $max)))) }}
+      {{ end }}
+      <li class="tag-cloud-{{ $step }}">
+        <a href="{{ .Page.RelPermalink }}" title="{{ .Count }} {{ if $de }}Artikel{{ else }}{{ cond (eq .Count 1) "article" "articles" }}{{ end }}">{{ .Page.Title }}</a>
+      </li>
+    {{ end }}
+  </ul>
+</article>
+{{ end }}
+
+{{ define "toc-container" }}{{ end }}
