@@ -202,8 +202,8 @@ Also: MIPS (million instructions per second) as a measure is problematic - it ig
 | shorter clock, several steps  | T down, CPI up | 32 multi-cycle 
 | steps overlap (assembly line) | T down, CPI ~1 | 33 pipelining 
 | resolve conflicts in the pipeline | CPI closer to 1 | 34 data hazards, 35 control hazards 
-| execute out of order          | CPI below the in-order limit | 36 Tomasulo 
-| execute before it is certain  | CPI | 37 speculation 
+| keep instructions and data close (caches) | CPI (fewer memory stalls) | 36 caching 
+| execute out of order, speculation | CPI below the in-order limit | part 5 (outlook in 37) 
 | faster technology / shorter critical path | T | (chapter 27: routing vs. logic) 
 | better compiler, more powerful instructions | IC | (outside this course) 
 |===

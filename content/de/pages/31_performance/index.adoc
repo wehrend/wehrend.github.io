@@ -199,8 +199,8 @@ Auch MIPS (Millionen Befehle pro Sekunde) ist als Maß problematisch - es lässt
 | kürzerer Takt, mehrere Schritte | T sinkt, CPI steigt | 32 Multi-Cycle
 | Schritte überlappen (Fließband) | T sinkt, CPI ~1 | 33 Pipelining
 | Konflikte in der Pipeline auflösen | CPI näher an 1 | 34 Datenhazards, 35 Steuerhazards
-| außer der Reihe ausführen | CPI unter der In-Order-Grenze | 36 Tomasulo
-| ausführen, bevor es sicher ist | CPI | 37 Spekulation
+| Befehle und Daten nahe halten (Caches) | CPI (weniger Wartetakte auf den Speicher) | 36 Caching
+| außer der Reihe ausführen, Spekulation | CPI unter der In-Order-Grenze | Teil 5 (Ausblick in 37)
 | schnellere Technologie / kürzerer kritischer Pfad | T | (Kapitel 27: Verdrahtung vs. Logik)
 | besserer Compiler, mächtigere Befehle | IC | (nicht Teil dieses Kurses)
 |===

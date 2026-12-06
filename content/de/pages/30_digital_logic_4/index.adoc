@@ -4,7 +4,7 @@ date: 2026-11-26
 tags: ['draft']
 category: "digital_logik_4"
 link:
-description: "Performance, Multi-Cycle-CPU, Pipelining, Hazards und Out-of-Order-Ausführung - wie moderne CPUs mehr Befehle pro Sekunde schaffen."
+description: "Performance, Multi-Cycle-CPU, Pipelining, Hazards und Caches - wie moderne CPUs mehr Befehle pro Sekunde schaffen."
 bookHidden: true
 overview: true
 icon: "svg/pipeline.svg"
@@ -25,11 +25,11 @@ planned:
     title: "Steuerhazards"
     summary: "Sprünge in der Pipeline: Flush, frühere Entscheidung und Sprungvorhersage."
   - slug: "36_caching"
-    title: "Beschleunige die CPU: Caches an caching"
-    summary: "Halte Befehle nahe der CPU"
+    title: "Die CPU beschleunigen: Caches und Caching"
+    summary: "Befehle und Daten nahe an der CPU halten: Lokalität, Aufbau eines Caches und die Speicherhierarchie."
   - slug: "37_outlook"
     title: "Rückblick und Ausblick zu Teil 5"
-    summary: "Benennen der unterschiedlichen Technologien für Teil 5"
+    summary: "Rückblick auf die Teile 1 bis 4 und Ausblick auf die Techniken von Teil 5, etwa Out-of-Order-Ausführung und Spekulation."
 ---
 
 == Wie funktioniert eine CPU 4 - Inhaltsverzeichnis
@@ -39,4 +39,4 @@ und der langsamste Befehl bestimmt, wie lang dieser Takt ist. Die meisten Teile 
 
 In Teil 4 sehen wir uns an, wie echte Prozessoren schneller werden: Zuerst lernen wir, Performance zu messen,
 dann lassen wir jeden Befehl nur so viele Takte brauchen, wie er wirklich braucht (Multi-Cycle), teilen die CPU in Stufen auf, die gleichzeitig arbeiten (Pipelining) und lösen die Probleme, die dabei entstehen (Hazards).
-Zum Schluss sehen wir, wie Prozessoren Befehle außer der Reihe ausführen - und sogar, bevor feststeht, ob sie überhaupt gebraucht werden.
+Zum Schluss sehen wir, wie Caches Befehle und Daten nahe an der CPU halten, damit die Pipeline nicht auf den langsamen Arbeitsspeicher warten muss, und blicken auf Teil 5 voraus.
