@@ -27,12 +27,12 @@ planned:
   - slug: "35_control_hazards"
     title: "Control Hazards"
     summary: "Branches in the pipeline: flushing, deciding earlier and predicting branches."
-  - slug: "36_tomasulo"
-    title: "Out-of-Order Execution and Tomasulo"
-    summary: "Executing instructions out of order: register renaming, reservation stations and the common data bus."
-  - slug: "37_speculation"
-    title: "Speculation and the Reorder Buffer"
-    summary: "Executing before it is certain: the reorder buffer, precise exceptions and a look at superscalar CPUs."
+  - slug: "36_caching"
+    title: "Accelerate the CPU: Caches an caching"
+    summary: "Hold instructions near to the CPU"
+  - slug: "37_outlook"
+    title: "Recap and Outlook to the next part 5"
+    summary: "Mentioning the different technologies for the next part"
 ---
 
 == How does a CPU work 4 - Table of contents

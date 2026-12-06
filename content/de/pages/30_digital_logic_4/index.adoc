@@ -24,12 +24,12 @@ planned:
   - slug: "35_control_hazards"
     title: "Steuerhazards"
     summary: "Sprünge in der Pipeline: Flush, frühere Entscheidung und Sprungvorhersage."
-  - slug: "36_tomasulo"
-    title: "Out-of-Order-Ausführung und Tomasulo"
-    summary: "Befehle außer der Reihe ausführen: Register-Renaming, Reservation Stations und der Common Data Bus."
-  - slug: "37_speculation"
-    title: "Spekulation und Reorder Buffer"
-    summary: "Ausführen, bevor es sicher ist: der Reorder Buffer, präzise Exceptions und ein Blick auf superskalare CPUs."
+  - slug: "36_caching"
+    title: "Beschleunige die CPU: Caches an caching"
+    summary: "Halte Befehle nahe der CPU"
+  - slug: "37_outlook"
+    title: "Rückblick und Ausblick zu Teil 5"
+    summary: "Benennen der unterschiedlichen Technologien für Teil 5"
 ---
 
 == Wie funktioniert eine CPU 4 - Inhaltsverzeichnis
