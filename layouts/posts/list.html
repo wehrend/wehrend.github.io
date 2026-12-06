@@ -1,0 +1,42 @@
+{{/* Site override of hugo-book's posts/list.html: summary via docs/summary (fixes relative image paths), no images in the summary, resized thumbnail. */}}
+{{ define "main" }}
+  {{ range sort .Paginator.Pages }}
+  <article class="book-post markdown">
+    <h2>
+      <a href="{{ .RelPermalink }}">{{ partial "docs/title" . }}</a>
+    </h2>
+    <div class="book-post-container flex gap">
+      <div>
+        {{ partial "docs/post-meta" . }}
+        <div class="book-post-content markdown-inner">
+          {{- /* Bilder und Überschriften aus der Summary entfernen: In der Übersicht zeigt das Vorschaubild rechts (bookPostThumbnail). */ -}}
+          {{- partial "docs/summary" . | replaceRE `(?s)<div class="imageblock[^"]*">\s*<div class="content">.*?</div>\s*</div>` "" | replaceRE `<img[^>]*>` "" | replaceRE `(?s)<h[1-6][^>]*>.*?</h[1-6]>` "" | safeHTML | truncate 256 -}}
+        </div>
+      </div>
+      {{- $thumbnail := default "thumbnail.*" .Params.BookPostThumbnail -}}
+      {{- with or (.Resources.GetMatch $thumbnail) (resources.GetMatch $thumbnail) -}}
+      <div class="book-post-thumbnail">
+        {{- /* Große Fotos für die Vorschau verkleinern (Original z. B. 3000x4000, 5 MB). */ -}}
+        {{- $thumb := . -}}
+        {{- if and (eq .ResourceType "image") (ne .MediaType.SubType "svg") -}}{{- $thumb = .Fill "480x360 top" -}}{{- end -}}
+        <img src="{{ $thumb.RelPermalink }}" alt="{{ partial "docs/text/i18n" "Thumbnail" }}" />
+      </div>
+      {{- end -}}
+    </div>
+  </article>
+  {{ end }}
+{{ end }}
+
+{{ define "toc-container" }}
+<aside class="book-toc">
+  <div class="book-toc-content">
+    {{ template "toc" . }}
+  </div>
+</aside>
+{{ end }}
+
+{{ define "toc" }}{{ end }}
+
+{{ define "footer" }}
+  {{ partial "docs/pagination.html" . }}
+{{ end }}

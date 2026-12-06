@@ -4,6 +4,7 @@ date: 2024-01-20
 tags: ["LTB","duckburg"]
 draft: false
 type: blog
+bookPostThumbnail: title.jpg
 ---
 
 It is about time, to share another favorite of mine with you, and this is duckburg and the duck universe.

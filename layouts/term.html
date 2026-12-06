@@ -1,0 +1,22 @@
+{{/* Site override of hugo-book's term.html: summary via docs/summary (fixes relative image paths), no taxonomy sidebar, link to the tag cloud. */}}
+{{ define "main" }}
+  {{ with .Parent }}
+  <p class="tag-cloud-back"><a href="{{ .RelPermalink }}">← {{ if eq $.Site.Language.Lang "de" }}Alle Tags{{ else }}All tags{{ end }}</a></p>
+  {{ end }}
+  {{ range sort .Paginator.Pages }}
+  <article class="markdown book-post">
+    <h2>
+      <a href="{{ .RelPermalink }}">{{ partial "docs/title" . }}</a>
+    </h2>
+    {{ partial "docs/post-meta" . }}
+    <div class="book-post-content">
+      {{- partial "docs/summary" . -}}
+    </div>
+  </article>
+  {{ end }}
+
+  {{ partial "pagination.html" . }}
+{{ end }}
+
+{{/* Keine Tag-Liste in der Seitenleiste; stattdessen ein Link auf die Tag-Cloud. */}}
+{{ define "toc-container" }}{{ end }}

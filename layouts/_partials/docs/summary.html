@@ -1,0 +1,13 @@
+{{/*
+  Summary eines Artikels für Listen (Tag-Seiten, Post-Übersichten).
+  Die Summary enthält das HTML vom Anfang des Artikels, inklusive Bildern und Links
+  mit relativen Pfaden wie "./op-amp.svg". Auf einer Listenseite (/tags/analog/)
+  zeigen die ins Leere. Deshalb werden relative src/href-Pfade und Sprungmarken
+  auf den Permalink des Artikels umgeschrieben. Absolute Pfade (/…), externe Links
+  (http:, mailto:, data:) bleiben unverändert.
+*/}}
+{{- $base := .RelPermalink -}}
+{{- $s := string .Summary -}}
+{{- $s = replaceRE `(src|href)="([^"/#][^":]*)"` (printf `$1="%s$2"` $base) $s -}}
+{{- $s = replaceRE `href="#` (printf `href="%s#` $base) $s -}}
+{{- $s | safeHTML -}}
