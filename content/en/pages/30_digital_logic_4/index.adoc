@@ -5,7 +5,7 @@ tags: ['draft']
 category: "digital_logic_4"
 type: 'docs'
 link:
-description: "Performance, multi-cycle CPU, pipelining, hazards and out-of-order execution - how modern CPUs execute more instructions per second."
+description: "Performance, multi-cycle CPU, pipelining, hazards and caches - how modern CPUs execute more instructions per second."
 identifier: digital_logic_4
 weight: 40
 bookHidden: true
@@ -28,11 +28,11 @@ planned:
     title: "Control Hazards"
     summary: "Branches in the pipeline: flushing, deciding earlier and predicting branches."
   - slug: "36_caching"
-    title: "Accelerate the CPU: Caches an caching"
-    summary: "Hold instructions near to the CPU"
+    title: "Accelerate the CPU: Caches and caching"
+    summary: "Keeping instructions and data close to the CPU: locality, cache organisation and the memory hierarchy."
   - slug: "37_outlook"
     title: "Recap and Outlook to the next part 5"
-    summary: "Mentioning the different technologies for the next part"
+    summary: "Looking back at parts 1 to 4 and ahead to the techniques of part 5, such as out-of-order execution and speculation."
 ---
 
 == How does a CPU work 4 - Table of contents
@@ -42,4 +42,4 @@ and the slowest instruction decides how long that is. Most parts of the CPU are 
 
 In part 4 we look at how real processors get faster: first we learn how to measure performance,
 then we let every instruction take only as many clock cycles as it needs (multi-cycle), split the CPU into stages that work at the same time (pipelining) and solve the problems this creates (hazards).
-Finally we see how processors execute instructions out of order and even before they know whether they are needed.
+Finally we see how caches keep instructions and data close to the CPU, so that the pipeline does not have to wait for the slow main memory, and look ahead to part 5.
