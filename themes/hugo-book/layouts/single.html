@@ -42,10 +42,8 @@
     {{- $cards = sort $cards "key" "asc" -}}
   {{- end -}}
 
-  {{/* Content-Anzeige: Fallback auf Text, wenn es keine Karten gibt */}}
-  {{ if or (not .Params.overview) (eq (len $cards) 0) }}
+  {{/* Content-Anzeige: immer. Auf Übersichtsseiten steht der Text (Einleitung) über den Karten. */}}
   <div class="page-content">{{- .Content -}}</div>
-  {{ end }}
 
   {{/* Die Kurs-Liste (Cards) */}}
   {{ if and .Params.overview (gt (len $cards) 0) }}
