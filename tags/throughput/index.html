@@ -1,0 +1,824 @@
+<!doctype html><html lang=en-us dir=ltr><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content><meta name=theme-color media="(prefers-color-scheme: light)" content="#ffffff"><meta name=theme-color media="(prefers-color-scheme: dark)" content="#343a40"><meta name=color-scheme content="light dark"><meta property="og:url" content="https://wehrend.github.io/tags/throughput/"><meta property="og:site_name" content="Bits & pieces - Sven Wehrend"><meta property="og:title" content="Throughput"><meta property="og:locale" content="en_us"><meta property="og:type" content="website"><meta itemprop=name content="Throughput"><meta itemprop=datePublished content="2026-12-03T00:00:00+01:00"><meta itemprop=dateModified content="2026-12-03T00:00:00+01:00"><title>Throughput | Bits & pieces - Sven Wehrend</title><link rel=icon href=/svg/cpu.svg><link rel=manifest href=/manifest.json><link rel=canonical href=https://wehrend.github.io/tags/throughput/><link rel=stylesheet href=/book.min.38699337623e3117a734388c9c43f649750b7a604092bde2a4ded9b66af61607.css integrity="sha256-OGmTN2I+MRenNDiMnEP2SXULemBAkr3ipN7Ztmr2Fgc=" crossorigin=anonymous><script defer src=/fuse.min.js></script><script defer src=/en.search.min.26cf304b999fe81f94354a8e54862bb3ab60f68abadd43d4fc1a7a8440bc211c.js integrity="sha256-Js8wS5mf6B+UNUqOVIYrs6tg9oq63UPU/Bp6hEC8IRw=" crossorigin=anonymous></script><link rel=alternate type=application/rss+xml href=https://wehrend.github.io/tags/throughput/index.xml title="Bits & pieces - Sven Wehrend"><script>(function(){try{var e=localStorage.getItem("theme");(e==="light"||e==="dark")&&document.documentElement.setAttribute("data-theme",e)}catch{}})()</script></head><body dir=ltr class="book-kind-term book-type-tags"><input type=checkbox class="hidden toggle" id=menu-control>
+<input type=checkbox class="hidden toggle" id=toc-control><main class="container flex"><aside class=book-menu><div class=book-menu-content><nav><h2 class=book-brand><a class="flex align-center" href=/><span>Bits & pieces - Sven Wehrend</span></a></h2><div class="book-search hidden"><input id=book-search-input type=text placeholder=Search aria-label=Search maxlength=64 data-hotkeys=s/><div class="book-search-spinner hidden"></div><ul id=book-search-results></ul></div><script>document.querySelector(".book-search").classList.remove("hidden")</script><ul class=book-languages><li><input type=checkbox id=languages class=toggle>
+<label for=languages class=flex><a role=button><img src=/icons/translate.svg class=book-icon alt=Languages>
+English
+</a><img src=/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><a href=/de/ class="flex flex-auto" hreflang=de>Deutsch</a></li></ul></li></ul><div class=book-theme-toggle><button type=button id=theme-toggle title="Change colour scheme" data-label-auto=Auto data-label-light=Light data-label-dark=Dark>
+<svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>
+<svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+<svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5.0 019.5 4 8.5 8.5.0 1020 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+<span class=theme-label>Auto</span></button></div><script>(function(){var t,n,e=document.getElementById("theme-toggle");if(!e)return;t=document.documentElement,n=["auto","light","dark"];function s(){return t.getAttribute("data-theme")||"auto"}function o(){var t=s();e.querySelector(".theme-label").textContent=e.getAttribute("data-label-"+t),e.setAttribute("aria-label",e.title+": "+e.getAttribute("data-label-"+t))}e.addEventListener("click",function(){var e=n[(n.indexOf(s())+1)%n.length];e==="auto"?t.removeAttribute("data-theme"):t.setAttribute("data-theme",e);try{e==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",e)}catch{}o()}),o()})()</script><ul><li><a href=/sitemap/>Sitemap (EN)</a></li><li><a href=/about/>About</a></li><li><a href=/til/>Today I Learned</a></li><li><a href=/downloads>Download Archive</a></li></ul><ul></ul><ul><li><a href=/impressum/>Legal notice (Impressum)</a></li><li><a href=/privacy/>Privacy policy</a></li></ul></nav><script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script></div></aside><div class=book-page><header class="book-header hidden"><div class="flex align-center justify-between"><label for=menu-control><img src=/icons/menu.svg class=book-icon alt=Menu></label><h3>Throughput</h3><label for=toc-control></label></div></header><p class=tag-cloud-back><a href=/tags/>← All tags</a></p><article class="markdown book-post"><h2><a href=/pages/33_pipelining/>Pipelining</a></h2><div class="flex align-center text-small book-post-date"><img src=/icons/calendar.svg class=book-icon alt=Calendar>
+<span>December 3, 2026</span></div><div class=text-small><a href=/tags/risc-v/>RISC-V</a>,
+<a href=/tags/pipelining/>Pipelining</a>,
+<a href=/tags/pipeline-register/>Pipeline Register</a>,
+<a href=/tags/throughput/>Throughput</a>,
+<a href=/tags/latency/>Latency</a>,
+<a href=/tags/cpi/>CPI</a></div><div class=book-post-content><div class=paragraph><link rel=stylesheet href=/katex/katex.min.css><script defer src=/katex/katex.min.js></script><script defer src=/katex/auto-render.min.js onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:!0},{left:"\\(",right:"\\)",display:!1},{left:"\\[",right:"\\]",display:!0},{left:"\\$",right:"\\$",display:!1}]})'></script></div><div class=sect1><h2 id=_pipelining>Pipelining</h2><div class=sectionbody><div class=paragraph><p>Recap of chapter 32: The multi-cycle CPU splits an instruction into steps,
+but in every cycle most parts are idle (during EX the instruction memory
+does nothing, during MEM the ALU does nothing …​).
+Idea: let every part work on a different instruction at the same time - like an assembly line,
+or like the classic laundry example: washer, dryer, folding - the next load goes into the washer
+as soon as the first one moves to the dryer.
+Goal of this chapter: the five-stage pipeline in Verilog, and the first look at what goes wrong.</p></div><div class="admonitionblock tip"><table><tbody><tr><td class=icon><div class=title>Tip</div></td><td class=content><div class=paragraph><p>All examples of this chapter are in the folder <code>33_pipelining</code> of our repository <a href=https://github.com/wehrend/hdl-training>hdl-training</a>:
+<code>00-cpu</code>.
+If you cloned it earlier, <code>git pull</code> fetches the latest version.</p></div></td></tr></tbody></table></div><div class=paragraph><p><span class=image><img src=/pages/33_pipelining/./cpu_pipelined.svg alt="The pipelined CPU" width=100%></span></p></div><div class=sect2><h3 id=_the_assembly_line_idea>The assembly line idea</h3><div class="admonitionblock note"><table><tbody><tr><td class=icon><div class=title>Note</div></td><td class=content><div class=paragraph><p>We discuss different terms for performance here: latency, throughput</p></div><div class=ulist><ul><li><p>latency: how long ONE instruction takes from fetch to write back</p></li><li><p>throughput: how many instructions finish per unit of time</p></li><li><p>pipelining does NOT make a single instruction faster - it makes MORE instructions finish</p></li></ul></div></td></tr></tbody></table></div><div class=paragraph><p><span class=image><img src=/pages/33_pipelining/./pipeline_diagram.svg alt="Pipeline diagram: instructions as rows, clock cycles as columns" width=100%></span></p></div><div class=paragraph><p>Counting: k stages, n instructions, no stalls:</p></div>\[ \text{cycles} = k + (n - 1) \]<div class=paragraph><p>The first instruction needs k cycles to "fill" the pipeline, after that one instruction finishes per cycle.</p></div><div class=paragraph><p>Counter program: 5 + (33 - 1) = 37 cycles (the preview number from chapter 31).</p></div><div class=ulist><ul><li><p>For large n, the CPI approaches 1 - with the short 200 ps clock of the multi-cycle CPU.</p></li></ul></div></div><div class=sect2><h3 id=_the_five_stages>The five stages</h3><div class=ulist><ul><li><p>The five stages are the same steps as in the multi-cycle CPU (chapter 32) - but now each one is a separate piece of hardware:
+IF (instruction fetch: instruction memory, PC + 4) | ID (instruction decode: decoder, register file, immediate)
+| EX (execute: ALU, branch target) | MEM (memory access: data memory, branch decision) | WB (write back: write register)</p></li><li><p>Every instruction runs through all five stages, even if it does nothing in one of them (add in MEM, sw in WB).
+Reason: two instructions must never want the same stage in the same cycle.
+⇒ latency per instruction is now 5 × 200 ps = 1000 ps, even for add (single-cycle: 800 ps for every instruction).</p></li><li><p>The clock is set by the slowest stage (200 ps) - stages should be balanced.
+ID and WB only need 100 ps (same loss as in chapter 32).</p></li><li><p>Why no hardware can be shared any more (contrast to chapter 32):</p><div class=ulist><ul><li><p>the ALU is busy with EX of one instruction while IF of another needs PC + 4 ⇒ separate adder</p></li><li><p>instruction and data memory are needed in the same cycle (IF and MEM) ⇒ two memories</p></li><li><p>sharing would create a STRUCTURAL HAZARD (term, explained properly in chapter 34)</p></li></ul></div></li></ul></div><div class="admonitionblock note"><table><tbody><tr><td class=icon><div class=title>Note</div></td><td class=content><div class=paragraph><p><strong>RISC vs. CISC - why pipelining fits RISC so well</strong></p></div><div class=paragraph><p>In <a href=/pages/15_risc_v/>chapter 15</a> we divided instruction sets into RISC (reduced instruction set computer,
+e.g. RISC-V, ARM, MIPS) and CISC (complex instruction set computer, e.g. x86). Now we can see why the
+difference matters so much:</p></div><div class=ulist><ul><li><p><strong>Same length for every instruction</strong> (32 bits for RISC-V): IF always fetches exactly one word, and ID knows
+where the register numbers are before it knows what the instruction does. x86 instructions are 1 to 15 bytes
+long - the processor has to decode an instruction before it even knows where the next one starts.</p></li><li><p><strong>Load/store architecture</strong>: only <code>lw</code> and <code>sw</code> access memory, so every instruction needs memory at most once,
+in its MEM stage. A CISC instruction like <code>add [address], eax</code> reads memory, adds and writes memory again -
+it does not fit into one pass through five stages.</p></li><li><p><strong>Simple, regular instructions</strong>: every instruction passes through the same stages in the same order.
+Complex CISC instructions were executed by a microprogram over many cycles (the box in
+<a href=/pages/32_multicycle/>chapter 32</a>).</p></li></ul></div><div class=paragraph><p>That is why RISC was developed together with pipelining in the early 1980s (Berkeley RISC by David Patterson,
+Stanford MIPS by John Hennessy - the authors of our textbook). CISC did not disappear: modern x86 processors
+translate their complex instructions into simple, RISC-like micro-operations and pipeline those.</p></div></td></tr></tbody></table></div></div><div class=sect2><h3 id=_pipeline_registers>Pipeline registers</h3><div class=paragraph><p><span class=image><img src=/pages/33_pipelining/./cpu_pipelined.svg alt="The pipelined data path with the four pipeline registers" width=120%></span></p></div><div class=paragraph><p>Between two stages sits a pipeline register (IF/ID, ID/EX, EX/MEM, MEM/WB);
+at every rising edge, every instruction moves one stage further.
+Compare with chapter 32 (table): the multi-cycle registers (IR, A, B, ALUOut, MDR) hold values of ONE instruction,
+the pipeline registers hold values of up to FOUR different instructions at the same time.</p></div><table class="tableblock frame-all grid-all stretch"><col style=width:33.3333%><col style=width:33.3333%><col style=width:33.3334%><tbody><tr><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"><p class=tableblock>Multi-cycle (ch. 32)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Pipeline (ch. 33)</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>What is in the registers?</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>values of one instruction</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>values of up to four instructions</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Hardware</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>shared (one ALU)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>one piece per stage</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Control</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>FSM, per cycle</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>signals travel with the instruction</p></td></tr></tbody></table><div class=ulist><ul><li><p>What an instruction carries along (from cpu.v):</p><div class=ulist><ul><li><p>IF/ID: PC, instruction</p></li><li><p>ID/EX: PC, rd1, rd2, imm, rd, funct3/funct7, control signals for EX, MEM, WB</p></li><li><p>EX/MEM: branch target, Zero/taken, ALU result, rd2 (store data), rd, control signals for MEM, WB</p></li><li><p>MEM/WB: memory data, ALU result, rd, control signals for WB</p></li></ul></div></li><li><p>The orange line: why rd must travel to WB and come back - IF/ID already holds a different instruction
+when the result is written. (A classic bug in a first pipeline design.)</p></li></ul></div></div><div class=sect2><h3 id=_control_in_the_pipeline>Control in the pipeline</h3><div class=paragraph><p>Surprise: the control unit becomes simple again - the combinational control from chapter 17 (<code>control.v</code>),
+unchanged, in the ID stage. No FSM any more.
+The control signals are generated once in ID and travel through the pipeline registers;
+each stage uses its group and passes the rest on (EX: ALUSrc, ALUOp; MEM: MemRead, MemWrite, Branch;
+WB: RegWrite, MemtoReg).</p></div><div class=paragraph><p>Empty stage after reset ("bubble"): all control signals 0 ⇒ nothing happens.</p></div></div><div class=sect2><h3 id=_two_details>Two details</h3><div class=ulist><ul><li><p>Register file: an instruction writes in WB while a later one reads in ID - in the SAME cycle.
+Textbooks: write in the first half of the cycle, read in the second half.
+Here: write-through in <code>regfile.v</code> (if the register is being written right now, pass the new value through) -
+no negative clock edge (see chapter 27, why the negative edge hurts on the FPGA).</p></li><li><p>Branch decision in MEM: the PC gets the branch target only at the end of the MEM stage of the branch.
+By then, the three following instructions are already in IF, ID and EX - and they are executed.</p></li></ul></div></div><div class=sect2><h3 id=_the_pipelined_cpu_in_verilog>The pipelined CPU in Verilog</h3><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>  1
+  2
+  3
+  4
+  5
+  6
+  7
+  8
+  9
+ 10
+ 11
+ 12
+ 13
+ 14
+ 15
+ 16
+ 17
+ 18
+ 19
+ 20
+ 21
+ 22
+ 23
+ 24
+ 25
+ 26
+ 27
+ 28
+ 29
+ 30
+ 31
+ 32
+ 33
+ 34
+ 35
+ 36
+ 37
+ 38
+ 39
+ 40
+ 41
+ 42
+ 43
+ 44
+ 45
+ 46
+ 47
+ 48
+ 49
+ 50
+ 51
+ 52
+ 53
+ 54
+ 55
+ 56
+ 57
+ 58
+ 59
+ 60
+ 61
+ 62
+ 63
+ 64
+ 65
+ 66
+ 67
+ 68
+ 69
+ 70
+ 71
+ 72
+ 73
+ 74
+ 75
+ 76
+ 77
+ 78
+ 79
+ 80
+ 81
+ 82
+ 83
+ 84
+ 85
+ 86
+ 87
+ 88
+ 89
+ 90
+ 91
+ 92
+ 93
+ 94
+ 95
+ 96
+ 97
+ 98
+ 99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+</pre></td><td class=code><pre><span style=color:#6e7781>// Pipelined RISC-V CPU (chapter 33): the single-cycle data path from chapter 26,</span>
+<span style=color:#6e7781>// cut into 5 stages by 4 pipeline registers.</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>//    IF  --IF/ID--&gt;  ID  --ID/EX--&gt;  EX  --EX/MEM--&gt;  MEM  --MEM/WB--&gt;  WB</span>
+<span style=color:#6e7781>//   fetch          decode,         ALU,             data memory,      write back</span>
+<span style=color:#6e7781>//                  read registers  branch target    branch decision</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// Every stage works on a different instruction in the same clock cycle. At every rising</span>
+<span style=color:#6e7781>// edge, each instruction moves one stage further, together with everything it still needs</span>
+<span style=color:#6e7781>// later: its control signals, its operands, its destination register.</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// This pipeline has NO hazard handling: it does not notice when an instruction needs a</span>
+<span style=color:#6e7781>// result that is not written yet (data hazard, chapter 34), and it does not stop the</span>
+<span style=color:#6e7781>// instructions behind a taken branch (control hazard, chapter 35). The program has to take</span>
+<span style=color:#6e7781>// care of that itself (program_nops.hex).</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// The registers *_pc and *_inst are carried along only so the testbench can show which</span>
+<span style=color:#6e7781>// instruction is in which stage. The CPU itself does not need them after ID (except the</span>
+<span style=color:#6e7781>// PC for the branch target in EX).</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>cpu</span> <span style=color:#24292f;background-color:#f6f8fa>#(</span>
+    <span style=color:#cf222e>parameter</span> <span style=color:#24292f;background-color:#f6f8fa>PROGRAM</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;program_nops.hex&#34;</span>
+<span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>rst</span>
+<span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#6e7781>// IF: instruction fetch</span>
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#cf222e>reg</span>  <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>pc_plus4</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>4</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>instr_mem</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>PROGRAM</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>PROGRAM</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>imem</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>addr</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>inst</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>inst</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#6e7781>// the branch decision comes back from the MEM stage (see below)</span>
+    <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>pc_src</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>branch_target_mem</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>pc_next</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>pc_src</span> <span style=color:#0550ae>?</span> <span style=color:#24292f;background-color:#f6f8fa>branch_target_mem</span> <span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>pc_plus4</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>else</span>     <span style=color:#24292f;background-color:#f6f8fa>pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>pc_next</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#6e7781>// ---- pipeline register IF/ID ---------------------------------------------</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_pc</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>if_id_pc</span>   <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>               <span style=color:#6e7781>// 0 = empty stage (&#34;bubble&#34;), every control signal is 0</span>
+        <span style=color:#cf222e>end</span> <span style=color:#cf222e>else</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>if_id_pc</span>   <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#6e7781>// ID: decode and read registers</span>
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>6</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>opcode</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>6</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>rs1</span>    <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>19</span><span style=color:#0550ae>:</span><span style=color:#0550ae>15</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>rs2</span>    <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>24</span><span style=color:#0550ae>:</span><span style=color:#0550ae>20</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+
+    <span style=color:#cf222e>wire</span>       <span style=color:#24292f;background-color:#f6f8fa>reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>alu_src</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_read</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>branch</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>alu_op</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>control</span> <span style=color:#24292f;background-color:#f6f8fa>ctl</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>opcode</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>opcode</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>reg_write</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>reg_write</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>alu_src</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>alu_src</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_read</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>mem_read</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>branch</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>branch</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>alu_op</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>alu_op</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>rd1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>rd2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>imm</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#6e7781>// the write port is driven by the WB stage: a DIFFERENT, older instruction</span>
+    <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>wb_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>wb_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>wb_data</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>regfile</span> <span style=color:#24292f;background-color:#f6f8fa>rf</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rs1</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rs1</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rs2</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rs2</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rd1</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rd1</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rd2</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rd2</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>we</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rd</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_rd</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>wd</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_data</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#24292f;background-color:#f6f8fa>imm_gen</span> <span style=color:#24292f;background-color:#f6f8fa>ig</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>inst</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>imm</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>imm</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#6e7781>// ---- pipeline register ID/EX ---------------------------------------------</span>
+    <span style=color:#6e7781>// control signals for the later stages</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>id_ex_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                 <span style=color:#6e7781>// for WB</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_read</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_branch</span><span style=color:#24292f;background-color:#f6f8fa>;</span>     <span style=color:#6e7781>// for MEM</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_src</span><span style=color:#24292f;background-color:#f6f8fa>;</span>  <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_op</span><span style=color:#24292f;background-color:#f6f8fa>;</span>            <span style=color:#6e7781>// for EX</span>
+    <span style=color:#6e7781>// data</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_pc</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_imm</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>2</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>id_ex_funct3</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>id_ex_funct7_5</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_read</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+             <span style=color:#24292f;background-color:#f6f8fa>id_ex_branch</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_src</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_op</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_inst</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>  <span style=color:#24292f;background-color:#f6f8fa>id_ex_pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span> <span style=color:#cf222e>else</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_reg_write</span>  <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>reg_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_to_reg</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_read</span>   <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_read</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_write</span>  <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_branch</span>     <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>branch</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_src</span>    <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>alu_src</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_op</span>     <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>alu_op</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_pc</span>         <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_pc</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd1</span>        <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>rd1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd2</span>        <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>rd2</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_imm</span>        <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>imm</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd</span>         <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>11</span><span style=color:#0550ae>:</span><span style=color:#0550ae>7</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_funct3</span>     <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>14</span><span style=color:#0550ae>:</span><span style=color:#0550ae>12</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_funct7_5</span>   <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>30</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+            <span style=color:#24292f;background-color:#f6f8fa>id_ex_inst</span>       <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#6e7781>// EX: execute (ALU) and compute the branch target</span>
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>3</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>alu_ctrl</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>alu_b</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_src</span> <span style=color:#0550ae>?</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_imm</span> <span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd2</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>alu_result</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>zero</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>overflow</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>alu_control</span> <span style=color:#24292f;background-color:#f6f8fa>actl</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>alu_op</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_alu_op</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>funct7_5</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_funct7_5</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+                      <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>funct3</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_funct3</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>alu_ctrl</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>alu_ctrl</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>alu</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>N</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>32</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>alu</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>a</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_rd1</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>b</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>alu_b</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ctrl</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>alu_ctrl</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>result</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>alu_result</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>zero</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>zero</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>overflow</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>overflow</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>branch_target</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_pc</span> <span style=color:#0550ae>+</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_imm</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>branch_taken</span>  <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>zero</span> <span style=color:#0550ae>^</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_funct3</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>];</span>          <span style=color:#6e7781>// funct3[0] = 1 for bne</span>
+
+    <span style=color:#6e7781>// ---- pipeline register EX/MEM --------------------------------------------</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>ex_mem_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_read</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch_target</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_alu_result</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>ex_mem_taken</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_read</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+             <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_inst</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span> <span style=color:#cf222e>else</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_reg_write</span>     <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_to_reg</span>    <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_read</span>      <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_read</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_write</span>     <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch</span>        <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_branch</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch_target</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>branch_target</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_taken</span>         <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>branch_taken</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_alu_result</span>    <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>alu_result</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd2</span>           <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd2</span><span style=color:#24292f;background-color:#f6f8fa>;</span>      <span style=color:#6e7781>// the value sw stores</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd</span>            <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span>            <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_pc</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>ex_mem_inst</span>          <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>id_ex_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#6e7781>// MEM: data memory access and branch decision</span>
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>mem_data</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>data_mem</span> <span style=color:#24292f;background-color:#f6f8fa>dmem</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>addr</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_alu_result</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_read</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_read</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>wd</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd2</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rd</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>mem_data</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#6e7781>// back to the PC: by now, 3 more instructions have been fetched behind the branch</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>pc_src</span>            <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch</span> <span style=color:#0550ae>&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_taken</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>branch_target_mem</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch_target</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#6e7781>// ---- pipeline register MEM/WB --------------------------------------------</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>mem_wb_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_data</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_alu_result</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_pc</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>mem_wb_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>mem_wb_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_to_reg</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_inst</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span> <span style=color:#cf222e>else</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_reg_write</span>  <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_to_reg</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_to_reg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_data</span>   <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_data</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_alu_result</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_alu_result</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_rd</span>         <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_pc</span>         <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem_wb_inst</span>       <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>ex_mem_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#6e7781>// WB: write back (into the register file in the ID stage, see above)</span>
+    <span style=color:#6e7781>// =========================================================================</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>wb_reg_write</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_reg_write</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>wb_rd</span>        <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_rd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>wb_data</span>      <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_to_reg</span> <span style=color:#0550ae>?</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_mem_data</span> <span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>mem_wb_alu_result</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=ulist><ul><li><p>What changed compared to the single-cycle CPU of chapter 26: only cuts and registers, the components (ALU, register file, memories,
+control, imm_gen) are the same modules.</p></li><li><p>regfile.v (write-through), instr_mem.v (filled with nop so instructions fetched beyond a branch are harmless).</p></li></ul></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>  1
+  2
+  3
+  4
+  5
+  6
+  7
+  8
+  9
+ 10
+ 11
+ 12
+ 13
+ 14
+ 15
+ 16
+ 17
+ 18
+ 19
+ 20
+ 21
+ 22
+ 23
+ 24
+ 25
+ 26
+ 27
+ 28
+ 29
+ 30
+ 31
+ 32
+ 33
+ 34
+ 35
+ 36
+ 37
+ 38
+ 39
+ 40
+ 41
+ 42
+ 43
+ 44
+ 45
+ 46
+ 47
+ 48
+ 49
+ 50
+ 51
+ 52
+ 53
+ 54
+ 55
+ 56
+ 57
+ 58
+ 59
+ 60
+ 61
+ 62
+ 63
+ 64
+ 65
+ 66
+ 67
+ 68
+ 69
+ 70
+ 71
+ 72
+ 73
+ 74
+ 75
+ 76
+ 77
+ 78
+ 79
+ 80
+ 81
+ 82
+ 83
+ 84
+ 85
+ 86
+ 87
+ 88
+ 89
+ 90
+ 91
+ 92
+ 93
+ 94
+ 95
+ 96
+ 97
+ 98
+ 99
+100
+</pre></td><td class=code><pre><span style=color:#6e7781>`timescale</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ns</span> <span style=color:#0550ae>/</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ps</span>
+
+<span style=color:#6e7781>// Testbench for the pipelined CPU (chapter 33): runs the counter program with nops</span>
+<span style=color:#6e7781>// (program_nops.hex). One line per clock cycle shows which instruction is in which stage,</span>
+<span style=color:#6e7781>// like the pipeline diagram in the chapter. At the end, the result and the performance</span>
+<span style=color:#6e7781>// are checked and compared with chapters 31 and 32.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>cpu_tb</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>rst</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>always</span> <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>5</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                       <span style=color:#6e7781>// simulation only: 10 ns per cycle</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>cpu</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>PROGRAM</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;program_nops.hex&#34;</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#6e7781>// copies of single array elements, so they appear in the waveform (see chapter 26)</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>x1</span>   <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rf</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>regs</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>x3</span>   <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rf</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>regs</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>3</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>mem4</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dmem</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>];</span>         <span style=color:#6e7781>// byte address 4 = word 1</span>
+
+    <span style=color:#cf222e>localparam</span> <span style=color:#24292f;background-color:#f6f8fa>TRACE_CYCLES</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>30</span><span style=color:#24292f;background-color:#f6f8fa>;</span>               <span style=color:#6e7781>// how many cycles are printed</span>
+    <span style=color:#cf222e>localparam</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>BNE_ADDR</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>32&#39;h20</span><span style=color:#24292f;background-color:#f6f8fa>;</span>        <span style=color:#6e7781>// the program is done after the 10th bne</span>
+
+    <span style=color:#6e7781>// short name of an instruction for the diagram</span>
+    <span style=color:#cf222e>function</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>8</span><span style=color:#0550ae>*</span><span style=color:#0550ae>5</span><span style=color:#0550ae>-</span><span style=color:#0550ae>1</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>input</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>case</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>6</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>])</span>
+            <span style=color:#0550ae>7&#39;b0110011</span><span style=color:#0550ae>:</span> <span style=color:#cf222e>case</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>14</span><span style=color:#0550ae>:</span><span style=color:#0550ae>12</span><span style=color:#24292f;background-color:#f6f8fa>])</span>
+                            <span style=color:#0550ae>3&#39;b000</span><span style=color:#0550ae>:</span>  <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>30</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>?</span> <span style=color:#0a3069>&#34;sub&#34;</span> <span style=color:#0550ae>:</span> <span style=color:#0a3069>&#34;add&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                            <span style=color:#0550ae>3&#39;b111</span><span style=color:#0550ae>:</span>  <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;and&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                            <span style=color:#0550ae>3&#39;b110</span><span style=color:#0550ae>:</span>  <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;or&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                            <span style=color:#0550ae>default:</span> <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;?&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                        <span style=color:#cf222e>endcase</span>
+            <span style=color:#0550ae>7&#39;b0010011</span><span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>32&#39;h00000013</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>?</span> <span style=color:#0a3069>&#34;nop&#34;</span> <span style=color:#0550ae>:</span> <span style=color:#0a3069>&#34;addi&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#0550ae>7&#39;b0000011</span><span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;lw&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#0550ae>7&#39;b0100011</span><span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;sw&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#0550ae>7&#39;b1100011</span><span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>12</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>?</span> <span style=color:#0a3069>&#34;bne&#34;</span> <span style=color:#0550ae>:</span> <span style=color:#0a3069>&#34;beq&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#0550ae>default:</span>    <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span> <span style=color:#0550ae>=</span> <span style=color:#0a3069>&#34;-&#34;</span><span style=color:#24292f;background-color:#f6f8fa>;</span>          <span style=color:#6e7781>// empty stage after reset</span>
+        <span style=color:#cf222e>endcase</span>
+    <span style=color:#cf222e>endfunction</span>
+
+    <span style=color:#6e7781>// the instruction in the WB stage is the one that completes in this cycle</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>wb_inst</span>  <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_wb_inst</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>wb_nop</span>   <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_inst</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>32&#39;h00000013</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>||</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_inst</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>wb_bne</span>   <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>6</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>7&#39;b1100011</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_wb_pc</span> <span style=color:#0550ae>==</span> <span style=color:#24292f;background-color:#f6f8fa>BNE_ADDR</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#cf222e>integer</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>useful</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>nops</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>bnes</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>finished</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>!</span><span style=color:#24292f;background-color:#f6f8fa>rst</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#0550ae>!</span><span style=color:#24292f;background-color:#f6f8fa>finished</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>TRACE_CYCLES</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+                <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;cycle %3d   IF %-4s %02h   ID %-4s %02h   EX %-4s %02h   MEM %-4s %02h   WB %-4s %02h&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>cycles</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>inst</span><span style=color:#24292f;background-color:#f6f8fa>),</span>        <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>if_id_inst</span><span style=color:#24292f;background-color:#f6f8fa>),</span>  <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>if_id_pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_inst</span><span style=color:#24292f;background-color:#f6f8fa>),</span>  <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>id_ex_pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_inst</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>mnemonic</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_inst</span><span style=color:#24292f;background-color:#f6f8fa>),</span>         <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem_wb_pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]);</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>==</span> <span style=color:#24292f;background-color:#f6f8fa>TRACE_CYCLES</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;...&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+            <span style=color:#6e7781>// every store must write the next number</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+                <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd2</span> <span style=color:#0550ae>!==</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+                    <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                    <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;ERROR: store %0d writes %0d&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd2</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+                <span style=color:#cf222e>end</span>
+            <span style=color:#cf222e>end</span>
+
+            <span style=color:#6e7781>// count the instructions that complete in WB</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_nop</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+                <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_inst</span> <span style=color:#0550ae>!=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>nops</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>nops</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#cf222e>end</span> <span style=color:#cf222e>else</span>
+                <span style=color:#24292f;background-color:#f6f8fa>useful</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>useful</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>wb_bne</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+                <span style=color:#24292f;background-color:#f6f8fa>bnes</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>bnes</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>bnes</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>finished</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>   <span style=color:#6e7781>// the last bne has left the pipeline</span>
+            <span style=color:#cf222e>end</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#cf222e>initial</span> <span style=color:#cf222e>begin</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>dumpfile</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;cpu.vcd&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>dumpvars</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>cpu_tb</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>12</span> <span style=color:#24292f;background-color:#f6f8fa>rst</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>wait</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>finished</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>negedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;%0d useful instructions + %0d nops in %0d cycles&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>useful</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>nops</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;  CPI (useful instructions only) = %.2f&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#0550ae>1.0</span> <span style=color:#0550ae>*</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>/</span> <span style=color:#24292f;background-color:#f6f8fa>useful</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;  CPU time with 200 ps per cycle: %0d x 200 ps = %.1f ns&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>*</span> <span style=color:#0550ae>0.2</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;  for comparison: single-cycle 26.4 ns, multi-cycle 24.4 ns,&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;                  ideal pipeline without nops 37 x 200 ps = 7.4 ns&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>x1</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>x3</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>mem4</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>0</span>
+            <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>useful</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>33</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>85</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+            <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;PASSED: counted to 10, 33 useful instructions in 85 cycles&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>else</span>
+            <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;FAILED: x1 = %0d, memory[4] = %0d, %0d writes, %0d instructions, %0d cycles&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                     <span style=color:#24292f;background-color:#f6f8fa>x1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>useful</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>finish</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>end</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=ulist><ul><li><p>Testbench cpu_tb.v: prints which instruction is in which stage - the pipeline diagram from above, produced by the simulation.
+Output (first cycles):</p></li></ul></div><div class=listingblock><div class=content><pre>cycle   1   IF addi 00   ID -    00   EX -    00   MEM -    00   WB -    00
+cycle   2   IF addi 04   ID addi 00   EX -    00   MEM -    00   WB -    00
+cycle   3   IF addi 08   ID addi 04   EX addi 00   MEM -    00   WB -    00
+cycle   4   IF nop  0c   ID addi 08   EX addi 04   MEM addi 00   WB -    00
+cycle   5   IF add  10   ID nop  0c   EX addi 08   MEM addi 04   WB addi 00
+...</pre></div></div><div class=ulist><ul><li><p>Point out: the diagonal - one instruction moves down-right; one column = one moment in time, five instructions.</p></li></ul></div></div><div class=sect2><h3 id=_it_does_not_work_yet_hazards>It does not work yet: hazards</h3><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+</pre></td><td class=code><pre><span style=color:#6e7781>`timescale</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ns</span> <span style=color:#0550ae>/</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ps</span>
+
+<span style=color:#6e7781>// What goes wrong without the nops (chapter 33, outlook to chapters 34 and 35):</span>
+<span style=color:#6e7781>// the SAME pipelined CPU runs the ORIGINAL counter program from chapter 26 (program.hex),</span>
+<span style=color:#6e7781>// which works perfectly on the single-cycle and the multi-cycle CPU.</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// Two things go wrong:</span>
+<span style=color:#6e7781>//   - data hazard:    &#34;add x1, x1, x2&#34; reads x2 before &#34;addi x2, x0, 1&#34; has written it,</span>
+<span style=color:#6e7781>//                     &#34;sw&#34; and &#34;bne&#34; read x1 before &#34;add&#34; has written it</span>
+<span style=color:#6e7781>//   - control hazard: the 3 instructions behind &#34;bne&#34; are executed even when the branch</span>
+<span style=color:#6e7781>//                     is taken, among them &#34;beq x0, x0, done&#34; at 0x18</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// The testbench prints every store and every branch decision for 40 cycles and then</span>
+<span style=color:#6e7781>// compares the result with what the program SHOULD do. The FAILED at the end is expected.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>hazard_tb</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>rst</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>always</span> <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>5</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>cpu</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>PROGRAM</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;program.hex&#34;</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>x1</span>   <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rf</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>regs</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>mem4</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dmem</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>mem</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+
+    <span style=color:#cf222e>integer</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>!</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>cycles</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_mem_write</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+                <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+                <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;cycle %2d  sw  at 0x%02h stores %0d  (should be %0d)&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>cycles</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_rd2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+            <span style=color:#cf222e>end</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_branch</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+                <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;cycle %2d  %s at 0x%02h %s  -&gt; next fetch from 0x%02h&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>cycles</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_inst</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>12</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>?</span> <span style=color:#0a3069>&#34;bne&#34;</span> <span style=color:#0550ae>:</span> <span style=color:#0a3069>&#34;beq&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ex_mem_pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span>
+                         <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>pc_src</span> <span style=color:#0550ae>?</span> <span style=color:#0a3069>&#34;taken    &#34;</span> <span style=color:#0550ae>:</span> <span style=color:#0a3069>&#34;not taken&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>pc_next</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]);</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#cf222e>initial</span> <span style=color:#cf222e>begin</span>
+        <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>12</span> <span style=color:#24292f;background-color:#f6f8fa>rst</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>400</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                                   <span style=color:#6e7781>// 40 cycles: more than enough for 33 instructions</span>
+
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;after 40 cycles: x1 = %0d, memory[4] = %0d, %0d stores&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>x1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>mem4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>x1</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>mem4</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>writes</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+            <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;PASSED (unexpected!)&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>else</span>
+            <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;FAILED as expected: should be x1 = 10, memory[4] = 10, 10 stores.&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;The pipeline needs hazard handling: chapter 34 (data) and chapter 35 (control).&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>finish</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>end</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=ulist><ul><li><p>hazard_tb.v runs the same counter program as cpu_tb.v, but without nops.
+It fails: the store instruction writes 0 instead of 1, and the program gets stuck in an endless loop at 0x18 after one store.</p></li></ul></div><div class="admonitionblock important"><table><tbody><tr><td class=icon><div class=title>Important</div></td><td class=content><div class=paragraph><p>Two causes (terms only, the solutions follow in chapters 34 and 35):</p></div><div class=ulist><ul><li><p>DATA HAZARD: add x1, x1, x2 reads x2 before addi x2 has written it
+(written in WB, read in ID - one cycle too early; sw and bne read x1 even two cycles too early)</p></li><li><p>CONTROL HAZARD: the 3 instructions behind bne are executed even when the branch is taken
+(here: beq x0,x0,0 at 0x18 - the program jumps into its own end)</p></li><li><p>(STRUCTURAL HAZARD: avoided by design - two memories, separate adders)</p></li></ul></div></td></tr></tbody></table></div><div class=paragraph><p>The workaround for now: the program keeps enough distance itself ⇒ program_nops.hex</p></div><div class=ulist><ul><li><p>at least 2 instructions between writing and reading a register</p></li><li><p>3 instructions behind every branch</p></li><li><p>gaps filled with nop (= addi x0, x0, 0)</p></li></ul></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+</pre></td><td class=code><pre>// The counter program from chapter 26, prepared for the pipeline WITHOUT hazard handling (chapter 33).
+// The pipeline itself does not notice dependencies, so the program has to keep enough distance:
+//   - a value written by one instruction can be read at the earliest 3 instructions later
+//     (the producer writes it in WB while the consumer reads it in ID, see regfile.v)
+//   - a branch is decided in the MEM stage: the 3 instructions after it are already in
+//     the pipeline and are always executed
+// Every gap is filled with &#34;nop&#34; = addi x0, x0, 0, which changes nothing.
+00000093  // 0x00:        addi x1, x0, 0      x1 = 0  (counter)
+00100113  // 0x04:        addi x2, x0, 1      x2 = 1  (step)
+00a00193  // 0x08:        addi x3, x0, 10     x3 = 10 (end value)
+00000013  // 0x0C:        nop                 add needs x2: only 2 instructions after 0x04
+002080b3  // 0x10: loop:  add  x1, x1, x2     x1 = x1 + x2
+00000013  // 0x14:        nop                 sw needs the new x1 ...
+00000013  // 0x18:        nop                 ... so 2 nops in between
+00102223  // 0x1C:        sw   x1, 4(x0)      memory[4] = x1
+fe3098e3  // 0x20:        bne  x1, x3, loop   offset -16
+00000013  // 0x24:        nop                 these 3 instructions are already in the pipeline
+00000013  // 0x28:        nop                 when bne is decided, so they must not
+00000013  // 0x2C:        nop                 do anything
+00000063  // 0x30: done:  beq  x0, x0, done   endless loop, offset 0
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Early MIPS processors left part of this to the compiler: the instruction after a branch was always executed
+(branch delay slot), and the compiler had to put something useful - or a nop - there.</p></div></div><div class=sect2><h3 id=_performance_was_it_worth_it>Performance: was it worth it?</h3><div class=paragraph><p>Measured by cpu_tb.v: 33 useful instructions + 48 nops in 85 cycles<br>CPI (useful instructions) = 2.58, CPU time 85 × 200 ps = 17.0 ns</p></div><div class=paragraph><p>Comparison (performance equation, chapter 31):</p></div><table class="tableblock frame-all grid-all stretch"><col style=width:20%><col style=width:20%><col style=width:20%><col style=width:20%><col style=width:20%><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>CPU</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>cycles</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>T</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>CPU time</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>speedup</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>single-cycle</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>33</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>800 ps</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>26.4 ns</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>1.0</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>multi-cycle</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>122</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>200 ps</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>24.4 ns</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>1.08</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>pipeline with nops</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>85</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>200 ps</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>17.0 ns</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>1.55</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>ideal pipeline</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>37</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>200 ps</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>7.4 ns</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>3.6</p></td></tr></tbody></table><div class=paragraph><p>More than half of all executed instructions are nops ⇒ the gap between 17.0 ns and 7.4 ns
+is the motivation for the upcoming chapters 34 and 35.
+Still ignored: register overhead per stage (clock-to-Q + setup, chapter 31) - it hurts more with more stages.</p></div></div><div class=sect2><h3 id=_pipelines_in_real_processors>Pipelines in real processors</h3><div class=ulist><ul><li><p>The classic five-stage pipeline goes back to the MIPS R2000 (1985). Our CPU uses the same five stages, but for RISC-V -
+the textbook by Patterson & Hennessy did the same (why RISC suits pipelining: see the box in the section on the five stages).</p></li><li><p>Longer pipelines ⇒ shorter stages ⇒ higher clock - but more hazards and more register overhead.
+Example: Intel went from 10 stages (Pentium III) to 20 (Pentium 4, 2000) and 31 (Pentium 4 "Prescott", 2004),
+then back to much shorter pipelines in the following Core processors - the clock gain no longer paid for the losses.</p></li><li><p>Small microcontrollers use short pipelines (e.g. ARM Cortex-M0: 3 stages,
+see <a href=/pages/mcu_vs_cpu/>microcontroller vs. microprocessor</a>).</p></li></ul></div></div><div class=sect2><h3 id=_try_it_yourself>Try it yourself</h3><div class=ulist><ul><li><p>Draw the pipeline diagram for the first 10 cycles of program_nops.hex by hand, then compare with cpu_tb.v.</p></li><li><p>Move sw behind bne into one of the three slots ("delayed branch", early MIPS). It is executed anyway -
+one nop less per loop. How many cycles now? (the testbench’s end condition has to be adapted:
+the last sw now comes after the last bne)</p></li><li><p>What if the branch were decided in EX instead of MEM? How many nops are needed behind bne, and how many cycles result?</p></li><li><p>Remove the write-through from regfile.v: which program fails, and how many nops would be needed instead?</p></li><li><p>With 20 ps register overhead per stage: T = 220 ps - recompute the table.</p></li></ul></div></div><div class=sect2><h3 id=_summary>Summary</h3><div class=ulist><ul><li><p>Pipelining overlaps instructions: every stage works on a different instruction.</p></li><li><p>Latency of one instruction does not improve (it gets worse), throughput does: ideally one instruction per cycle.</p></li><li><p>Pipeline registers separate the stages and carry data AND control signals along; rd must travel to WB.</p></li><li><p>The control unit is combinational again (chapter 17), placed in ID.</p></li><li><p>Without help, the pipeline computes wrong results (data and control hazards). With nops it works,
+but only 1.55× faster instead of 3.6×.</p></li><li><p>Outlook: chapter 34 removes most data-hazard nops (forwarding, stalls), chapter 35 the branch nops (flush, branch prediction).</p></li></ul></div><div class=paragraph><p>(Outlined with Claude AI, written by Sven Wehrend)</p></div></div></div></div></div></article><footer class=book-footer><div class="flex flex-wrap justify-between"><div></div><div></div></div><script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script></footer><label for=menu-control class="hidden book-menu-overlay"></label></div></main><script src=/js/code-annotation-tooltips.js></script><script src=/js/copy-button.js></script></body></html>

@@ -1,0 +1,806 @@
+<!doctype html><html lang=en-us dir=ltr><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="What happens during synthesis, place & route and timing analysis until the CPU runs on an FPGA."><meta name=theme-color media="(prefers-color-scheme: light)" content="#ffffff"><meta name=theme-color media="(prefers-color-scheme: dark)" content="#343a40"><meta name=color-scheme content="light dark"><meta property="og:url" content="https://wehrend.github.io/pages/27_code_to_chip/"><meta property="og:site_name" content="Bits & pieces - Sven Wehrend"><meta property="og:title" content="From Code to Chip"><meta property="og:description" content="What happens during synthesis, place & route and timing analysis until the CPU runs on an FPGA."><meta property="og:locale" content="en_us"><meta property="og:type" content="article"><meta property="article:section" content="pages"><meta property="article:published_time" content="2026-12-01T00:00:00+01:00"><meta property="article:modified_time" content="2026-12-01T00:00:00+01:00"><meta property="article:tag" content="Verilog"><meta property="article:tag" content="Fpga"><meta property="article:tag" content="ICE40"><meta itemprop=name content="From Code to Chip"><meta itemprop=description content="What happens during synthesis, place & route and timing analysis until the CPU runs on an FPGA."><meta itemprop=datePublished content="2026-12-01T00:00:00+01:00"><meta itemprop=dateModified content="2026-12-01T00:00:00+01:00"><meta itemprop=wordCount content="5910"><meta itemprop=keywords content="Verilog,Fpga,ICE40"><title>From Code to Chip | Bits & pieces - Sven Wehrend</title><link rel=icon href=/svg/cpu.svg><link rel=manifest href=/manifest.json><link rel=canonical href=https://wehrend.github.io/pages/27_code_to_chip/><link rel=alternate hreflang=de href=https://wehrend.github.io/de/pages/27_code_to_chip/ title="Vom Code zum Chip"><link rel=stylesheet href=/book.min.38699337623e3117a734388c9c43f649750b7a604092bde2a4ded9b66af61607.css integrity="sha256-OGmTN2I+MRenNDiMnEP2SXULemBAkr3ipN7Ztmr2Fgc=" crossorigin=anonymous><script defer src=/fuse.min.js></script><script defer src=/en.search.min.26cf304b999fe81f94354a8e54862bb3ab60f68abadd43d4fc1a7a8440bc211c.js integrity="sha256-Js8wS5mf6B+UNUqOVIYrs6tg9oq63UPU/Bp6hEC8IRw=" crossorigin=anonymous></script><script>(function(){try{var e=localStorage.getItem("theme");(e==="light"||e==="dark")&&document.documentElement.setAttribute("data-theme",e)}catch{}})()</script></head><body dir=ltr class="book-kind-page book-type-text"><input type=checkbox class="hidden toggle" id=menu-control>
+<input type=checkbox class="hidden toggle" id=toc-control><main class="container flex"><aside class=book-menu><div class=book-menu-content><nav><h2 class=book-brand><a class="flex align-center" href=/><span>Bits & pieces - Sven Wehrend</span></a></h2><div class="book-search hidden"><input id=book-search-input type=text placeholder=Search aria-label=Search maxlength=64 data-hotkeys=s/><div class="book-search-spinner hidden"></div><ul id=book-search-results></ul></div><script>document.querySelector(".book-search").classList.remove("hidden")</script><ul class=book-languages><li><input type=checkbox id=languages class=toggle>
+<label for=languages class=flex><a role=button><img src=/icons/translate.svg class=book-icon alt=Languages>
+English
+</a><img src=/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><a href=/de/pages/27_code_to_chip/ class="flex flex-auto" hreflang=de>Deutsch</a></li></ul></li></ul><div class=book-theme-toggle><button type=button id=theme-toggle title="Change colour scheme" data-label-auto=Auto data-label-light=Light data-label-dark=Dark>
+<svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>
+<svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+<svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5.0 019.5 4 8.5 8.5.0 1020 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+<span class=theme-label>Auto</span></button></div><script>(function(){var t,n,e=document.getElementById("theme-toggle");if(!e)return;t=document.documentElement,n=["auto","light","dark"];function s(){return t.getAttribute("data-theme")||"auto"}function o(){var t=s();e.querySelector(".theme-label").textContent=e.getAttribute("data-label-"+t),e.setAttribute("aria-label",e.title+": "+e.getAttribute("data-label-"+t))}e.addEventListener("click",function(){var e=n[(n.indexOf(s())+1)%n.length];e==="auto"?t.removeAttribute("data-theme"):t.setAttribute("data-theme",e);try{e==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",e)}catch{}o()}),o()})()</script><ul><li><a href=/sitemap/>Sitemap (EN)</a></li><li><a href=/about/>About</a></li><li><a href=/til/>Today I Learned</a></li><li><a href=/downloads>Download Archive</a></li></ul><ul></ul><ul><li><a href=/impressum/>Legal notice (Impressum)</a></li><li><a href=/privacy/>Privacy policy</a></li></ul></nav><script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script></div></aside><div class=book-page><header class="book-header hidden"><div class="flex align-center justify-between"><label for=menu-control><img src=/icons/menu.svg class=book-icon alt=Menu></label><h3>From Code to Chip</h3><label for=toc-control><img src=/icons/toc.svg class=book-icon alt="Table of Contents"></label></div><aside class=hidden><nav id=TableOfContents><ul><li><a href=#_from_code_to_chip>From Code to Chip</a><ul><li><a href=#_what_is_an_fpga>What is an FPGA?</a></li><li><a href=#_the_open_source_toolchain>The open-source toolchain</a></li><li><a href=#_step_1_blinky>Step 1: Blinky</a></li><li><a href=#_step_2_synthesis>Step 2: Synthesis</a></li><li><a href=#_step_3_place_and_route>Step 3: Place and route</a></li><li><a href=#_step_4_timing_analysis>Step 4: Timing analysis</a></li><li><a href=#_step_5_the_cpu_on_the_go_board>Step 5: The CPU on the Go Board</a></li><li><a href=#_simulation_vs_hardware_a_checklist>Simulation vs. hardware: a checklist</a></li><li><a href=#_try_it_yourself>Try it yourself</a></li><li><a href=#_summary>Summary</a></li></ul></li></ul></nav></aside></header><article class="markdown book-article"><header class=book-header-icon style=margin-bottom:2rem><h1>From Code to Chip</h1></header><div class=page-content><div class=sect1><h2 id=_from_code_to_chip>From Code to Chip</h2><div class=sectionbody><div class=paragraph><p>At the end of <a href=/pages/26_cpu_verilog/>chapter 26</a>, our CPU counted to 10 - in simulation. We also saw that this is not
+the end of the story: when we tried to load the CPU onto an FPGA, it needed more than three times as many logic cells
+as the chip has.</p></div><div class=paragraph><p>In this chapter we close the gap between the Verilog code and a configured chip. We look at what an FPGA consists of,
+which tools turn our code into a configuration, and what each of these tools reports. Step by step we go from a blinking LED
+to the 7-segment decoder from chapter 23 and finally to the CPU, which counts on the displays of a real board.</p></div><div class="admonitionblock tip"><table><tbody><tr><td class=icon><div class=title>Tip</div></td><td class=content><div class=paragraph><p>All examples of this chapter are in the folder <code>27_code_to_chip</code> of our repository <a href=https://github.com/wehrend/hdl-training>hdl-training</a>,
+which we cloned in <a href=/pages/21_hdl/>chapter 21</a>: <code>00-blinky</code>, <code>01-synthesis</code>, <code>02-cpu-go-board</code>.
+If you cloned it earlier, <code>git pull</code> fetches the latest version. The README of the repository lists the commands for each example.</p></div></td></tr></tbody></table></div><div class="admonitionblock note"><table><tbody><tr><td class=icon><div class=title>Note</div></td><td class=content><div class=title>Status of this chapter</div><div class=paragraph><p>Synthesis, place & route, timing analysis and the simulation of the complete board design were run and are shown here
+with their real output. The test on the Go Board itself is still pending.</p></div></td></tr></tbody></table></div><div class=sect2><h3 id=_what_is_an_fpga>What is an FPGA?</h3><div class=paragraph><p>So far we have built circuits from gates whose function was fixed: an AND gate is an AND gate.
+An <strong>FPGA</strong> (Field-Programmable Gate Array) is a chip whose function is not fixed at manufacturing. It contains thousands of small,
+identical building blocks, and a configuration decides what each of them does and how they are wired.
+Loading a new configuration turns the same chip into a different circuit.</p></div><div class=paragraph><p>How does this compare to the other ways of building digital hardware? The following picture compares a DSP, an FPGA and an ASIC:</p></div><div class=paragraph><p><span class=image><img src=./fpga_dsp_asic.svg alt="fpga dsp asic" width=100%></span></p></div><div class=paragraph><p>A DSP is a processor: it executes instructions one after the other, like our CPU. An ASIC is a custom chip: it contains
+exactly the circuit that is needed, but it can never be changed. The FPGA lies in between: it computes in parallel,
+like an ASIC, but it can be reconfigured as often as we like.</p></div><div class=sect3><h4 id=_the_logic_cell>The logic cell</h4><div class=paragraph><p>The most important building block of an FPGA is the <strong>logic cell</strong>. On the Lattice iCE40, which we use in this chapter,
+it looks like this:</p></div><div class=paragraph><p><span class=image><img src=./logic_cell.svg alt="logic cell" width=100%></span></p></div><div class=ulist><ul><li><p>The <strong>LUT4</strong> (look-up table with 4 inputs) is a tiny memory with 16 bits. The four inputs form an address,
+and the bit at this address is the output. If we store the right 16 bits, the LUT behaves like any function of 4 inputs -
+it simply <strong>is</strong> a truth table. An AND gate, an XOR gate, a multiplexer:
+everything with at most 4 inputs fits into one LUT.</p></li><li><p>The <strong>D flip-flop</strong> can store the output of the LUT. A multiplexer selects whether the cell outputs the stored value or the
+value directly from the LUT. So one cell is either a piece of combinational logic, or a register with logic in front of it -
+exactly the building blocks of RTL from <a href=/pages/24_sequential_verilog/>chapter 24</a>.</p></li><li><p>The <strong>carry logic</strong> connects neighbouring cells into a fast carry chain for adders and counters.</p></li></ul></div><div class=paragraph><p>Besides the logic cells, the iCE40 has <strong>block RAM</strong> for larger memories, <strong>I/O cells</strong> that connect the pins, and a programmable
+<strong>routing network</strong> that connects everything. The configuration of all these parts together is called the <strong>bitstream</strong>.</p></div><table class="tableblock frame-all grid-all" style=width:60%><col style=width:50%><col style=width:50%><thead><tr><th class="tableblock halign-left valign-top">iCE40 HX1K</th><th class="tableblock halign-left valign-top"></th></tr></thead><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Logic cells (LUT4 + flip-flop)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>1280</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Block RAM</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>16 × 4 kbit = 64 kbit</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Package on the Go Board</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>VQ100 (100 pins)</p></td></tr></tbody></table></div><div class=sect3><h4 id=_the_nandland_go_board>The Nandland Go Board</h4><div class=paragraph><p>We use the <a href=https://nandland.com/the-go-board/>Nandland Go Board</a>, a small board with an iCE40 HX1K. For us, the following parts are important:</p></div><div class=ulist><ul><li><p>a 25 MHz oscillator as the clock,</p></li><li><p>4 LEDs and 4 push buttons,</p></li><li><p>two 7-segment displays,</p></li><li><p>a USB connection, through which the board is powered and programmed.</p></li></ul></div><div class=paragraph><p>Which pin of the chip is connected to which LED or button is written in a <strong>constraint file</strong> (<code>.pcf</code>).
+Ours contains the pins we use in this chapter, with the names and numbers from Nandland’s official file:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+</pre></td><td class=code><pre># Nandland Go Board (iCE40 HX1K, VQ100) - pins used in chapter 27
+# Signal names and pins as in Nandland&#39;s official Go_Board_Constraints.pcf
+# (https://nandland.com/project-1-your-first-go-board-project/).
+# -nowarn: no warning if a design does not use a pin.
+
+# 25 MHz clock
+set_io -nowarn i_Clk        15
+
+# LEDs (1 = on)
+set_io -nowarn o_LED_1      56
+set_io -nowarn o_LED_2      57
+set_io -nowarn o_LED_3      59
+set_io -nowarn o_LED_4      60
+
+# push buttons (1 = pressed)
+set_io -nowarn i_Switch_1   53
+set_io -nowarn i_Switch_2   51
+set_io -nowarn i_Switch_3   54
+set_io -nowarn i_Switch_4   52
+
+# 7-segment display 1 (left digit)
+set_io -nowarn o_Segment1_A  3
+set_io -nowarn o_Segment1_B  4
+set_io -nowarn o_Segment1_C 93
+set_io -nowarn o_Segment1_D 91
+set_io -nowarn o_Segment1_E 90
+set_io -nowarn o_Segment1_F  1
+set_io -nowarn o_Segment1_G  2
+
+# 7-segment display 2 (right digit)
+set_io -nowarn o_Segment2_A 100
+set_io -nowarn o_Segment2_B  99
+set_io -nowarn o_Segment2_C  97
+set_io -nowarn o_Segment2_D  95
+set_io -nowarn o_Segment2_E  94
+set_io -nowarn o_Segment2_F   8
+set_io -nowarn o_Segment2_G  96
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>One detail matters later: the LEDs light up with a 1, but the segments of the displays light up with a 0 - they are <strong>active low</strong>.</p></div></div></div><div class=sect2><h3 id=_the_open_source_toolchain>The open-source toolchain</h3><div class=paragraph><p>From the Verilog code to the configured chip, it takes four tools:</p></div><div class=paragraph><p><span class=image><img src=./toolchain.svg alt=toolchain width=100%></span></p></div><div class=ulist><ul><li><p><strong>Yosys</strong> synthesizes the Verilog code: it translates our RTL description into a <strong>netlist</strong> of iCE40 cells - LUTs, flip-flops,
+carry logic and block RAM.</p></li><li><p><strong>nextpnr</strong> places every cell of the netlist on a concrete place on the chip, connects them through the routing network
+(place & route) and then checks the timing. The <code>.pcf</code> file tells it which signal goes to which pin.</p></li><li><p><strong>icepack</strong> packs the result into a bitstream.</p></li><li><p><strong>iceprog</strong> sends the bitstream via USB to the board.</p></li></ul></div><div class=paragraph><p>All four are open source. The simplest way to install them is the <a href=https://github.com/YosysHQ/oss-cad-suite-build>OSS CAD Suite</a>,
+or on Debian and Ubuntu the packages <code>yosys</code>, <code>nextpnr-ice40</code> and <code>fpga-icestorm</code>.</p></div><div class=paragraph><p>Since we need the same commands for every example, they are collected in a small makefile, which every example includes:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=makefile><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+</pre></td><td class=code><pre><span style=color:#6e7781># Shared build rules for the Go Board examples (included by every Makefile in this folder).
+# Each Makefile sets TOP (top module), SRC (Verilog files) and optionally TB (testbench).
+#
+#   make        synthesis, place &amp; route, bitstream  -&gt;  $(TOP).bin
+#   make prog   load the bitstream onto the Go Board (via USB)
+#   make stat   resource usage after synthesis
+#   make sim    simulate the testbench with Icarus Verilog
+#   make clean  remove generated files
+</span>
+<span style=color:#0550ae>PCF</span> <span style=color:#0550ae>?=</span> ../go_board.pcf
+
+<span style=color:#0550ae>all</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(TOP).bin</span>
+
+<span style=color:#6e7781># 1. synthesis: Verilog -&gt; netlist of iCE40 cells (LUTs, flip-flops, block RAM)
+</span><span style=color:#0550ae>$(TOP).json</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(SRC)</span>
+	yosys <span style=color:#116329>-q</span> <span style=color:#116329>-l</span> <span style=color:#24292f;background-color:#f6f8fa>$(</span>TOP<span style=color:#24292f;background-color:#f6f8fa>)</span>_yosys.log <span style=color:#116329>-p</span> <span style=color:#0a3069>&#34;synth_ice40 -top </span><span style=color:#24292f;background-color:#f6f8fa>$(</span><span style=color:#0a3069>TOP</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#0a3069> -json </span><span style=color:#0550ae>$@</span><span style=color:#0a3069>&#34;</span> <span style=color:#24292f;background-color:#f6f8fa>$(</span>SRC<span style=color:#24292f;background-color:#f6f8fa>)</span>
+
+<span style=color:#6e7781># 2. place &amp; route: every cell gets a place on the chip, then the wires are routed;
+#    --freq 25: timing analysis against the 25 MHz clock of the Go Board
+</span><span style=color:#0550ae>$(TOP).asc</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(TOP).json $(PCF)</span>
+	nextpnr-ice40 <span style=color:#116329>--hx1k</span> <span style=color:#116329>--package</span> vq100 <span style=color:#116329>--freq</span> 25 <span style=color:#116329>--json</span> <span style=color:#0550ae>$&lt;</span> <span style=color:#116329>--pcf</span> <span style=color:#24292f;background-color:#f6f8fa>$(</span>PCF<span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#116329>--asc</span> <span style=color:#0550ae>$@</span> <span style=color:#0a3069>\</span>
+	    2&gt;&amp;1 | <span style=color:#953800>tee</span> <span style=color:#24292f;background-color:#f6f8fa>$(</span>TOP<span style=color:#24292f;background-color:#f6f8fa>)</span>_nextpnr.log | <span style=color:#953800>grep</span> <span style=color:#116329>-E</span> <span style=color:#0a3069>&#34;^Info:</span><span style=color:#0a3069>\s</span><span style=color:#0a3069>+(ICESTORM_LC|ICESTORM_RAM|SB_IO):|Max frequency for clock|ERROR&#34;</span>
+
+<span style=color:#6e7781># 3. bitstream: the configuration of the chip as a binary file
+</span><span style=color:#0550ae>$(TOP).bin</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(TOP).asc</span>
+	icepack <span style=color:#0550ae>$&lt;</span> <span style=color:#0550ae>$@</span>
+
+<span style=color:#6e7781># 4. load it onto the board
+</span><span style=color:#0550ae>prog</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(TOP).bin</span>
+	iceprog <span style=color:#0550ae>$&lt;</span>
+
+<span style=color:#0550ae>stat</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(SRC)</span>
+	yosys <span style=color:#116329>-q</span> <span style=color:#116329>-p</span> <span style=color:#0a3069>&#34;synth_ice40 -top </span><span style=color:#24292f;background-color:#f6f8fa>$(</span><span style=color:#0a3069>TOP</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#0a3069>; tee -o /dev/stdout stat&#34;</span> <span style=color:#24292f;background-color:#f6f8fa>$(</span>SRC<span style=color:#24292f;background-color:#f6f8fa>)</span>
+
+<span style=color:#0550ae>sim</span><span style=color:#0550ae>:</span> <span style=color:#8250df>$(TB) $(SRC)</span>
+	iverilog <span style=color:#116329>-o</span> sim <span style=color:#24292f;background-color:#f6f8fa>$(</span>TB<span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>$(</span>SRC<span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>&amp;&amp;</span> vvp sim
+
+<span style=color:#0550ae>clean</span><span style=color:#0550ae>:</span>
+	<span style=color:#953800>rm</span> <span style=color:#116329>-f</span> <span style=color:#cf222e>*</span>.json <span style=color:#cf222e>*</span>.asc <span style=color:#cf222e>*</span>.bin <span style=color:#cf222e>*</span>.log <span style=color:#cf222e>*</span>.vcd <span style=color:#cf222e>*</span>.svg <span style=color:#cf222e>*</span>.dot sim
+
+<span style=color:#0550ae>.PHONY</span><span style=color:#0550ae>:</span> <span style=color:#8250df>all prog stat sim clean</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>An example then only has to say which module is at the top and which files belong to it. For the first example:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=makefile><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+5
+</pre></td><td class=code><pre><span style=color:#0550ae>TOP</span> <span style=color:#0550ae>=</span> blinky
+<span style=color:#0550ae>SRC</span> <span style=color:#0550ae>=</span> blinky.v
+<span style=color:#0550ae>TB</span>  <span style=color:#0550ae>=</span> blinky_tb.v
+
+<span style=color:#cf222e>include</span><span style=color:#0a3069> ../fpga.mk</span>
+</pre></td></tr></tbody></table></code></pre></div></div></div><div class=sect2><h3 id=_step_1_blinky>Step 1: Blinky</h3><div class=paragraph><p>The "hello world" of FPGAs is a blinking LED. A counter runs with the 25 MHz clock, and its highest bits drive the LEDs:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+</pre></td><td class=code><pre><span style=color:#6e7781>// Blinky - the &#34;hello world&#34; of FPGAs.</span>
+<span style=color:#6e7781>// A free-running counter divides the 25 MHz clock of the Go Board.</span>
+<span style=color:#6e7781>// The four highest bits drive the four LEDs: they show a binary counter.</span>
+<span style=color:#6e7781>// With WIDTH = 24, the highest bit toggles every 2^23 clock cycles,</span>
+<span style=color:#6e7781>// so LED 4 is on for 0.34 s and off for 0.34 s.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>blinky</span> <span style=color:#24292f;background-color:#f6f8fa>#(</span>
+    <span style=color:#cf222e>parameter</span> <span style=color:#24292f;background-color:#f6f8fa>WIDTH</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>24</span>
+<span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_1</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_2</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_3</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_4</span>
+<span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>WIDTH</span><span style=color:#0550ae>-</span><span style=color:#0550ae>1</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>count</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>          <span style=color:#6e7781>// initial value: the iCE40 starts with 0</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#24292f;background-color:#f6f8fa>count</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>count</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>assign</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_1</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>count</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>WIDTH</span><span style=color:#0550ae>-</span><span style=color:#0550ae>1</span> <span style=color:#0550ae>-:</span> <span style=color:#0550ae>4</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Why 24 bits? At 25 MHz, a bit toggles visibly only if it is high enough: bit 23 changes every 2<sup>23</sup> clock cycles,
+that is every 0.34 s. LED 4 is on for 0.34 s and off for 0.34 s, the other three LEDs blink faster. Together they show
+a binary counter from 0 to 15.</p></div><div class=paragraph><p>Two things are new compared to the previous chapters:</p></div><div class=ulist><ul><li><p><code>reg [WIDTH-1:0] count = 0;</code> gives the register an initial value. In an ASIC, this would only work in simulation.
+The iCE40, however, sets all flip-flops to their initial value when the configuration is loaded.</p></li><li><p><code>count[WIDTH-1 -: 4]</code> selects 4 bits, starting at bit WIDTH-1 and going <strong>down</strong>. This is the same as <code>count[23:20]</code>,
+but it adapts automatically to WIDTH.</p></li></ul></div><div class=sect3><h4 id=_first_in_simulation>First in simulation</h4><div class=paragraph><p>Before we load anything onto the board, we simulate - as in the previous chapters. With 24 bits we would have to
+wait millions of clock cycles, so the testbench sets WIDTH to 6:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+</pre></td><td class=code><pre><span style=color:#6e7781>`timescale</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ns</span> <span style=color:#0550ae>/</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ps</span>
+
+<span style=color:#6e7781>// Testbench for blinky: with WIDTH = 6 instead of 24, the LEDs change every 4 clock cycles,</span>
+<span style=color:#6e7781>// so we can watch them in simulation (with 24 bits we would wait millions of cycles).</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>blinky_tb</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>  <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>led1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led4</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>integer</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>20</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>;</span>              <span style=color:#6e7781>// 25 MHz: period 40 ns</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>blinky</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>WIDTH</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>6</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_1</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>led1</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_2</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>led2</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_3</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>led3</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_4</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>led4</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#cf222e>initial</span> <span style=color:#cf222e>begin</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>dumpfile</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;blinky.vcd&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>dumpvars</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>blinky_tb</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>for</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>64</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>);</span> <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>led4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led1</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>!==</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>5</span><span style=color:#0550ae>:</span><span style=color:#0550ae>2</span><span style=color:#24292f;background-color:#f6f8fa>])</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>%</span> <span style=color:#0550ae>4</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;cycle %2d  LEDs (4..1) = %b%b%b%b&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>led1</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>end</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>errors</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;PASSED: LEDs show bits 5..2 of the counter&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>else</span>             <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;FAILED: %0d errors&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>errors</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>finish</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>end</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p><code>make sim</code> prints:</p></div><div class=listingblock><div class=content><pre>cycle  4  LEDs (4..1) = 0001
+cycle  8  LEDs (4..1) = 0010
+cycle 12  LEDs (4..1) = 0011
+...
+cycle 60  LEDs (4..1) = 1111
+cycle 64  LEDs (4..1) = 0000
+PASSED: LEDs show bits 5..2 of the counter</pre></div></div></div><div class=sect3><h4 id=_then_onto_the_chip>Then onto the chip</h4><div class=paragraph><p><code>make</code> runs Yosys, nextpnr and icepack one after the other. The makefile only shows the most important lines of the report:</p></div><div class=listingblock><div class=content><pre>Info:          ICESTORM_LC:    28/ 1280     2%
+Info:         ICESTORM_RAM:     0/   16     0%
+Info:                SB_IO:     5/  112     4%
+Info: Max frequency for clock &#39;i_Clk$SB_IO_IN_$glb_clk&#39;: 190.33 MHz (PASS at 25.00 MHz)
+Info: Max frequency for clock &#39;i_Clk$SB_IO_IN_$glb_clk&#39;: 194.33 MHz (PASS at 25.00 MHz)</pre></div></div><div class=paragraph><p>The blinker needs 28 of the 1280 logic cells, no block RAM, and 5 I/O cells: one for the clock, four for the LEDs.
+It could run with up to 194 MHz, but the board only provides 25 MHz - plenty of reserve. Then <code>make prog</code> loads the bitstream
+onto the board, and the LEDs start counting.</p></div></div></div><div class=sect2><h3 id=_step_2_synthesis>Step 2: Synthesis</h3><div class=paragraph><p>What exactly does Yosys do? It reads the Verilog code, resolves the hierarchy and all <code>generate</code> loops
+(<a href=/pages/23_combinational_verilog/>chapter 23</a>), optimizes the logic and finally maps it to the cells of the iCE40.
+In the terms of <a href=/pages/24_sequential_verilog/>chapter 24</a>: synthesis takes us from the register-transfer level
+down to the gate level - which on an FPGA means LUTs and flip-flops.</p></div><div class=paragraph><p><code>make stat</code> shows the result for the blinker:</p></div><div class=listingblock><div class=content><pre>   Number of cells:                 70
+     SB_CARRY                       22
+     SB_DFF                         24
+     SB_LUT4                        24</pre></div></div><div class=paragraph><p>24 flip-flops for the 24 bits of the counter, 24 LUTs and 22 carry cells for the adder that computes <code>count + 1</code>.
+These are 70 cells, but nextpnr only reported 28 logic cells. The reason is the logic cell from above:
+the LUT, the flip-flop and the carry logic of one bit fit into one and the same logic cell.</p></div><div class=sect3><h4 id=_the_7_segment_decoder_on_the_chip>The 7-segment decoder on the chip</h4><div class=paragraph><p>As a second example, we put the 7-segment decoder from <a href=/pages/23_combinational_verilog/>chapter 23</a> onto the chip -
+unchanged. The four buttons form a 4-bit number, and the right display shows it as a hex digit:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+</pre></td><td class=code><pre><span style=color:#6e7781>// The 7-segment decoder from chapter 23 on real hardware.</span>
+<span style=color:#6e7781>// The four buttons form a 4-bit number (button 1 = bit 0), the right display shows it as a hex digit.</span>
+<span style=color:#6e7781>// The Go Board&#39;s segments are active low (0 = segment on), so the outputs of the decoder are inverted.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>hex_display</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_1</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_2</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_3</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_4</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_A</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_B</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_C</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_D</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_E</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_F</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_G</span>
+<span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>3</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>value</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>i_Switch_4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_1</span><span style=color:#0550ae>}</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>6</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>seg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                                  <span style=color:#6e7781>// {g, f, e, d, c, b, a}, 1 = on</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>seven_seg</span> <span style=color:#24292f;background-color:#f6f8fa>dec</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>value</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>value</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>seg</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>seg</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#cf222e>assign</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_G</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_F</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_E</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_D</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+            <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_C</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_B</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_A</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>seg</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>The only addition is the <code>~</code>: the decoder from chapter 23 outputs a 1 for a segment that should light up,
+but the segments of the Go Board light up with a 0.</p></div><div class=paragraph><p>The synthesis result is remarkably small:</p></div><div class=listingblock><div class=content><pre>   Number of cells:                  7
+     SB_LUT4                         7</pre></div></div><div class=paragraph><p>Seven LUTs - one per segment. Each segment is a function of the same 4 input bits, and every function of 4 inputs fits
+into exactly one LUT4. All the logic we derived for the decoder in chapter 23 ends up as 7 small truth tables.
+<code>make schematic</code> lets Yosys draw the result:</p></div><div class=paragraph><p><span class=image><img src=./synthesis_files/seven_seg_ice40.svg alt="seven seg ice40" width=60%></span></p></div><div class=paragraph><p>On the left is the input <code>value</code>, on the right the output <code>seg</code>. Every LUT is connected to all four bits of <code>value</code>
+and produces one bit of <code>seg</code>.</p></div></div><div class=sect3><h4 id=_what_cannot_be_synthesized>What cannot be synthesized</h4><div class=paragraph><p>Synthesis only understands the part of Verilog that describes hardware. Everything else is ignored or rejected:</p></div><div class=ulist><ul><li><p><code>#10</code> delays: a chip cannot wait for a fixed time without a clock.</p></li><li><p><code>$display</code>, <code>$finish</code>, <code>$dumpvars</code>: there is no console on the chip.</p></li><li><p>Hierarchical names like <code>dut.rf.regs[1]</code>: in the testbench of chapter 26 we used them to look into the CPU.
+On the chip, a signal that is not led out through a port cannot be watched.</p></li></ul></div><div class=paragraph><p>Two pitfalls are less obvious:</p></div><div class=ulist><ul><li><p><strong>Yosys removes everything that has no effect on an output.</strong> A module without outputs is optimized away completely -
+the CPU from chapter 26 has only <code>clk</code> and <code>rst</code> as ports, so Yosys would produce an empty circuit.</p></li><li><p><strong>Constants are optimized, too.</strong> Our instruction memory is a fixed table, loaded with <code>$readmemh</code>. Yosys knows every instruction
+and removes what our program never uses - for example all registers except x1, x2 and x3.
+The size of the CPU therefore depends on the program it runs.</p></li></ul></div></div></div><div class=sect2><h3 id=_step_3_place_and_route>Step 3: Place and route</h3><div class=paragraph><p>The netlist only says <strong>which</strong> cells there are and how they are connected. <strong>nextpnr</strong> decides <strong>where</strong> each of them sits
+on the chip, and which wires of the routing network connect them. This is similar to designing a circuit board:
+synthesis creates the parts list and the schematic, place & route creates the layout.</p></div><div class=paragraph><p>The most important part of its report is the utilization: how many logic cells (<code>ICESTORM_LC</code>), block RAMs (<code>ICESTORM_RAM</code>)
+and I/O cells (<code>SB_IO</code>) the design needs. If one of them exceeds 100 %, nextpnr gives up with an error -
+we will see this in a moment.</p></div></div><div class=sect2><h3 id=_step_4_timing_analysis>Step 4: Timing analysis</h3><div class=paragraph><p>After placing and routing, nextpnr knows the delay of every cell and every wire. It looks for the <strong>critical path</strong>:
+the longest path from one register through combinational logic to the next register - the RTL picture from chapter 24 again.
+Its delay must be shorter than the clock period, otherwise the next register would take over a value that is not yet final
+(the setup time - see the box about the critical path in <a href=/pages/31_performance/>chapter 31</a>).</p></div><div class=paragraph><p>The report shows this as the maximum frequency, checked against the clock we specified with <code>--freq 25</code>:</p></div><div class=listingblock><div class=content><pre>Info: Max frequency for clock &#39;i_Clk$SB_IO_IN_$glb_clk&#39;: 194.33 MHz (PASS at 25.00 MHz)</pre></div></div><div class=paragraph><p>The line appears twice: the first value is an estimate after placing, the second one is the result after routing,
+when the real wires are known. <code>PASS</code> means that the design works at 25 MHz. With <code>FAIL</code>, nextpnr stops with an error.</p></div></div><div class=sect2><h3 id=_step_5_the_cpu_on_the_go_board>Step 5: The CPU on the Go Board</h3><div class=paragraph><p>Now we have all the tools to put our CPU onto the board.</p></div><div class=sect3><h4 id=_first_attempt_it_does_not_fit>First attempt: it does not fit</h4><div class=paragraph><p>We take the CPU from chapter 26 unchanged and wrap it into a top module for the board. nextpnr answers:</p></div><div class=listingblock><div class=content><pre>Info:          ICESTORM_LC:  4126/ 1280   322%
+Info:         ICESTORM_RAM:     0/   16     0%
+ERROR: Unable to place cell &#39;cpu.dmem.mem[40]_SB_DFFE_Q_18_DFFLC&#39;, no BELs remaining to implement cell type &#39;ICESTORM_LC&#39;</pre></div></div><div class=paragraph><p>The design needs 322 % of the logic cells, and not a single block RAM. The name of the cell gives a hint where the problem is:
+<code>cpu.dmem.mem[40]</code> is word 40 of the data memory. Yosys has built the data memory from flip-flops - 64 words of 32 bits,
+that is 2048 flip-flops. The chip only has 1280 logic cells, so this can never fit.</p></div><div class=paragraph><p>But why does Yosys not use the block RAM? Because the block RAM of the iCE40 can only be <strong>read on a clock edge</strong>.
+Our data memory and our register file are read <strong>combinationally</strong>: as soon as the address changes, the data appears.
+This is exactly what we wanted for the single-cycle CPU, and in simulation it costs nothing. But on this chip,
+there is only one way to build a memory with combinational reading: from flip-flops and large multiplexers.</p></div></div><div class=sect3><h4 id=_making_the_memories_fit>Making the memories fit</h4><div class=paragraph><p>The solution has two parts.</p></div><div class=paragraph><p><strong>The data memory gets smaller.</strong> Our counter program only uses a single address. 8 words are enough, and 8 × 32 = 256 flip-flops fit easily:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+</pre></td><td class=code><pre><span style=color:#6e7781>// Data memory: 8 words (chapter 26: 64 words).</span>
+<span style=color:#6e7781>// Reading is combinational (MemRead), writing happens on the rising clock edge (MemWrite).</span>
+<span style=color:#6e7781>// With a combinational read, the memory cannot be mapped to block RAM, so it is built from</span>
+<span style=color:#6e7781>// flip-flops. 8 words are enough for our counter program, which only uses address 4.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>data_mem</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>addr</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>mem_read</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>wd</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>rd</span>
+<span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>mem</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>0</span><span style=color:#0550ae>:</span><span style=color:#0550ae>7</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+
+    <span style=color:#cf222e>integer</span> <span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>initial</span> <span style=color:#cf222e>for</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>&lt;</span> <span style=color:#0550ae>8</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>i</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>mem</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>i</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>    <span style=color:#6e7781>// initial values work on the iCE40, too</span>
+
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>rd</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>mem_read</span> <span style=color:#0550ae>?</span> <span style=color:#24292f;background-color:#f6f8fa>mem</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>addr</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>2</span><span style=color:#24292f;background-color:#f6f8fa>]]</span> <span style=color:#0550ae>:</span> <span style=color:#0550ae>32&#39;d0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>mem_write</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+            <span style=color:#24292f;background-color:#f6f8fa>mem</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>addr</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>2</span><span style=color:#24292f;background-color:#f6f8fa>]]</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>wd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p><strong>The register file moves into block RAM.</strong> For this, it must be read on a clock edge. A block RAM has only one read port,
+but the register file needs two - so there are two copies, which are always written together:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+</pre></td><td class=code><pre><span style=color:#6e7781>// RISC-V register file in block RAM (chapter 26: built from flip-flops).</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// The iCE40 block RAM can only be read on a clock edge. So reading is no longer combinational:</span>
+<span style=color:#6e7781>// rd1 and rd2 show the registers that were selected by rs1 and rs2 at the last rising edge.</span>
+<span style=color:#6e7781>// A block RAM has one read port, so there are two copies (bank1, bank2) that are always</span>
+<span style=color:#6e7781>// written together - one copy per read port.</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>// Important: this only works because of the clock enable in the CPU. After every instruction</span>
+<span style=color:#6e7781>// (ce = 1), the register file needs one more clock edge to read the operands of the next</span>
+<span style=color:#6e7781>// instruction. So ce must never be 1 in two clock cycles in a row.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>regfile</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>rs1</span><span style=color:#24292f;background-color:#f6f8fa>,</span>         <span style=color:#6e7781>// read port 1</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>rs2</span><span style=color:#24292f;background-color:#f6f8fa>,</span>         <span style=color:#6e7781>// read port 2</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>rd1</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>rd2</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span>        <span style=color:#24292f;background-color:#f6f8fa>we</span><span style=color:#24292f;background-color:#f6f8fa>,</span>          <span style=color:#6e7781>// RegWrite (already combined with ce)</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>4</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span>  <span style=color:#24292f;background-color:#f6f8fa>rd</span><span style=color:#24292f;background-color:#f6f8fa>,</span>          <span style=color:#6e7781>// write port</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>wd</span>
+<span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>bank1</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>0</span><span style=color:#0550ae>:</span><span style=color:#0550ae>31</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>bank2</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>0</span><span style=color:#0550ae>:</span><span style=color:#0550ae>31</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>q1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>q2</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>        <span style=color:#24292f;background-color:#f6f8fa>zero1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>zero2</span><span style=color:#24292f;background-color:#f6f8fa>;</span>        <span style=color:#6e7781>// was register x0 selected?</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>     <span style=color:#6e7781>// read: synchronous -&gt; block RAM</span>
+        <span style=color:#24292f;background-color:#f6f8fa>q1</span>    <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>bank1</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>rs1</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+        <span style=color:#24292f;background-color:#f6f8fa>q2</span>    <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>bank2</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>rs2</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+        <span style=color:#24292f;background-color:#f6f8fa>zero1</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rs1</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>zero2</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rs2</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#cf222e>end</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>           <span style=color:#6e7781>// write</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>we</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>rd</span> <span style=color:#0550ae>!=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>bank1</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>rd</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>wd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>bank2</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#24292f;background-color:#f6f8fa>rd</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>wd</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>rd1</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>zero1</span> <span style=color:#0550ae>?</span> <span style=color:#0550ae>32&#39;d0</span> <span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>q1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>    <span style=color:#6e7781>// x0 always reads as 0</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#24292f;background-color:#f6f8fa>rd2</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>zero2</span> <span style=color:#0550ae>?</span> <span style=color:#0550ae>32&#39;d0</span> <span style=color:#0550ae>:</span> <span style=color:#24292f;background-color:#f6f8fa>q2</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Which edge should be used for reading? The first idea is the <strong>falling</strong> edge: the instruction is fetched after the rising edge,
+the register file reads its operands half a period later, and the ALU has the second half of the period to compute.
+The CPU would stay single-cycle. It fits - but the timing analysis says no:</p></div><div class=listingblock><div class=content><pre>Info:          ICESTORM_LC:   779/ 1280    60%
+Info:         ICESTORM_RAM:     4/   16    25%
+ERROR: Max frequency for clock &#39;i_Clk$SB_IO_IN_$glb_clk&#39;: 15.37 MHz (FAIL at 25.00 MHz)</pre></div></div><div class=paragraph><p>Fetching and reading in the first half, computing and writing back in the second half: at 25 MHz each half has only 20 ns,
+and that is not enough. This is a real example of what timing analysis is for: the design is logically correct, it even fits,
+but it would not work reliably on the chip.</p></div><div class=paragraph><p>The solution used in <code>regfile.v</code> reads on the <strong>rising</strong> edge. This works because of the clock enable, which we introduce
+in the next section: the CPU executes only one instruction every few million clock cycles. After every instruction, the register file
+uses the next rising edge to read the operands of the following instruction, and after that there is plenty of time.
+The only condition: two instructions must never be executed in two clock cycles in a row. Strictly speaking, our CPU
+is now no longer a single-cycle CPU - every instruction needs at least two clock cycles. In part 4 we will meet
+CPUs that use several clock cycles per instruction on purpose.</p></div></div><div class=sect3><h4 id=_clock_reset_and_output>Clock, reset and output</h4><div class=paragraph><p>The CPU itself needs only small changes in <code>cpu.v</code>: a clock enable input <code>ce</code>, and two debug outputs. All storing parts -
+PC, register file and data memory - only change when <code>ce</code> is 1:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+</pre></td><td class=code><pre>    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span>     <span style=color:#24292f;background-color:#f6f8fa>pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+        <span style=color:#cf222e>else</span> <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>ce</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>pc_next</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>The debug output <code>dbg_x1</code> is a copy of register x1, updated on every write to x1. We need it because the contents of a block RAM
+cannot be watched from outside - and hierarchical names, which we used in the testbench of chapter 26, do not exist on a chip.</p></div><div class=paragraph><p>Everything else happens in the top module for the board:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+</pre></td><td class=code><pre><span style=color:#6e7781>// Top module for the Nandland Go Board: the CPU from chapter 26 on the iCE40 HX1K.</span>
+<span style=color:#6e7781>//</span>
+<span style=color:#6e7781>//  - clock enable: the CPU executes CE_DIV-th clock cycle one instruction.</span>
+<span style=color:#6e7781>//    With CE_DIV = 6,250,000: 4 instructions per second at 25 MHz.</span>
+<span style=color:#6e7781>//  - reset: automatically after power-up, and while button 1 is pressed.</span>
+<span style=color:#6e7781>//  - output: the lowest byte of register x1 as two hex digits on the 7-segment displays,</span>
+<span style=color:#6e7781>//    the instruction number (PC / 4) on the four LEDs.</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>go_board_top</span> <span style=color:#24292f;background-color:#f6f8fa>#(</span>
+    <span style=color:#cf222e>parameter</span> <span style=color:#24292f;background-color:#f6f8fa>CE_DIV</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>6_250_000</span>          <span style=color:#6e7781>// must be at least 2, see regfile.v</span>
+<span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>,</span>                    <span style=color:#6e7781>// 25 MHz</span>
+    <span style=color:#cf222e>input</span>  <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_1</span><span style=color:#24292f;background-color:#f6f8fa>,</span>               <span style=color:#6e7781>// reset</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_1</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_2</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_3</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_4</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_A</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_B</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_C</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_D</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_E</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_F</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_G</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_A</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_B</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_C</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_D</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+    <span style=color:#cf222e>output</span> <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_E</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_F</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_G</span>
+<span style=color:#24292f;background-color:#f6f8fa>);</span>
+    <span style=color:#6e7781>// ---- reset ------------------------------------------------------------------</span>
+    <span style=color:#6e7781>// The button is not synchronous to the clock: two flip-flops in a row (synchronizer)</span>
+    <span style=color:#6e7781>// keep a metastable state away from the rest of the circuit.</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>sw_sync</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>2&#39;b00</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#24292f;background-color:#f6f8fa>sw_sync</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>sw_sync</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span> <span style=color:#24292f;background-color:#f6f8fa>i_Switch_1</span><span style=color:#0550ae>}</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#6e7781>// power-on reset: the first 15 clock cycles after configuration</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>3</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>por</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>4&#39;d0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>por</span> <span style=color:#0550ae>!=</span> <span style=color:#0550ae>4&#39;d15</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>por</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>por</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>rst</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>por</span> <span style=color:#0550ae>!=</span> <span style=color:#0550ae>4&#39;d15</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>|</span> <span style=color:#24292f;background-color:#f6f8fa>sw_sync</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>];</span>
+
+    <span style=color:#6e7781>// ---- clock enable ---------------------------------------------------------------</span>
+    <span style=color:#6e7781>// Instead of a slower clock, ce is 1 for exactly one cycle every CE_DIV cycles.</span>
+    <span style=color:#6e7781>// The whole design runs on the 25 MHz clock, which stays on the global clock network.</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[$</span><span style=color:#953800>clog2</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>CE_DIV</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#0550ae>-</span><span style=color:#0550ae>1</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>div</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>                      <span style=color:#24292f;background-color:#f6f8fa>ce</span>  <span style=color:#0550ae>=</span> <span style=color:#0550ae>1&#39;b0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>div</span> <span style=color:#0550ae>==</span> <span style=color:#24292f;background-color:#f6f8fa>CE_DIV</span> <span style=color:#0550ae>-</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span> <span style=color:#24292f;background-color:#f6f8fa>div</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>       <span style=color:#24292f;background-color:#f6f8fa>ce</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>1&#39;b1</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#cf222e>end</span>
+        <span style=color:#cf222e>else</span>                   <span style=color:#cf222e>begin</span> <span style=color:#24292f;background-color:#f6f8fa>div</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#24292f;background-color:#f6f8fa>div</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#24292f;background-color:#f6f8fa>ce</span> <span style=color:#0550ae>&lt;=</span> <span style=color:#0550ae>1&#39;b0</span><span style=color:#24292f;background-color:#f6f8fa>;</span> <span style=color:#cf222e>end</span>
+
+    <span style=color:#6e7781>// ---- CPU --------------------------------------------------------------------------</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>x1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>cpu</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>PROGRAM</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;program.hex&#34;</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>cpu</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ce</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>ce</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dbg_pc</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dbg_x1</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>x1</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#6e7781>// ---- output -------------------------------------------------------------------------</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_LED_1</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>5</span><span style=color:#0550ae>:</span><span style=color:#0550ae>2</span><span style=color:#24292f;background-color:#f6f8fa>];</span>       <span style=color:#6e7781>// instruction number 0..6</span>
+
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>6</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>seg_hi</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>seg_lo</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                                   <span style=color:#6e7781>// {g,f,e,d,c,b,a}, 1 = on</span>
+    <span style=color:#24292f;background-color:#f6f8fa>seven_seg</span> <span style=color:#24292f;background-color:#f6f8fa>dec_hi</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>value</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>x1</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>4</span><span style=color:#24292f;background-color:#f6f8fa>]),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>seg</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>seg_hi</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+    <span style=color:#24292f;background-color:#f6f8fa>seven_seg</span> <span style=color:#24292f;background-color:#f6f8fa>dec_lo</span> <span style=color:#24292f;background-color:#f6f8fa>(.</span><span style=color:#24292f;background-color:#f6f8fa>value</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>x1</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>3</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>seg</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>seg_lo</span><span style=color:#24292f;background-color:#f6f8fa>));</span>
+
+    <span style=color:#6e7781>// the segments of the Go Board are active low</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_G</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_F</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_E</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_D</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+            <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_C</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_B</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment1_A</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>seg_hi</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>assign</span> <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_G</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_F</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_E</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_D</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+            <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_C</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_B</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>o_Segment2_A</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>seg_lo</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=ulist><ul><li><p><strong>Clock enable instead of a slower clock.</strong> We could divide the clock with a counter and use one of its bits as the clock of the CPU.
+On an FPGA, this is a bad idea: the clock is distributed over a special network that reaches all flip-flops at the same time,
+and a self-made clock would not run on it. So the whole design runs at 25 MHz, and <code>ce</code> is 1 for exactly one clock cycle
+every 6,250,000 cycles: 4 instructions per second.</p></li><li><p><strong>Reset.</strong> For the first 15 clock cycles after loading the configuration, the CPU is held in reset (power-on reset).
+After that, button 1 resets it. The button is not synchronous to the clock, so it first passes through two flip-flops in a row,
+a <strong>synchronizer</strong>. It keeps a metastable state - a flip-flop that is caught exactly while its input changes - away from the CPU.
+That a button bounces does not matter for a reset.</p></li><li><p><strong>Output.</strong> The lowest byte of x1 appears as two hex digits on the displays, with the decoder from chapter 23 - inverted again,
+because the segments are active low. The LEDs show the number of the next instruction, PC / 4.</p></li></ul></div></div><div class=sect3><h4 id=_simulating_the_complete_design>Simulating the complete design</h4><div class=paragraph><p>Before the design goes onto the chip, we simulate it as a whole - including clock enable, reset and display. The testbench sets
+CE_DIV to 4, so one instruction is executed every 4 clock cycles:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=verilog><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+</pre></td><td class=code><pre><span style=color:#6e7781>`timescale</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ns</span> <span style=color:#0550ae>/</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>ps</span>
+
+<span style=color:#6e7781>// Testbench for the complete Go Board design.</span>
+<span style=color:#6e7781>// CE_DIV = 4 instead of 6,250,000: one instruction every 4 clock cycles.</span>
+<span style=color:#6e7781>// The testbench prints one line per instruction and checks the result at the end:</span>
+<span style=color:#6e7781>// x1 = 10, the PC loops at 0x18, and the displays show &#34;0A&#34;.</span>
+<span style=color:#6e7781>// The LEDs show the instruction number of the NEXT instruction (PC / 4).</span>
+<span style=color:#cf222e>module</span> <span style=color:#24292f;background-color:#f6f8fa>go_board_top_tb</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span>  <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>sw1</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>l1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l4</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>s1a</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1b</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1c</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1d</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1e</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1f</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1g</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>wire</span> <span style=color:#24292f;background-color:#f6f8fa>s2a</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2b</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2c</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2d</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2e</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2f</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2g</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>integer</span> <span style=color:#24292f;background-color:#f6f8fa>n</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>reg</span> <span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>31</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>]</span> <span style=color:#24292f;background-color:#f6f8fa>pc_now</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+    <span style=color:#cf222e>always</span> <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>20</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>~</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                                   <span style=color:#6e7781>// 25 MHz</span>
+
+    <span style=color:#24292f;background-color:#f6f8fa>go_board_top</span> <span style=color:#24292f;background-color:#f6f8fa>#(.</span><span style=color:#24292f;background-color:#f6f8fa>CE_DIV</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>4</span><span style=color:#24292f;background-color:#f6f8fa>))</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span> <span style=color:#24292f;background-color:#f6f8fa>(</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>i_Clk</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>i_Switch_1</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>sw1</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_1</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>l1</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_2</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>l2</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_3</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>l3</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_LED_4</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>l4</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_A</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1a</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_B</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1b</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_C</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1c</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_D</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1d</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_E</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1e</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_F</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1f</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment1_G</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s1g</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_A</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2a</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_B</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2b</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_C</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2c</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_D</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2d</span><span style=color:#24292f;background-color:#f6f8fa>),</span>
+        <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_E</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2e</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_F</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2f</span><span style=color:#24292f;background-color:#f6f8fa>),</span> <span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>o_Segment2_G</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>s2g</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+    <span style=color:#24292f;background-color:#f6f8fa>);</span>
+
+    <span style=color:#6e7781>// one line per executed instruction (at every clock edge with ce = 1, after reset)</span>
+    <span style=color:#cf222e>always</span> <span style=color:#0550ae>@</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>posedge</span> <span style=color:#24292f;background-color:#f6f8fa>clk</span><span style=color:#24292f;background-color:#f6f8fa>)</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>ce</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#0550ae>!</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>rst</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#cf222e>begin</span>
+            <span style=color:#24292f;background-color:#f6f8fa>n</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>n</span> <span style=color:#0550ae>+</span> <span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>pc_now</span> <span style=color:#0550ae>=</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>cpu</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>;</span>                             <span style=color:#6e7781>// PC of the instruction executed now</span>
+            <span style=color:#24292f;background-color:#f6f8fa>#</span><span style=color:#0550ae>1</span> <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;instruction %2d  PC=0x%02h  x1=%2d  -&gt; LEDs show %b%b%b%b&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                        <span style=color:#24292f;background-color:#f6f8fa>n</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>pc_now</span><span style=color:#24292f;background-color:#f6f8fa>[</span><span style=color:#0550ae>7</span><span style=color:#0550ae>:</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>],</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>cpu</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dbg_x1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l4</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l3</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l2</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>l1</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>end</span>
+
+    <span style=color:#cf222e>initial</span> <span style=color:#cf222e>begin</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>dumpfile</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;go_board_top.vcd&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>dumpvars</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>0</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>go_board_top_tb</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>#(</span><span style=color:#0550ae>40</span> <span style=color:#0550ae>*</span> <span style=color:#0550ae>4</span> <span style=color:#0550ae>*</span> <span style=color:#0550ae>40</span><span style=color:#24292f;background-color:#f6f8fa>);</span>                                      <span style=color:#6e7781>// 40 instructions</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;display: left gfedcba = %b%b%b%b%b%b%b, right gfedcba = %b%b%b%b%b%b%b (0 = on)&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span>
+                 <span style=color:#24292f;background-color:#f6f8fa>s1g</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1f</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1e</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1d</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1c</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1b</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1a</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2g</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2f</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2e</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2d</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2c</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2b</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2a</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>if</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>cpu</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dbg_x1</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>10</span> <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>cpu</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>pc</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>32&#39;h18</span> <span style=color:#0550ae>&amp;&amp;</span>
+            <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>s1g</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1f</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1e</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1d</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1c</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1b</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s1a</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>~</span><span style=color:#0550ae>7&#39;b0111111</span> <span style=color:#0550ae>&amp;&amp;</span>     <span style=color:#6e7781>// &#34;0&#34;</span>
+            <span style=color:#0550ae>{</span><span style=color:#24292f;background-color:#f6f8fa>s2g</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2f</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2e</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2d</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2c</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2b</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>s2a</span><span style=color:#0550ae>}</span> <span style=color:#0550ae>==</span> <span style=color:#0550ae>~</span><span style=color:#0550ae>7&#39;b1110111</span><span style=color:#24292f;background-color:#f6f8fa>)</span>       <span style=color:#6e7781>// &#34;A&#34;</span>
+            <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;PASSED: x1 = 10, display shows 0A, CPU loops at 0x18&#34;</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#cf222e>else</span>
+            <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>display</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0a3069>&#34;FAILED: x1 = %0d, PC = 0x%h&#34;</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>cpu</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>dbg_x1</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>dut</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>cpu</span><span style=color:#24292f;background-color:#f6f8fa>.</span><span style=color:#24292f;background-color:#f6f8fa>pc</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+        <span style=color:#24292f;background-color:#f6f8fa>$</span><span style=color:#953800>finish</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+    <span style=color:#cf222e>end</span>
+<span style=color:#cf222e>endmodule</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=listingblock><div class=content><pre>instruction  1  PC=0x00  x1= 0  -&gt; LEDs show 0001
+instruction  2  PC=0x04  x1= 0  -&gt; LEDs show 0010
+instruction  3  PC=0x08  x1= 0  -&gt; LEDs show 0011
+instruction  4  PC=0x0c  x1= 1  -&gt; LEDs show 0100
+instruction  5  PC=0x10  x1= 1  -&gt; LEDs show 0101
+instruction  6  PC=0x14  x1= 1  -&gt; LEDs show 0011
+...
+instruction 31  PC=0x0c  x1=10  -&gt; LEDs show 0100
+instruction 32  PC=0x10  x1=10  -&gt; LEDs show 0101
+instruction 33  PC=0x14  x1=10  -&gt; LEDs show 0110
+instruction 34  PC=0x18  x1=10  -&gt; LEDs show 0110
+display: left gfedcba = 1000000, right gfedcba = 0001000 (0 = on)
+PASSED: x1 = 10, display shows 0A, CPU loops at 0x18</pre></div></div><div class=paragraph><p>The same 33 instructions as in chapter 26. At the end, the left display shows "0" and the right one "A": 10 in hexadecimal.</p></div></div><div class=sect3><h4 id=_the_result>The result</h4><div class=paragraph><p><code>make</code> for the complete CPU:</p></div><div class=listingblock><div class=content><pre>Info:          ICESTORM_LC:   839/ 1280    65%
+Info:         ICESTORM_RAM:     4/   16    25%
+Info:                SB_IO:    20/  112    17%
+Info: Max frequency for clock &#39;i_Clk$SB_IO_IN_$glb_clk&#39;: 29.94 MHz (PASS at 25.00 MHz)
+Info: Max frequency for clock &#39;i_Clk$SB_IO_IN_$glb_clk&#39;: 30.31 MHz (PASS at 25.00 MHz)</pre></div></div><div class=paragraph><p>Here are all three attempts side by side:</p></div><table class="tableblock frame-all grid-all stretch"><col style=width:20%><col style=width:20%><col style=width:20%><col style=width:20%><col style=width:20%><thead><tr><th class="tableblock halign-left valign-top">Variant</th><th class="tableblock halign-left valign-top">Logic cells</th><th class="tableblock halign-left valign-top">Block RAM</th><th class="tableblock halign-left valign-top">Max. frequency</th><th class="tableblock halign-left valign-top">Result</th></tr></thead><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>CPU from chapter 26, unchanged</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>4126 (322 %)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>0</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>-</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>does not fit</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>register file in block RAM, read on the falling edge</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>779 (60 %)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>4</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>15.4 MHz</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>timing fails</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>register file in block RAM, read on the rising edge</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>839 (65 %)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>4</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>30.3 MHz</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>PASS</p></td></tr></tbody></table><div class=paragraph><p>The critical path in the report starts at the output of the register file’s block RAM and runs through about 27 LUTs -
+the ALU from chapter 26, which we built from single cells, the comparison for the branch and the selection of the next PC -
+until the next PC is stored. Of its 33 ns, only 13.3 ns are spent in the logic, and 19.7 ns on the wires between the cells.
+On an FPGA, routing often costs more time than the logic itself.</p></div></div><div class=sect3><h4 id=_the_cpu_counts_on_real_hardware>The CPU counts on real hardware</h4><div class=paragraph><p><code>make prog</code> loads the CPU onto the board. Four times per second it executes an instruction: the LEDs show where it is in the program,
+and every three instructions x1 increases by one on the displays - 01, 02, …​ 09, 0A. After about 8 seconds, it has arrived
+in the endless loop at 0x18, and the display stays at 0A.</p></div></div></div><div class=sect2><h3 id=_simulation_vs_hardware_a_checklist>Simulation vs. hardware: a checklist</h3><div class=paragraph><p>What works in simulation does not automatically work on the chip. Before the next design goes onto an FPGA:</p></div><div class=ulist><ul><li><p><strong>Is everything that matters led out through a port?</strong> Otherwise Yosys removes it.</p></li><li><p><strong>Does every register have a defined start value?</strong> By reset, or by an initial value that the chip supports.</p></li><li><p><strong>Should a memory become block RAM?</strong> Then it must be read on a clock edge. Check: <code>SB_RAM40_4K</code> must appear in <code>make stat</code>.</p></li><li><p><strong>Are there delays, <code>$display</code> or hierarchical names in the design?</strong> They belong in the testbench.</p></li><li><p><strong>Are external signals like buttons synchronous to the clock?</strong> If not: synchronizer, and debouncing where it matters.</p></li><li><p><strong>Does the design run on the clock network?</strong> Slower operation with a clock enable, not with a self-made clock.</p></li><li><p><strong>What do the reports say?</strong> Utilization below 100 %, and <code>PASS</code> at the frequency of the board.</p></li></ul></div></div><div class=sect2><h3 id=_try_it_yourself>Try it yourself</h3><div class="olist arabic"><ol class=arabic><li><p><strong>Single-step mode.</strong> Change <code>go_board_top.v</code> so that button 2 executes exactly one instruction per press. You will need a synchronizer,
+a debouncer - a pressed button bounces for a few milliseconds - and a circuit that turns the press into a single <code>ce</code> pulse.</p></li><li><p><strong>A different display.</strong> Show the PC instead of x1 on the displays.</p></li><li><p><strong>The ALU with the <code>+</code> operator.</strong> Replace the ALU from single cells in <code>alu.v</code> with <code>assign result = a + b;</code> and so on.
+How do the number of logic cells and the maximum frequency change? Hint: look for <code>SB_CARRY</code> in <code>make stat</code>.</p></li><li><p><strong>How big can the data memory get?</strong> Increase it step by step from 8 words. At which size does the CPU no longer fit?</p></li></ol></div></div><div class=sect2><h3 id=_summary>Summary</h3><div class=ulist><ul><li><p>An FPGA consists of logic cells - a 4-input LUT, a flip-flop and carry logic -, block RAM, I/O cells and a programmable routing network.
+The bitstream configures all of them.</p></li><li><p>The open-source toolchain for the iCE40: Yosys synthesizes the RTL code into a netlist, nextpnr places, routes and checks the timing,
+icepack creates the bitstream, iceprog loads it onto the board.</p></li><li><p>Every step has a report: the cells after synthesis, the utilization after place & route, the maximum frequency after the timing analysis.</p></li><li><p>The CPU from chapter 26 only fit onto the chip after two changes to its memories: a smaller data memory,
+and a register file in block RAM that is read on the rising edge thanks to the clock enable.</p></li><li><p>Verilog that works in simulation is not yet Verilog for a specific chip. Memories must be described the way the chip can build them,
+and the timing must be met.</p></li><li><p>With this, part 3 is complete: from the schematic of part 2 to a CPU on a real chip.</p></li></ul></div><div class=paragraph><p>In <a href=/pages/30_digital_logic_4/>part 4</a> we will make the CPU faster - with performance measurements, pipelining, and
+the problems that come with it.</p></div><div class=paragraph><p>(Created with Claude AI)</p></div></div></div></div></div><hr style=margin-top:3rem><nav class=book-navigation style="display:flex;justify-content:space-between;padding:1rem 0"><div class=prev><a href=https://wehrend.github.io/pages/26_cpu_verilog/ style=text-decoration:none>← The CPU in Verilog</a></div><div class=next style=text-align:right><a href=https://wehrend.github.io/pages/30_digital_logic_4/ style=text-decoration:none>Continue with: How does a CPU work? – Part 4: Making it Fast →</a></div></nav></article><footer class=book-footer><div class="flex flex-wrap justify-between"><div></div><div></div></div><div class=book-comments></div><script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script></footer><label for=menu-control class="hidden book-menu-overlay"></label></div><aside class=book-toc><div class=book-toc-content><nav id=TableOfContents><ul><li><a href=#_from_code_to_chip>From Code to Chip</a><ul><li><a href=#_what_is_an_fpga>What is an FPGA?</a></li><li><a href=#_the_open_source_toolchain>The open-source toolchain</a></li><li><a href=#_step_1_blinky>Step 1: Blinky</a></li><li><a href=#_step_2_synthesis>Step 2: Synthesis</a></li><li><a href=#_step_3_place_and_route>Step 3: Place and route</a></li><li><a href=#_step_4_timing_analysis>Step 4: Timing analysis</a></li><li><a href=#_step_5_the_cpu_on_the_go_board>Step 5: The CPU on the Go Board</a></li><li><a href=#_simulation_vs_hardware_a_checklist>Simulation vs. hardware: a checklist</a></li><li><a href=#_try_it_yourself>Try it yourself</a></li><li><a href=#_summary>Summary</a></li></ul></li></ul></nav></div></aside></main><script src=/js/code-annotation-tooltips.js></script><script src=/js/copy-button.js></script></body></html>
