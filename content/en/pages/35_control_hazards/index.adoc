@@ -1,6 +1,6 @@
 ---
 title: "Control Hazards"
-date: 2026-12-06
+date: 2026-12-12
 weight: 350
 tags: ["RISC-V", "pipelining", "control hazard", "flush", "branch prediction"]
 category: "digital_logic_4"
@@ -33,14 +33,18 @@ If you cloned it earlier, `git pull` fetches the latest version.
 
 === What exactly is the problem?
 
-// - The pipeline must fetch a new instruction in EVERY cycle - but whether bne jumps is only known in MEM,
-//   three cycles later. Until then, IF simply keeps fetching PC + 4.
-// - Without knowing it, our pipeline already makes a guess: "the branch is not taken".
-//   * guess right (branch not taken): everything is fine, no cycle lost
-//   * guess wrong (branch taken): three wrong instructions are in IF, ID and EX
-// - FIGURE (TODO): pipeline diagram - bne in MEM, three instructions behind it marked as "wrong path".
-// - Chapter 33 left these wrong instructions running (and covered them with nops).
-//   The correct solution: throw them away.
+The pipeline must fetch a new instruction in EVERY clock cycle - bute whether bne jumps is only known in MEM, three clock cycles later. 
+Until then, IF simply keeps fetching PC + 4. 
+Without knowing it, our pipeline already a guess: "the branch is not taken".
+* guess right (branch not taken): everything is fine, no clock cycle lost
+* guess wrong (branch taken): three wrong instructions are in IF, ID and EX
+
+image:./files/control_hazard_wrong_path.svg[width=100%,alt="Three instructions from the wrong path behind a taken branch"]
+
+image:./files/control_hazard_flush.svg[width=100%,alt="Flush: the wrong instructions become bubbles"]
+
+Chapter 33 left these wrong instructions running (and covered the with nops).
+The correct solution: throw them away.
 
 === Solution 1: flush the wrong instructions
 

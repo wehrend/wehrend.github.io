@@ -1,0 +1,120 @@
+<svg width="242px" height="89px" viewBox="0 0 242 89" xmlns="http://www.w3.org/2000/svg" version="1.1" font-family="Helvetica,Arial,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="4" refY="1.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,3 L4.5,1.5 z" fill="#1565c0"/></marker>
+    <pattern id="hr" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" style="stroke:#e57373;stroke-width:0.5"/></pattern>
+  </defs>
+  <text x="4" y="6" font-size="3.6" font-weight="bold">Flush: the three wrong instructions become bubbles</text>
+  <rect x="142" y="12" width="16" height="66" style="fill:#fff3cd;stroke:#c9a227;stroke-width:0.3px;stroke-dasharray:1,1"/>
+  <text x="59" y="11" font-size="3" text-anchor="end" style="fill:#555">clock cycle</text>
+  <text x="70.0" y="11" font-size="3.1" text-anchor="middle">1</text>
+  <text x="86.0" y="11" font-size="3.1" text-anchor="middle">2</text>
+  <text x="102.0" y="11" font-size="3.1" text-anchor="middle">3</text>
+  <text x="118.0" y="11" font-size="3.1" text-anchor="middle">4</text>
+  <text x="134.0" y="11" font-size="3.1" text-anchor="middle">5</text>
+  <text x="150.0" y="11" font-size="3.1" text-anchor="middle">6</text>
+  <text x="166.0" y="11" font-size="3.1" text-anchor="middle">7</text>
+  <text x="182.0" y="11" font-size="3.1" text-anchor="middle">8</text>
+  <text x="198.0" y="11" font-size="3.1" text-anchor="middle">9</text>
+  <text x="214.0" y="11" font-size="3.1" text-anchor="middle">10</text>
+  <text x="230.0" y="11" font-size="3.1" text-anchor="middle">11</text>
+  <line x1="62" y1="12.5" x2="62" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="78" y1="12.5" x2="78" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="94" y1="12.5" x2="94" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="110" y1="12.5" x2="110" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="126" y1="12.5" x2="126" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="142" y1="12.5" x2="142" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="158" y1="12.5" x2="158" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="174" y1="12.5" x2="174" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="190" y1="12.5" x2="190" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="206" y1="12.5" x2="206" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="222" y1="12.5" x2="222" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <line x1="238" y1="12.5" x2="238" y2="77" style="stroke:#bbb;stroke-width:0.25px;stroke-dasharray:1,1"/>
+  <text x="59" y="18.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:black">add x1, x1, x2</text>
+  <rect x="62.7" y="14" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="70.0" y="18.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="78.7" y="14" width="14.6" height="6.5" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="86.0" y="18.5" font-size="2.9" text-anchor="middle">ID</text>
+  <rect x="94.7" y="14" width="14.6" height="6.5" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="102.0" y="18.5" font-size="2.9" text-anchor="middle">EX</text>
+  <rect x="110.7" y="14" width="14.6" height="6.5" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="118.0" y="18.5" font-size="2.9" text-anchor="middle">MEM</text>
+  <rect x="126.7" y="14" width="14.6" height="6.5" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="134.0" y="18.5" font-size="2.9" text-anchor="middle">WB</text>
+  <text x="59" y="27.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:black">sw  x1, 4(x0)</text>
+  <rect x="78.7" y="23" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="86.0" y="27.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="94.7" y="23" width="14.6" height="6.5" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="102.0" y="27.5" font-size="2.9" text-anchor="middle">ID</text>
+  <rect x="110.7" y="23" width="14.6" height="6.5" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="118.0" y="27.5" font-size="2.9" text-anchor="middle">EX</text>
+  <rect x="126.7" y="23" width="14.6" height="6.5" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="134.0" y="27.5" font-size="2.9" text-anchor="middle">MEM</text>
+  <rect x="142.7" y="23" width="14.6" height="6.5" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="150.0" y="27.5" font-size="2.9" text-anchor="middle">WB</text>
+  <text x="59" y="36.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:black">bne x1, x3, loop</text>
+  <rect x="94.7" y="32" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="102.0" y="36.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="110.7" y="32" width="14.6" height="6.5" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="118.0" y="36.5" font-size="2.9" text-anchor="middle">ID</text>
+  <rect x="126.7" y="32" width="14.6" height="6.5" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="134.0" y="36.5" font-size="2.9" text-anchor="middle">EX</text>
+  <rect x="142.7" y="32" width="14.6" height="6.5" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="150.0" y="36.5" font-size="2.9" text-anchor="middle">MEM</text>
+  <rect x="158.7" y="32" width="14.6" height="6.5" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="166.0" y="36.5" font-size="2.9" text-anchor="middle">WB</text>
+  <text x="59" y="45.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:#c62828">beq x0, x0, done</text>
+  <rect x="110.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <rect x="110.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:url(#hr);stroke:#c62828;stroke-width:0.5px;"/>
+  <text x="118.0" y="45.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="126.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <rect x="126.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:url(#hr);stroke:#c62828;stroke-width:0.5px;"/>
+  <text x="134.0" y="45.5" font-size="2.9" text-anchor="middle">ID</text>
+  <rect x="142.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <rect x="142.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:url(#hr);stroke:#c62828;stroke-width:0.5px;"/>
+  <text x="150.0" y="45.5" font-size="2.9" text-anchor="middle">EX</text>
+  <rect x="158.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="166.0" y="45.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <rect x="174.7" y="41" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="182.0" y="45.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <text x="59" y="54.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:#c62828">nop  (0x1C)</text>
+  <rect x="126.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <rect x="126.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:url(#hr);stroke:#c62828;stroke-width:0.5px;"/>
+  <text x="134.0" y="54.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="142.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <rect x="142.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:url(#hr);stroke:#c62828;stroke-width:0.5px;"/>
+  <text x="150.0" y="54.5" font-size="2.9" text-anchor="middle">ID</text>
+  <rect x="158.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="166.0" y="54.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <rect x="174.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="182.0" y="54.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <rect x="190.7" y="50" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="198.0" y="54.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <text x="59" y="63.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:#c62828">nop  (0x20)</text>
+  <rect x="142.7" y="59" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <rect x="142.7" y="59" width="14.6" height="6.5" rx="0.8" style="fill:url(#hr);stroke:#c62828;stroke-width:0.5px;"/>
+  <text x="150.0" y="63.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="158.7" y="59" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="166.0" y="63.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <rect x="174.7" y="59" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="182.0" y="63.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <rect x="190.7" y="59" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="198.0" y="63.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <rect x="206.7" y="59" width="14.6" height="6.5" rx="0.8" style="fill:#f2f2f2;stroke:#999;stroke-width:0.3px;stroke-dasharray:1,0.8"/>
+  <text x="214.0" y="63.4" font-size="2.6" text-anchor="middle" style="fill:#888">bub</text>
+  <text x="59" y="72.6" font-size="3.1" text-anchor="end" font-family="monospace" xml:space="preserve" style="fill:black">add x1, x1, x2</text>
+  <rect x="158.7" y="68" width="14.6" height="6.5" rx="0.8" style="fill:#cfe2f3;stroke:black;stroke-width:0.3px;"/>
+  <text x="166.0" y="72.5" font-size="2.9" text-anchor="middle">IF</text>
+  <rect x="174.7" y="68" width="14.6" height="6.5" rx="0.8" style="fill:#fff2cc;stroke:black;stroke-width:0.3px;"/>
+  <text x="182.0" y="72.5" font-size="2.9" text-anchor="middle">ID</text>
+  <rect x="190.7" y="68" width="14.6" height="6.5" rx="0.8" style="fill:#f4cccc;stroke:black;stroke-width:0.3px;"/>
+  <text x="198.0" y="72.5" font-size="2.9" text-anchor="middle">EX</text>
+  <rect x="206.7" y="68" width="14.6" height="6.5" rx="0.8" style="fill:#d9ead3;stroke:black;stroke-width:0.3px;"/>
+  <text x="214.0" y="72.5" font-size="2.9" text-anchor="middle">MEM</text>
+  <rect x="222.7" y="68" width="14.6" height="6.5" rx="0.8" style="fill:#e1d5e7;stroke:black;stroke-width:0.3px;"/>
+  <text x="230.0" y="72.5" font-size="2.9" text-anchor="middle">WB</text>
+  <text x="150.0" y="81" font-size="2.8" text-anchor="middle" style="fill:#8a6d00">bne decided (MEM): taken</text>
+  <polyline points="157.3,35.25 158,35.25 158,66.4" style="fill:none;stroke:#1565c0;stroke-width:0.6px" marker-end="url(#ab)"/>
+  <text x="156.5" y="72.4" font-size="2.6" text-anchor="end" style="fill:#1565c0">PC ← branch target →</text>
+  <text x="238" y="86" font-size="2.7" text-anchor="end" style="fill:#555">3 lost cycles - but nothing wrong is written: they had not reached MEM and WB</text>
+  <text x="150.0" y="40" font-size="2.8" font-weight="bold" text-anchor="middle" style="fill:#c62828">FLUSH</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2MjVlNTg2Ni01ZmM1LTRiZTAtYTVmYy0xMzYwMjNjY2E1MTYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFMuPba9zh9t5ePGaGqXFbsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmNjBmM2U5ZC00MzA5LTRkY2MtYmI3Ny0yYTQ5Mjc0NzY5YzFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo5rqSQEMEjX+qfE6wMiD6VwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggKOjMdqEQyTXJexvVC6nyQtWD5VUkuD/NmXc2HHE4NfCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEgaqbUBrss1qiqR+DL2okgAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYII3ScfpxEhbviLbo6yZeg8FilIbf6ihoG6wRpfemKm6/ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTA2Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjYyNWU1ODY2LTVmYzUtNGJlMC1hNWZjLTEzNjAyM2NjYTUxNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjNlNmUyZjgwLWE1OGYtNDc4MS05NjRkLTIzNTU3ZTRjYzE0ZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAo6Mx2oRDJNcl7G9ULqfJC1YPlVSS4P82ZdzYccTg18KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggfUbM69DvwVFSJ4bgRYCYCJ49pWid+/TBtbE7US2wYWuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggqBpwuCV+7Ei2G51ENbGqwUNdAZwad3OsaVWcQ5W1k3R0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQI62qg4mPTwAM+cl+lQngMKTK7vrX+D9nh90MxP0mNAgkiqotZMBePK2cS8T21GM5ePrf6h82QqihN5YkDglUz4=</c2pa:manifest></metadata></svg>
