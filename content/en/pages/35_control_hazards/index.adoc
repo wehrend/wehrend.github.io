@@ -1,0 +1,140 @@
+---
+title: "Control Hazards"
+date: 2026-12-06
+weight: 350
+tags: ["RISC-V", "pipelining", "control hazard", "flush", "branch prediction"]
+category: "digital_logic_4"
+link:
+description: "Which instruction comes next? Flushing wrong instructions, deciding branches earlier - and predicting them."
+type: text
+bookHidden: true
+draft: true
+menu:
+  docs:
+    parent: "digital_logic_4"
+---
+
+{{< katex />}}
+
+== Control Hazards
+
+Recap of chapter 34: The data-hazard nops are gone (with 64 clock cycles), but every bne (branch-not-equal) is still followed by 3 nops.
+Worse than slow: Our pipeline is not even correct RISC-V. It executes the 3 instructions behind a taken branch - RISC-V no delay slots,
+a correct program without nops wouls compute garbage (see hazard_tb.v, chapter 33).
+This chapter: Make branches correct first (flush), then fast (decide earlier, predict).
+At the end of this chaoter stands the counter programm as plain RISC-V without a single nop, close to the ideal 37 cycles.
+
+[TIP]
+====
+All examples of this chapter are in the folder `35_control_hazards` of our repository link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-flush`, `01-branch-in-ex`, `02-prediction`.
+If you cloned it earlier, `git pull` fetches the latest version.
+====
+
+=== What exactly is the problem?
+
+// - The pipeline must fetch a new instruction in EVERY cycle - but whether bne jumps is only known in MEM,
+//   three cycles later. Until then, IF simply keeps fetching PC + 4.
+// - Without knowing it, our pipeline already makes a guess: "the branch is not taken".
+//   * guess right (branch not taken): everything is fine, no cycle lost
+//   * guess wrong (branch taken): three wrong instructions are in IF, ID and EX
+// - FIGURE (TODO): pipeline diagram - bne in MEM, three instructions behind it marked as "wrong path".
+// - Chapter 33 left these wrong instructions running (and covered them with nops).
+//   The correct solution: throw them away.
+
+=== Solution 1: flush the wrong instructions
+
+// - Flush (also squash): when the branch in MEM is taken, the three younger instructions become bubbles -
+//   the same mechanism as the load-use stall in chapter 34 (all control signals 0).
+//   * IF/ID, ID/EX and EX/MEM get a bubble, the PC gets the branch target
+//   * nothing has been written yet: the wrong instructions are still before MEM and WB - flushing is safe
+// - FIGURE (TODO): same diagram with the three instructions crossed out / turned into bubbles.
+// - Result: the program needs no nops any more - it is plain RISC-V.
+// - Cost: every TAKEN branch costs 3 cycles (branch penalty); not-taken branches cost nothing.
+//   Counter program: 9 taken branches × 3 = 27 lost cycles => 37 + 27 = 64 cycles -
+//   exactly as many as with nops! Flushing makes branches correct, not faster.
+
+=== Solution 2: decide earlier
+
+// - The later the decision, the more wrong instructions. Can bne be decided earlier?
+//   * in EX: the ALU comparison is ready at the end of EX - just use it there instead of one stage later
+//     => 2 wrong instructions, penalty 2 (01-branch-in-ex)
+//   * in ID: a separate comparator (==) and adder for the target in the ID stage => penalty 1.
+//     Price: the operands are needed in ID, one stage earlier => forwarding into ID, and a stall if the
+//     instruction directly before computes the operand. This is what the classic textbook pipeline does.
+// - Counter program (measured, 01-branch-in-ex): decision in EX: 37 + 9 × 2 = 55 cycles.
+
+=== Solution 3: predict
+
+// - Idea: guess the outcome as early as IF, and only flush when the guess was wrong.
+// - Static prediction (no hardware memory):
+//   * "never taken" - what we have done so far
+//   * "backward taken, forward not taken": a branch that jumps back is usually a loop - our bne!
+// - Dynamic prediction: remember what each branch did last time.
+//   * branch history table (BHT): a small table, indexed by some bits of the PC
+//   * 1-bit predictor: "same as last time" - mispredicts twice per loop (at the end, and again at the next start)
+//   * 2-bit saturating counter: changes its prediction only after two wrong guesses in a row
+//     FIGURE (TODO): state diagram of the 2-bit counter (strongly/weakly taken/not taken) -
+//     a Moore automaton like in chapter 14!
+// - Branch target buffer (BTB): knowing "taken" is not enough - IF also needs the TARGET address
+//   in the same cycle. The BTB remembers the target of each branch.
+// - Misprediction => flush, as in solution 1.
+// - Counter program (measured, 02-prediction): only the first bne (not in the BTB yet)
+//   and the last one (loop exit) are mispredicted. The first costs 2 cycles; the bubbles of the last one
+//   come after the last bne has left the pipeline => 37 + 2 = 39 cycles.
+
+[NOTE]
+====
+// Box: the branch delay slot revisited (chapter 33): MIPS made the instruction after a branch part of the
+// architecture - always executed. One slot was cheap in a 5-stage pipeline, but it becomes a burden for
+// longer pipelines and predictors; RISC-V deliberately has no delay slots.
+====
+
+=== Verilog
+
+// - 00-flush: flush signal from MEM, bubbles into IF/ID, ID/EX, EX/MEM; program without any nops.
+// - 01-branch-in-ex: PC update and flush already in EX; only IF/ID and ID/EX are flushed.
+// - 02-prediction: bht.v (2-bit counters) and btb.v in IF, check in EX, flush on misprediction.
+// - Show diffs against the previous version again, the complete cpu.v collapsible.
+// - Testbench: pipeline diagram with "flush" marked, counts taken branches, mispredictions and lost cycles.
+
+=== Performance: was it worth it?
+
+// - Counter program, now WITHOUT any nops (measured with the testbenches):
+//
+//   | CPU | cycles | CPU time | speedup
+//   | single-cycle | 33 | 26.4 ns | 1.0
+//   | multi-cycle | 122 | 24.4 ns | 1.08
+//   | pipeline with nops (ch. 33) | 85 | 17.0 ns | 1.55
+//   | forwarding, branch nops (ch. 34) | 64 | 12.8 ns | 2.06
+//   | flush, decision in MEM | 64 | 12.8 ns | 2.06
+//   | flush, decision in EX | 55 | 11.0 ns | 2.4
+//   | 2-bit prediction + BTB | 39 | 7.8 ns | 3.4
+//   | ideal pipeline | 37 | 7.4 ns | 3.6
+//
+// - From 85 to 39 cycles in two chapters - the pipeline almost reaches its ideal (37).
+// - Why prediction matters more in long pipelines: the penalty grows with the number of stages before the decision
+//   (link to the Pentium 4 with 20-31 stages in chapter 33).
+
+=== Branch prediction in real processors
+
+// - Modern predictors are far more elaborate (history of many branches, several tables) and very accurate.
+//   (TODO verify before writing: typical accuracy numbers and predictor names, e.g. TAGE.)
+// - Side note: predicting means executing instructions before it is certain they are needed (speculation) -
+//   chapter 37 comes back to this, including why it led to security problems (Spectre).
+
+=== Try it yourself
+
+// - Count by hand: how many cycles does the counter program need with "backward taken, forward not taken"?
+// - Replace the 2-bit counter by a 1-bit predictor: how many mispredictions in the counter loop?
+// - A loop that runs only twice: is the 2-bit counter still better than the 1-bit predictor?
+// - Make the BHT smaller (1 entry): what happens with two branches in the program?
+// - Decision in ID: which extra hardware is needed (comparator, forwarding into ID, stall)? Sketch it.
+
+=== Summary
+
+// - Control hazards: the pipeline fetches before it knows where the program continues.
+// - Flush makes it correct: wrongly fetched instructions become bubbles, the program needs no nops.
+// - Deciding earlier makes it cheaper: penalty 3 (MEM) => 2 (EX) => 1 (ID).
+// - Prediction makes it fast: with 2-bit counters and a BTB, only a few branches cost anything.
+// - Outlook: the pipeline is now fast - but it is waiting for the memory. Chapter 36: caches.
