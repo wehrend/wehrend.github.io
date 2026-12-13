@@ -1,0 +1,344 @@
+---
+title: "Steuer-Hazards"
+date: 2026-12-13
+weight: 350
+tags: ["RISC-V", "Pipelining", "Steuer-Hazard", "Flush", "Sprungvorhersage"]
+category: "digital_logik_4"
+link:
+description: "Welcher Befehl kommt als Nächstes? Falsche Befehle verwerfen, Sprünge früher entscheiden - und sie vorhersagen."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logik_4"
+---
+
+{{< katex />}}
+
+== Steuer-Hazards
+
+Rückblick auf Kapitel 34: Die nops für Daten-Hazards sind weg (64 Takte), aber hinter jedem `bne` (branch if not equal) stehen immer noch 3 nops.
+
+Schlimmer als langsam: Unsere Pipeline ist nicht einmal korrektes RISC-V. Sie führt die 3 Befehle hinter einem genommenen Sprung aus - RISC-V hat aber keine Delay Slots,
+ein korrektes Programm ohne nops würde also Unsinn rechnen (siehe `hazard_tb.v`, Kapitel 33).
+
+In diesem Kapitel machen wir Sprünge erst korrekt (Flush), dann schnell (früher entscheiden, vorhersagen).
+Am Ende des Kapitels läuft das Zählprogramm als ganz normales RISC-V ohne ein einziges nop, nah an den idealen 37 Takten.
+
+[TIP]
+====
+Alle Beispiele dieses Kapitels liegen im Ordner `35_control_hazards` unseres Repositorys link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-flush`, `01-branch-in-ex`, `02-prediction`.
+Wenn du es schon früher geklont hast, holt `git pull` die neueste Version.
+====
+
+=== Was genau ist das Problem?
+
+Die Pipeline muss in JEDEM Takt einen neuen Befehl holen - ob `bne` springt, steht aber erst in MEM fest, drei Takte später.
+Bis dahin holt IF einfach weiter ab PC + 4.
+Ohne es zu wissen, rät unsere Pipeline damit schon: „Der Sprung wird nicht genommen.“
+
+* richtig geraten (Sprung nicht genommen): alles in Ordnung, kein Takt verloren
+* falsch geraten (Sprung genommen): drei falsche Befehle stehen in IF, ID und EX
+
+image:./files/control_hazard_wrong_path.svg[width=100%,alt="Drei Befehle vom falschen Pfad hinter einem genommenen Sprung"]
+
+Kapitel 33 hat diese falschen Befehle weiterlaufen lassen (und sie mit nops überdeckt).
+Die richtige Lösung: sie wegwerfen.
+
+=== Lösung 1: die falschen Befehle verwerfen (Flush)
+
+Flush (auch Squash): Wird der Sprung in MEM genommen, werden die drei jüngeren Befehle zu Blasen -
+derselbe Mechanismus wie beim Load-Use-Stall in Kapitel 34 (alle Steuersignale 0).
+
+* IF/ID, ID/EX und EX/MEM bekommen eine Blase, der PC bekommt das Sprungziel
+* geschrieben wurde noch nichts: Die falschen Befehle sind noch vor MEM und WB - der Flush ist gefahrlos
+
+image:./files/control_hazard_flush.svg[width=100%,alt="Flush: die falschen Befehle werden zu Blasen"]
+
+Ergebnis: Das Programm braucht keine nops mehr - es ist ganz normales RISC-V.
+
+Kosten: Jeder GENOMMENE Sprung kostet 3 Takte (Branch Penalty); nicht genommene Sprünge kosten nichts.
+Zählprogramm: 9 genommene Sprünge × 3 = 27 verlorene Takte => 37 + 27 = 64 Takte -
+genau so viele wie mit nops! *Flush macht Sprünge korrekt, nicht schneller.*
+
+=== Lösung 2: früher entscheiden
+
+Je später die Entscheidung, desto mehr falsche Befehle. Lässt sich `bne` früher entscheiden?
+
+* in EX: Der Vergleich der ALU ist am Ende von EX fertig - also gleich dort verwenden statt eine Stufe später
+  => 2 falsche Befehle, Penalty 2 (siehe `01-branch-in-ex`)
+* in ID: ein eigener Vergleicher (==) und ein Addierer für das Ziel in der ID-Stufe => Penalty 1. +
+  Der Preis: Die Operanden werden schon in ID gebraucht, eine Stufe früher => Forwarding nach ID und ein Stall, wenn der
+  Befehl direkt davor den Operanden berechnet. So macht es die klassische Lehrbuch-Pipeline.
+
+Zählprogramm (gemessen, `01-branch-in-ex`), Entscheidung in EX: 37 + 9 × 2 = 55 Takte.
+
+=== Lösung 3: vorhersagen
+
+Idee: das Ergebnis schon in IF raten und nur dann flushen, wenn falsch geraten wurde.
+
+Statische Vorhersage (ohne Speicher in der Hardware):
+
+* „nie genommen“ - was wir bisher gemacht haben
+* „rückwärts genommen, vorwärts nicht“: Ein Sprung zurück ist meistens eine Schleife - unser `bne`!
+
+Dynamische Vorhersage: sich merken, was jeder Sprung beim letzten Mal getan hat.
+
+* Branch History Table (BHT): eine kleine Tabelle, indiziert über einige Bits des PC
+* 1-Bit-Vorhersage: „wie beim letzten Mal“ - liegt pro Schleife zweimal falsch (am Ende und beim nächsten Start wieder)
+* 2-Bit-Sättigungszähler: ändert seine Vorhersage erst nach zwei Fehlern hintereinander - ein Moore-Automat wie in Kapitel 14
+
+image:./files/branch_predictor_fsm.svg[width=100%,alt="Zustandsdiagramm des 2-Bit-Sättigungszählers"]
+
+Branch Target Buffer (BTB): „genommen“ zu wissen reicht nicht - IF braucht im selben Takt auch die ZIELADRESSE.
+Der BTB merkt sich das Ziel jedes Sprungs.
+
+Falsche Vorhersage => Flush, wie in Lösung 1.
+
+Zählprogramm (gemessen, `02-prediction`): Falsch vorhergesagt werden nur das erste `bne` (noch nicht im BTB) und das letzte (Schleifenende).
+Das erste kostet 2 Takte; die Blasen des letzten kommen erst, nachdem das letzte `bne` die Pipeline verlassen hat => 37 + 2 = 39 Takte.
+
+[NOTE]
+====
+*Der Branch Delay Slot, noch einmal (siehe Kapitel 33):*
+MIPS hat den Befehl nach einem Sprung zum Teil der Architektur gemacht - er wird immer ausgeführt. Ein Slot war in einer fünfstufigen Pipeline billig,
+wird aber bei längeren Pipelines und mit Sprungvorhersage zur Last; RISC-V hat bewusst keine Delay Slots.
+====
+
+=== Verilog
+
+Alle drei Versionen lassen das Zählprogramm aus Kapitel 26 unverändert laufen - ohne ein einziges nop.
+Wie in Kapitel 34 zeigen wir nur, was sich gegenüber der vorigen Version ändert; das vollständige `cpu.v`
+steht jeweils in einem Block zum Aufklappen.
+
+==== 00-flush: Flush in MEM
+
+Gegenüber der CPU aus Kapitel 34 ändert sich `cpu.v` an vier Stellen (im Code mit FLUSH markiert):
+
+[source,diff]
+----
+     wire        pc_src;
++    wire        flush = pc_src;                  // FLUSH: taken branch in MEM
+ ...
+         if (rst)         pc <= 0;
+-        else if (!stall) pc <= pc_next;           // STALL: keep the PC
++        else if (flush)  pc <= branch_target_mem;  // FLUSH: has priority over the stall
++        else if (!stall) pc <= pc_next;            // STALL: keep the PC
+ ...
+-        if (rst) begin                                                         // IF/ID
++        if (rst || flush) begin                  // FLUSH: bubble instead of the wrong instruction
+ ...
+-        if (rst || stall) begin                                                // ID/EX
++        if (rst || stall || flush) begin         // STALL or FLUSH: a bubble instead of the instruction
+ ...
+-        if (rst) begin                                                         // EX/MEM
++        if (rst || flush) begin                  // FLUSH: bubble instead of the wrong instruction
+----
+
+. `flush` ist einfach „der Sprung in MEM wird genommen“ - das Signal `pc_src` gab es schon.
+. Der PC übernimmt das Sprungziel. Der Flush hat Vorrang vor einem Stall: Ein Befehl, der auf einen Load wartet,
+  ist ohnehin auf dem falschen Pfad.
+. IF/ID, ID/EX und EX/MEM bekommen eine Blase - im selben `if`-Zweig wie beim Reset, genau wie der Stall in Kapitel 34.
+
+.Das vollständige cpu.v (00-flush)
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_flush.v[]
+----
+====
+
+Die Testbench `cpu_tb.v` markiert jeden Flush. In Takt 9 steht `bne` in MEM und wird genommen - `beq` und die beiden nops
+dahinter werden zu Blasen, und IF macht bei `add` (0x0C) weiter:
+
+----
+cycle  8   IF nop  1c   ID beq  18   EX bne  14   MEM sw   10   WB add  0c   fwd A  W B --
+cycle  9   IF nop  20   ID nop  1c   EX beq  18   MEM bne  14   WB sw   10   fwd A -- B --   FLUSH
+cycle 10   IF add  0c   ID bub  00   EX bub  00   MEM bub  00   WB bne  14   fwd A -- B --
+...
+33 instructions in 64 cycles = 33 + 4 to fill the pipeline + 27 lost
+  9 flushes by bne x 3 bubbles = 27 lost cycles
+  CPI = 1.94, CPU time with 200 ps per cycle: 64 x 200 ps = 12.8 ns
+PASSED: counted to 10 without a single nop, 33 instructions in 64 cycles
+----
+
+==== 01-branch-in-ex: eine Stufe früher entscheiden
+
+Der Vergleich der ALU ist am Ende von EX fertig - also wandert die Entscheidung dorthin (im Code mit EX markiert):
+
+[source,diff]
+----
+-    wire        pc_src;
+-    wire        flush = pc_src;                  // FLUSH: taken branch in MEM
+-    wire [31:0] branch_target_mem;
+-    wire [31:0] pc_next = pc_src ? branch_target_mem : pc_plus4;
++    wire        flush;                           // taken branch in EX
++    wire [31:0] branch_target;                   // computed in EX
+ ...
+-        else if (flush)  pc <= branch_target_mem;  // FLUSH: has priority over the stall
+-        else if (!stall) pc <= pc_next;            // STALL: keep the PC
++        else if (flush)  pc <= branch_target;      // EX: target from the EX stage
++        else if (!stall) pc <= pc_plus4;           // STALL: keep the PC
+ ...
++    // EX: decide right here - only IF and ID hold wrong instructions
++    assign flush = id_ex_branch & branch_taken;
+ ...
+-        if (rst || flush) begin                  // FLUSH: bubble instead of the wrong instruction
++        if (rst) begin                           // EX: the branch itself moves on, no flush here
+----
+
+. `flush` kommt jetzt direkt aus EX: Sprungbefehl UND Vergleich sagt „genommen“.
+. Der PC bekommt das in EX berechnete Ziel.
+. EX/MEM wird nicht mehr geflusht - dort landet der Sprung selbst. Die Sprung-Felder in EX/MEM
+  (`ex_mem_branch`, `ex_mem_taken`, `ex_mem_branch_target`) sind weg.
+
+.Das vollständige cpu.v (01-branch-in-ex)
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_branch_in_ex.v[]
+----
+====
+
+Jetzt kommt der Flush einen Takt früher (Takt 8), und es folgen nur zwei Blasen:
+
+----
+cycle  8   IF nop  1c   ID beq  18   EX bne  14   MEM sw   10   WB add  0c   fwd A  W B --   FLUSH
+cycle  9   IF add  0c   ID bub  00   EX bub  00   MEM bne  14   WB sw   10   fwd A -- B --
+...
+33 instructions in 55 cycles = 33 + 4 to fill the pipeline + 18 lost
+  9 flushes by bne x 2 bubbles = 18 lost cycles
+  CPI = 1.67, CPU time with 200 ps per cycle: 55 x 200 ps = 11.0 ns
+PASSED: counted to 10 without a single nop, 33 instructions in 55 cycles
+----
+
+==== 02-prediction: in IF vorhersagen, in EX prüfen
+
+Der Vorhersager ist ein eigenes Modul - 2-Bit-Zähler (das Zustandsdiagramm oben) und ein Branch Target Buffer:
+
+[source,verilog]
+----
+include::./files/branch_predictor.v[]
+----
+
+In `cpu.v` wird die Vorhersage in IF abgefragt, wandert mit dem Befehl mit und wird in EX geprüft (im Code mit PRED markiert):
+
+[source,diff]
+----
++    branch_predictor bp (
++        .clk(clk), .rst(rst),
++        .pc(pc), .predict_taken(predict_taken), .predict_target(predict_target),
++        .update(id_ex_branch), .update_pc(id_ex_pc), .taken(branch_taken), .target(branch_target)
++    );
++
++    wire [31:0] pc_predicted = predict_taken ? predict_target : pc_plus4;
+ ...
+-        else if (flush)  pc <= branch_target;      // EX: target from the EX stage
+-        else if (!stall) pc <= pc_plus4;           // STALL: keep the PC
++        else if (flush)  pc <= correct_pc;         // PRED: correct a wrong prediction
++        else if (!stall) pc <= pc_predicted;       // PRED: follow the prediction
+ ...
++            if_id_pred <= predict_taken;         // PRED
+ ...
++            id_ex_pred       <= if_id_pred;                  // PRED
+ ...
+-    // EX: decide right here - only IF and ID hold wrong instructions
+-    assign flush = id_ex_branch & branch_taken;
++    // PRED: decide right here and compare with the prediction - on a misprediction
++    // only IF and ID hold wrong instructions
++    wire actual_taken = id_ex_branch & branch_taken;
++    assign flush      = id_ex_branch & (actual_taken != id_ex_pred);
++    assign correct_pc = actual_taken ? branch_target : id_ex_pc + 4;
+----
+
+. IF folgt der Vorhersage: vorhergesagtes Ziel oder PC + 4.
+. Die Vorhersage wandert in IF/ID und ID/EX mit (`if_id_pred`, `id_ex_pred`).
+. In EX bedeutet `flush` jetzt „die Vorhersage war falsch“ - in BEIDE Richtungen: „genommen“ vorhergesagt, aber nicht genommen,
+  oder „nicht genommen“ vorhergesagt, aber genommen. `correct_pc` ist die Adresse, an der das Programm wirklich weitergeht.
+. Der Vorhersager lernt aus jedem Sprung in EX (`update`).
+
+.Das vollständige cpu.v (02-prediction)
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_prediction.v[]
+----
+====
+
+Das erste `bne` kennt der Vorhersager noch nicht - falsch vorhergesagt, Flush in Takt 8. Ab dann holt IF `add`
+direkt nach `bne` (Takte 11/12) - ein genommener Sprung ohne einen einzigen verlorenen Takt:
+
+----
+cycle  8   IF nop  1c   ID beq  18   EX bne  14   MEM sw   10   WB add  0c   fwd A  W B --   FLUSH (mispredicted)
+cycle  9   IF add  0c   ID bub  00   EX bub  00   MEM bne  14   WB sw   10   fwd A -- B --
+cycle 10   IF sw   10   ID add  0c   EX bub  00   MEM bub  00   WB bne  14   fwd A -- B --
+cycle 11   IF bne  14   ID sw   10   EX add  0c   MEM bub  00   WB bub  00   fwd A -- B --      IF: predict taken
+cycle 12   IF add  0c   ID bne  14   EX sw   10   MEM add  0c   WB bub  00   fwd A -- B  M
+...
+33 instructions in 39 cycles = 33 + 4 to fill the pipeline + 2 lost
+  2 mispredictions of bne x 2 bubbles = 4 lost cycles
+  (first bne: not in the predictor yet; last bne: loop exit - its 2 bubbles come after the end of the measurement)
+  CPI = 1.18, CPU time with 200 ps per cycle: 39 x 200 ps = 7.8 ns
+PASSED: counted to 10 without a single nop, 33 instructions in 39 cycles
+----
+
+=== Performance: Hat es sich gelohnt?
+
+Zählprogramm, jetzt OHNE jedes nop (gemessen mit den Testbenches):
+
+[width="100%",options="header"]
+|===
+| CPU | Takte | CPU-Zeit | Speedup
+| Single-Cycle | 33 | 26,4 ns | 1,0
+| Multi-Cycle | 122 | 24,4 ns | 1,08
+| Pipeline mit nops (Kap. 33) | 85 | 17,0 ns | 1,55
+| Forwarding, nops hinter Sprüngen (Kap. 34) | 64 | 12,8 ns | 2,06
+| Flush, Entscheidung in MEM | 64 | 12,8 ns | 2,06
+| Flush, Entscheidung in EX | 55 | 11,0 ns | 2,4
+| 2-Bit-Vorhersage + BTB | 39 | 7,8 ns | 3,4
+| ideale Pipeline | 37 | 7,4 ns | 3,6
+|===
+
+Von 85 auf 39 Takte in zwei Kapiteln - die Pipeline erreicht fast ihr Ideal (37).
+Warum Vorhersage bei langen Pipelines wichtiger ist: Die Penalty wächst mit der Zahl der Stufen vor der Entscheidung
+(man denke an den Pentium 4 mit 20 bis 31 Stufen aus Kapitel 33).
+
+=== Sprungvorhersage in echten Prozessoren
+
+Unser Vorhersager ist der klassische aus den Lehrbüchern. Echte Prozessoren gehen viel weiter, und moderne
+Vorhersager liegen in deutlich mehr als 95 % aller Fälle richtig.
+
+* Das bekannteste Verfahren heute ist *TAGE* (TAgged GEometric history length), 2006 von André Seznec veröffentlicht.
+  Statt nur auf die Geschichte eines einzelnen Sprungs zu schauen, nutzt es die Ergebnisse der letzten Sprünge im Programm -
+  in mehreren Tabellen mit geometrisch wachsenden Historienlängen, und es nimmt die längste Historie, die passt.
+  Seine Basis ist eine Tabelle aus 2-Bit-Zählern - genau der Vorhersager aus diesem Kapitel.
+* Die erweiterte Version TAGE-SC-L (mit einem „statistischen Korrektor“ und einem Schleifen-Vorhersager) gilt als
+  Stand der Technik; mit 64 KB Speicher macht sie auf den Benchmark-Traces der Wettbewerbe für Sprungvorhersage
+  weniger als 4 Fehlvorhersagen pro 1000 Befehle.
+* Echte Chips: AMDs Zen nutzt einen Perceptron-Vorhersager (ein sehr einfaches neuronales Netz); ab Zen 2
+  arbeitet dahinter ein TAGE-Vorhersager als zweite Stufe.
+* Noch nicht gelöst: Selbst die wenigen verbleibenden Fehlvorhersagen kosten in einer langen Pipeline viel - sie zu beseitigen,
+  brächte etwa so viel wie eine neue Fertigungstechnik.
+
+Randbemerkung: Vorhersagen heißt, Befehle auszuführen, bevor feststeht, dass sie gebraucht werden (Spekulation).
+Kapitel 37 kommt darauf zurück - auch darauf, warum das zu Sicherheitsproblemen geführt hat (Spectre).
+
+=== Probier es selbst
+
+- Zähle von Hand: Wie viele Takte braucht das Zählprogramm mit „rückwärts genommen, vorwärts nicht“?
+- Ersetze den 2-Bit-Zähler durch eine 1-Bit-Vorhersage: Wie viele Fehlvorhersagen gibt es in der Zählschleife?
+- Eine Schleife, die nur zweimal läuft: Ist der 2-Bit-Zähler dann immer noch besser als die 1-Bit-Vorhersage?
+- Mach die BHT kleiner (1 Eintrag): Was passiert mit zwei Sprüngen im Programm?
+- Entscheidung in ID: Welche zusätzliche Hardware braucht es (Vergleicher, Forwarding nach ID, Stall)? Skizziere sie.
+
+=== Zusammenfassung
+
+- Steuer-Hazards: Die Pipeline holt Befehle, bevor sie weiß, wo das Programm weitergeht.
+- Flush macht es korrekt: Falsch geholte Befehle werden zu Blasen, das Programm braucht keine nops.
+- Früher entscheiden macht es billiger: Penalty 3 (MEM) => 2 (EX) => 1 (ID).
+- Vorhersage macht es schnell: Mit 2-Bit-Zählern und einem BTB kosten nur noch wenige Sprünge etwas.
+- Ausblick: Die Pipeline ist jetzt schnell - aber sie wartet auf den Speicher. Kapitel 36: Caches.

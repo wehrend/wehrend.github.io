@@ -8,7 +8,6 @@ link:
 description: "Which instruction comes next? Flushing wrong instructions, deciding branches earlier - and predicting them."
 type: text
 bookHidden: true
-draft: true
 menu:
   docs:
     parent: "digital_logic_4"
@@ -18,11 +17,13 @@ menu:
 
 == Control Hazards
 
-Recap of chapter 34: The data-hazard nops are gone (with 64 clock cycles), but every bne (branch-not-equal) is still followed by 3 nops.
-Worse than slow: Our pipeline is not even correct RISC-V. It executes the 3 instructions behind a taken branch - RISC-V no delay slots,
-a correct program without nops wouls compute garbage (see hazard_tb.v, chapter 33).
-This chapter: Make branches correct first (flush), then fast (decide earlier, predict).
-At the end of this chaoter stands the counter programm as plain RISC-V without a single nop, close to the ideal 37 cycles.
+Recap of chapter 34: the data-hazard nops are gone (64 clock cycles), but every `bne` (branch if not equal) is still followed by 3 nops.
+
+Worse than slow: our pipeline is not even correct RISC-V. It executes the 3 instructions behind a taken branch - but RISC-V has no delay slots,
+so a correct program without nops would compute garbage (see `hazard_tb.v`, chapter 33).
+
+In this chapter, we make branches correct first (flush), then fast (decide earlier, predict).
+At the end of the chapter, the counter program runs as plain RISC-V without a single nop, close to the ideal 37 cycles.
 
 [TIP]
 ====
@@ -33,65 +34,76 @@ If you cloned it earlier, `git pull` fetches the latest version.
 
 === What exactly is the problem?
 
-The pipeline must fetch a new instruction in EVERY clock cycle - bute whether bne jumps is only known in MEM, three clock cycles later. 
-Until then, IF simply keeps fetching PC + 4. 
-Without knowing it, our pipeline already a guess: "the branch is not taken".
+The pipeline must fetch a new instruction in EVERY clock cycle - but whether `bne` jumps is only known in MEM, three clock cycles later.
+Until then, IF simply keeps fetching PC + 4.
+Without knowing it, our pipeline already makes a guess: "the branch is not taken".
+
 * guess right (branch not taken): everything is fine, no clock cycle lost
 * guess wrong (branch taken): three wrong instructions are in IF, ID and EX
 
 image:./files/control_hazard_wrong_path.svg[width=100%,alt="Three instructions from the wrong path behind a taken branch"]
 
-Chapter 33 left these wrong instructions running (and covered the with nops).
+Chapter 33 left these wrong instructions running (and covered them with nops).
 The correct solution: throw them away.
 
 === Solution 1: flush the wrong instructions
 
-Flush (also squash): When the branch in MEM is taken, the three younger instructions become bubbles - 
+Flush (also squash): when the branch in MEM is taken, the three younger instructions become bubbles -
 the same mechanism as the load-use stall in chapter 34 (all control signals 0).
-  * IF/ID, ID/EX and EX/MEM get a bubble, the PC gets the branch target
-  * nothing has been written yet: the wrong instructions are still before MEM and WB - flushing is safe
+
+* IF/ID, ID/EX and EX/MEM get a bubble, the PC gets the branch target
+* nothing has been written yet: the wrong instructions are still before MEM and WB - flushing is safe
 
 image:./files/control_hazard_flush.svg[width=100%,alt="Flush: the wrong instructions become bubbles"]
 
 Result: the program needs no nops any more - it is plain RISC-V.
+
 Cost: every TAKEN branch costs 3 clock cycles (branch penalty); not-taken branches cost nothing.
-Counter program: 9 taken branches x 3 = 27 lost clock cycle => 37 + 27 = 64 clock cycles - 
-exactly as many as with nops! Flushing makes branches correct, not faster.
+Counter program: 9 taken branches × 3 = 27 lost clock cycles => 37 + 27 = 64 clock cycles -
+exactly as many as with nops! *Flushing makes branches correct, not faster.*
 
 === Solution 2: decide earlier
 
-The later the decision, the more wrong instructions. Can bne be decided earlier?
-  * in EX: the ALU comparision is ready at the end of EX - just use it there instead of one stage later
-    => 2 wrong instructions, penalty 2 (see 01-branch-in-ex)
-  * in ID: a seaparate comparatot (==) and adder for the target in the ID stage => penalty 1. 
-  Price: the operands are needed in ID, one stage earlieer => forwarding into ID, and stall if the 
-  instruction directly before computes the operand. This is what the classsic textbook pipeline does.
-Counter program (measured, 01-branch-in-ex); decision in EX: 37 + 9 x 2 = 55 clock cycles.
+The later the decision, the more wrong instructions. Can `bne` be decided earlier?
+
+* in EX: the ALU comparison is ready at the end of EX - just use it there instead of one stage later
+  => 2 wrong instructions, penalty 2 (see `01-branch-in-ex`)
+* in ID: a separate comparator (==) and an adder for the target in the ID stage => penalty 1. +
+  Price: the operands are needed in ID, one stage earlier => forwarding into ID, and a stall if the
+  instruction directly before computes the operand. This is what the classic textbook pipeline does.
+
+Counter program (measured, `01-branch-in-ex`), decision in EX: 37 + 9 × 2 = 55 clock cycles.
 
 === Solution 3: predict
 
-Idea: giess the outcome as early as IF, and only flush when the guess was wrong.
-Static prediction (no hardwade memory): 
+Idea: guess the outcome as early as IF, and only flush when the guess was wrong.
+
+Static prediction (no hardware memory):
+
 * "never taken" - what we have done so far
-* "backward taken, forward not taken": a branch that kumps back is usually a loop - our bne!
-Dynamic prediction: remember what eacj branch did last time.
-  * branch history table (BHT): a small table, indexed by some bits of the PC
-  * 1-bit predictor: "same as last time" - mispredicts twice per loop (at the end, and again at the next start)
-  * 2-bit saturating counter: changes its prediction only after two wrong guesses in a row
+* "backward taken, forward not taken": a branch that jumps back is usually a loop - our `bne`!
+
+Dynamic prediction: remember what each branch did last time.
+
+* branch history table (BHT): a small table, indexed by some bits of the PC
+* 1-bit predictor: "same as last time" - mispredicts twice per loop (at the end, and again at the next start)
+* 2-bit saturating counter: changes its prediction only after two wrong guesses in a row - a Moore automaton like in chapter 14
 
 image:./files/branch_predictor_fsm.svg[width=100%,alt="State diagram of the 2-bit saturating counter"]
 
-Branch target buffer (BTB): knowing "taken" is not enough - IF also needs the TARGET address in the same clock cycle. 
-The BTB remembers the target of each branch,
+Branch target buffer (BTB): knowing "taken" is not enough - IF also needs the TARGET address in the same clock cycle.
+The BTB remembers the target of each branch.
+
 Misprediction => flush, as in solution 1.
-Counter program (measured, 02-prediction): only the first bne (not in the BTB yet) and thelast one (loop exit) are mispredicted.
+
+Counter program (measured, `02-prediction`): only the first `bne` (not in the BTB yet) and the last one (loop exit) are mispredicted.
 The first costs 2 clock cycles; the bubbles of the last one come after the last bne has left the pipeline => 37 + 2 = 39 clock cycles.
 
 [NOTE]
 ====
-.The branch delay slot revisited (see chapter 33):
+*The branch delay slot revisited (see chapter 33):*
 MIPS made the instruction after a branch part of the architecture - always executed. One slot was cheap in a 5-stage pipeline, 
-but it becomes a burden for longet pipelines and predictors; RISC-V deliberately has no delay slots.
+but it becomes a burden for longer pipelines and predictors; RISC-V deliberately has no delay slots.
 ====
 
 
@@ -280,7 +292,7 @@ PASSED: counted to 10 without a single nop, 33 instructions in 39 cycles
 
 Counter program, now WITHOUT any nops (measured with the testbenches):
 
-[width="100%"]
+[width="100%",options="header"]
 |===
 | CPU | cycles | CPU time | speedup
 | single-cycle | 33 | 26.4 ns | 1.0
@@ -294,12 +306,10 @@ Counter program, now WITHOUT any nops (measured with the testbenches):
 |===
 
 From 85 to 39 clock cycles in two chapters - the pipeline almost reaches its ideal (37).
-Why prediction matters more in long pipelines: The penalty grows with the number of stages before the decision
-//   (link to the Pentium 4 with 20-31 stages in chapter 33).
+Why prediction matters more in long pipelines: the penalty grows with the number of stages before the decision
+(think of the Pentium 4 with 20 to 31 stages from chapter 33).
 
 === Branch prediction in real processors
-Modern predictors are far more elaborate (history of many branches, several tables) and very accurate.
-//   (TODO verify before writing: typical accuracy numbers and predictor names, e.g. TAGE.)
 
 Our predictor is the classic one from the textbooks. Real processors go much further, and modern
 predictors are right in well over 95 % of all cases.
@@ -318,8 +328,6 @@ predictors are right in well over 95 % of all cases.
 
 Side note: predicting means executing instructions before it is certain that they are needed (speculation).
 Chapter 37 comes back to this - including why it led to security problems (Spectre).
-Side note: predicting means executing instructions before it is certain they are needed (speculation) -
-chapter 37 comes back to this, including why it led to security problems (Spectre).
 
 === Try it yourself
 
@@ -335,4 +343,5 @@ chapter 37 comes back to this, including why it led to security problems (Spectr
 - Flush makes it correct: wrongly fetched instructions become bubbles, the program needs no nops.
 - Deciding earlier makes it cheaper: penalty 3 (MEM) => 2 (EX) => 1 (ID).
 - Prediction makes it fast: with 2-bit counters and a BTB, only a few branches cost anything.
+- Outlook: the pipeline is now fast - but it is waiting for the memory. Chapter 36: caches.
 - Outlook: the pipeline is now fast - but it is waiting for the memory. Chapter 36: caches.
