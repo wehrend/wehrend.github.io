@@ -1,0 +1,357 @@
+---
+title: "Die CPU beschleunigen: Caches und Caching"
+date: 2026-12-16
+weight: 360
+tags: ["RISC-V", "Cache", "Speicherhierarchie", "Lokalität", "direct-mapped", "assoziativ"]
+category: "digital_logik_4"
+link:
+description: "Befehle und Daten nah an der CPU halten: Lokalität, Aufbau von Caches und die Speicherhierarchie."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logik_4"
+---
+
+{{< katex />}}
+
+== Caches und Caching
+
+Rückblick auf Kapitel 35: Das Zählprogramm braucht genau 39 Takte, nah an den idealen 37.
+Dabei steckt in den Kapiteln 31–35 eine stillschweigende Annahme: Jeder Speicherzugriff dauert EINEN Takt (200 ps).
+Echter Hauptspeicher (DRAM) ist viel langsamer - ein Zugriff kostet viele Takte (wie die Tabelle weiter unten zeigt).
+
+Ohne Hilfe würde die schnelle Pipeline bei jedem IF und jedem lw/sw stillstehen.
+
+Zurück zum Bücherregal aus dem Kapitel link:/de/pages/13_memory/[Speicher]: Die Register sind das Buch auf dem Schreibtisch,
+die Caches die Bücherregale, und der Arbeitsspeicher ist die öffentliche Bibliothek. Dieses frühe Kapitel hat Caches schon versprochen -
+jetzt lösen wir das Versprechen endlich ein.
+
+Randbemerkung: Dieselbe Idee gibt es auch in Software - link:/de/posts/web/12-caches-and-caching/[Caching in Software] (Browser-Cache und Pythons `lru_cache`).
+
+[TIP]
+====
+Alle Beispiele dieses Kapitels liegen im Ordner `36_caching` unseres Repositorys link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-direct-mapped`, `01-cpu-with-cache`.
+Wenn du es schon früher geklont hast, holt `git pull` die neueste Version.
+====
+
+=== Warum Caches funktionieren: Lokalität
+
+Ein Cache hilft nur, wenn Programme wieder auf dieselben Daten zugreifen - und das tun sie:
+
+* zeitliche Lokalität: Was gerade benutzt wurde, wird bald wieder benutzt +
+  (Zählprogramm: Die 3 Befehle der Schleife werden 10-mal geholt, `sw` schreibt 10-mal an dieselbe Adresse)
+* räumliche Lokalität: Was daneben liegt, wird bald benutzt +
+  (Befehle werden einer nach dem anderen geholt; Arrays werden Element für Element durchlaufen)
+
+Deshalb: Kürzlich benutzte Daten nah an der CPU halten - und ihre Nachbarn gleich mitholen.
+
+=== Treffer, Fehlzugriffe und die mittlere Zugriffszeit
+
+Begriffe:
+
+* Treffer (hit): Die Daten sind im Cache.
+* Fehlzugriff (miss): Sie sind es nicht - sie müssen aus dem Hauptspeicher geholt werden.
+* Trefferquote (hit rate), Fehlzugriffsquote (miss rate) = 1 - Trefferquote, Fehlzugriffsstrafe (miss penalty): die zusätzliche Zeit eines Fehlzugriffs.
+* mittlere Speicherzugriffszeit (average memory access time, AMAT):
+
+++++
+\[ \text{AMAT} = t_\text{hit} + \text{miss rate} \times t_\text{miss penalty} \]
+++++
+
+Ein kleines Beispiel: Trefferzeit 1 Takt, Fehlzugriffsstrafe 50 Takte. Bei 95 % Treffern ergibt das 1 + 0,05 × 50 = 3,5 Takte,
+bei 99 % Treffern 1,5 Takte. Wenige Prozent Trefferquote machen einen großen Unterschied.
+
+Der Bezug zu link:/de/pages/31_performance/[Kapitel 31]: Fehlzugriffe bedeuten Wartetakte => der CPI steigt,
+und die CPU-Leistungsgleichung sagt, um wie viel.
+
+=== Der direct-mapped Cache
+
+Die einfachste Organisation: Jede Speicheradresse hat genau EINEN Platz im Cache.
+Die Adresse wird in drei Felder zerlegt: Tag | Index | Offset
+
+* Offset: welches Byte innerhalb der Cache-Zeile (Block)
+* Index: welche Zeile des Caches
+* Tag: welcher von allen Speicherblöcken, die sich diese Zeile teilen, gerade dort steht
+
+image:files/cache_direct_mapped.svg[Direct-mapped Cache,width="100%"]
+
+Unser Beispiel (wie im Verilog-Code): 8 Zeilen à 4 Wörter = 16 Byte pro Zeile, insgesamt 128 Byte.
+32-Bit-Adresse: Offset 4 Bit, Index 3 Bit, Tag 25 Bit.
+
+Ein durchgerechnetes Beispiel mit einer kurzen Folge von Adressen - Index, Tag, Treffer oder Fehlzugriff -
+gibt die Testbench von `00-direct-mapped` aus (siehe Abschnitt Verilog).
+
+=== Blockgröße und Konflikte
+
+Größere Zeilen nutzen die räumliche Lokalität besser (ein Fehlzugriff bringt mehrere Nachbarn mit) - aber bei gleicher Gesamtgröße
+gibt es weniger Zeilen, und ein Fehlzugriff dauert länger.
+
+Konflikt: Zwei Adressen mit gleichem Index, aber verschiedenem Tag verdrängen sich gegenseitig - eine Schleife, die zwischen ihnen
+abwechselt, verfehlt JEDES Mal (Thrashing), obwohl der Cache fast leer ist.
+
+Die drei Arten von Fehlzugriffen (die „drei Cs“):
+
+* compulsory (zwangsläufig): der erste Zugriff (Kaltstart) - lässt sich nicht vermeiden
+* capacity (Kapazität): Der Cache ist einfach zu klein für die Daten, mit denen das Programm gerade arbeitet
+* conflict (Konflikt): Zwei Blöcke konkurrieren um dieselbe Zeile
+
+=== Assoziativität und Ersetzung
+
+Satzassoziativ (set-associative): Jede Adresse darf in eine von n Zeilen (n-fach, n-way); ein Set aus n Zeilen teilt sich einen Index.
+Die Tags aller n Zeilen werden gleichzeitig verglichen (n Vergleicher).
+
+Vollassoziativ: in jede beliebige Zeile - keine Konflikte, aber ein Vergleicher pro Zeile (nur für sehr kleine Caches, wie unseren BTB).
+
+image:files/cache_associativity.svg[Assoziativität,width="100%"]
+
+Welche Zeile wird verdrängt? LRU (least recently used, die am längsten nicht benutzte) - dieselbe Strategie wie Pythons `lru_cache` im Software-Beitrag.
+Bei 2 Wegen braucht LRU nur ein Bit pro Set.
+
+Der Bezug zu Kapitel 35: Der BTB ist ein kleiner Cache für Sprungziele - mit Tag, Valid-Bit und Index.
+
+=== Schreiben: Write-through und Write-back
+
+Der Befehl `sw` ändert Daten, die vielleicht auch im Cache stehen - was passiert mit dem Hauptspeicher?
+
+* Write-through: Cache UND Hauptspeicher jedes Mal schreiben - einfach, aber jedes `sw` wartet auf den langsamen Speicher
+  (es sei denn, ein Schreibpuffer nimmt die Daten an und die CPU macht weiter)
+* Write-back: nur den Cache schreiben und die Zeile als „dirty“ markieren; erst beim Verdrängen wird sie in den Hauptspeicher zurückgeschrieben
+
+Fehlzugriff beim Schreiben: erst die Zeile holen (write-allocate) oder direkt in den Hauptspeicher schreiben (no-write-allocate).
+
+Unser Verilog-Beispiel liest nur (ein Befehls-Cache) - das Schreiben wird hier erklärt, aber nicht gebaut.
+Ein Daten-Cache bräuchte eine dieser Strategien; das ist eine gute Übung.
+
+=== Verilog
+
+Der Code kommt in zwei Schritten: erst der Cache allein, damit wir einzelne Zugriffe beobachten können,
+dann der Cache in der Pipeline aus Kapitel 35.
+
+==== 00-direct-mapped: der Cache allein
+
+`cache.v` ist genau der Cache aus dem Bild oben: 8 Zeilen mit je 4 Wörtern, mit Valid-Bit und Tag.
+Er liest nur - er ist für Befehle gedacht; das Schreiben funktioniert wie im vorigen Abschnitt beschrieben,
+aber wir bauen es hier nicht.
+
+Bei einem Treffer kommt das Wort im selben Takt heraus. Bei einem Fehlzugriff holt der Cache die ganze Zeile aus dem Hauptspeicher
+(der Zustand „filling“). Sobald die Zeile ankommt, reicht der Cache das gesuchte Wort direkt durch und speichert die Zeile.
+
+[source,verilog]
+----
+include::./files/cache.v[]
+----
+
+Hinter dem Cache sitzt `main_mem.v`, ein absichtlich langsamer Hauptspeicher: Er liefert eine ganze Zeile, aber erst
+`LATENCY` = 10 Takte nach der Anfrage. Er steht für das DRAM, das um ein Vielfaches langsamer ist als die CPU.
+Damit die Testbench die Daten prüfen kann, enthält jedes Wort seine eigene Adresse.
+
+.Das vollständige main_mem.v
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/main_mem.v[]
+----
+====
+
+Die Testbench `cache_tb.v` liest 12 Adressen nacheinander und gibt für jeden Zugriff aus, wie die Adresse
+zerlegt wird, ob es ein Treffer oder ein Fehlzugriff war und wie viele Takte er gedauert hat:
+
+----
+0x00   tag 0  index 0  word 0   MISS  13 cycles   data 0x00
+0x04   tag 0  index 0  word 1   hit    1 cycle    data 0x04
+0x08   tag 0  index 0  word 2   hit    1 cycle    data 0x08
+0x0c   tag 0  index 0  word 3   hit    1 cycle    data 0x0c
+0x00   tag 0  index 0  word 0   hit    1 cycle    data 0x00
+0x10   tag 0  index 1  word 0   MISS  13 cycles   data 0x10
+0x14   tag 0  index 1  word 1   hit    1 cycle    data 0x14
+0x80   tag 1  index 0  word 0   MISS  13 cycles   data 0x80
+0x00   tag 0  index 0  word 0   MISS  13 cycles   data 0x00
+0x84   tag 1  index 0  word 1   MISS  13 cycles   data 0x84
+0x04   tag 0  index 0  word 1   MISS  13 cycles   data 0x04
+0x14   tag 0  index 1  word 1   hit    1 cycle    data 0x14
+
+6 hits, 6 misses, hit rate 50 %
+average access time: 84 cycles / 12 accesses = 7.00 cycles
+----
+
+Hier sind alle Fälle aus diesem Kapitel zu sehen:
+
+* *Räumliche Lokalität:* `0x00` ist ein Fehlzugriff - bringt aber die ganze Zeile mit, deshalb sind `0x04`, `0x08` und `0x0C` Treffer.
+* *Zeitliche Lokalität:* `0x00` ein zweites Mal - Treffer.
+* *Konflikt:* `0x80` hat denselben Index wie `0x00` (Zeile 0), aber einen anderen Tag. Ab da verdrängen sich die beiden Adressen
+  gegenseitig aus Zeile 0 - jeder Zugriff ist ein Fehlzugriff, obwohl die anderen 7 Zeilen fast leer sind.
+  Zeile 1 ist davon nicht betroffen: `0x14` am Ende ist weiterhin ein Treffer.
+
+Ein Fehlzugriff kostet 13 Takte: ein Takt, um den Fehlzugriff zu bemerken, einer, um die Anfrage zu senden, 10 Takte Latenz des Speichers
+und ein Takt, um die Zeile zu übernehmen. Bei einer Trefferquote von nur 50 % beträgt die mittlere Zugriffszeit 7 Takte -
+vergleiche das mit der AMAT-Formel oben.
+
+==== 01-cpu-with-cache: der Cache in der Pipeline
+
+Jetzt kommt der Cache in die CPU aus Kapitel 35 (mit Forwarding, Load-Use-Stall und Sprungvorhersage).
+Die Befehle kommen nicht mehr aus dem idealen 1-Takt-Speicher, sondern aus dem langsamen Hauptspeicher - über den Cache.
+Bei einem Fehlzugriff hat IF keinen Befehl: Der PC bleibt stehen, und eine Blase rückt nach ID.
+Der Rest der Pipeline arbeitet weiter.
+
+`cpu.v` ändert sich an drei Stellen (im Code mit CACHE markiert):
+
+[source,diff]
+----
+ module cpu #(
+-    parameter PROGRAM = "program.hex"
++    parameter PROGRAM = "program.hex",
++    parameter LATENCY = 10,                      // CACHE: cycles of main memory
++    parameter CACHE   = 1                        // CACHE: 0 = no cache (for comparison)
+ ) (
+ ...
+-    instr_mem #(.PROGRAM(PROGRAM)) imem (.addr(pc), .inst(inst));
++    // CACHE: instruction cache in front of the slow main memory
++    wire         fetch_ready, fetch_hit;
++    wire         mem_req, mem_valid;
++    wire [31:0]  mem_addr;
++    wire [127:0] mem_line;
++
++    cache #(.ENABLE(CACHE)) icache (
++        .clk(clk), .rst(rst),
++        .addr(pc), .req(1'b1), .data(inst), .ready(fetch_ready), .hit(fetch_hit),
++        .mem_req(mem_req), .mem_addr(mem_addr), .mem_valid(mem_valid), .mem_line(mem_line)
++    );
++
++    main_mem #(.LATENCY(LATENCY), .PROGRAM(PROGRAM)) imem (
++        .clk(clk), .rst(rst), .req(mem_req), .addr(mem_addr), .valid(mem_valid), .line(mem_line)
++    );
+ ...
+         else if (flush)  pc <= correct_pc;         // PRED: correct a wrong prediction
+-        else if (!stall) pc <= pc_predicted;       // PRED: follow the prediction
++        else if (!stall && fetch_ready)            // CACHE: wait while the cache fetches a line
++                         pc <= pc_predicted;       // PRED: follow the prediction
+ ...
+         end else if (!stall) begin               // STALL: keep the instruction in ID
+-            if_id_pc   <= pc;
+-            if_id_inst <= inst;
+-            if_id_pred <= predict_taken;         // PRED
++            if (fetch_ready) begin
++                if_id_pc   <= pc;
++                if_id_inst <= inst;
++                if_id_pred <= predict_taken;     // PRED
++            end else begin                       // CACHE: no instruction yet - bubble
++                if_id_pc   <= 0;
++                if_id_inst <= 0;
++                if_id_pred <= 0;
++            end
+         end
+----
+
+. Der Befehlsspeicher wird durch den Cache und den langsamen Hauptspeicher dahinter ersetzt.
+  Der Parameter `CACHE = 0` schaltet den Cache ab - dann wartet jeder Befehlsabruf auf den Hauptspeicher.
+. Der PC geht erst weiter, wenn der Cache den Befehl geliefert hat (`fetch_ready`).
+  Eine falsche Vorhersage hat trotzdem Vorrang: Die Korrektur darf nicht verloren gehen, während der Cache wartet.
+. Während der Cache wartet, bekommt IF/ID eine Blase - derselbe Trick wie beim Stall und beim Flush.
+
+Der Datenspeicher bleibt der ideale 1-Takt-Speicher der vorigen Kapitel. Ein Daten-Cache würde genauso funktionieren,
+mit der zusätzlichen Frage, wie geschrieben wird.
+
+.Das vollständige cpu.v (01-cpu-with-cache)
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_cache.v[]
+----
+====
+
+Die Testbench `cpu_tb.v` lässt das Zählprogramm gleichzeitig auf zwei CPUs laufen: einer mit Cache und einer ohne
+(`CACHE = 0`). Für die CPU mit Cache gibt sie die Pipeline pro Takt aus; `...` in IF heißt: noch kein Befehl.
+
+----
+cycle 11   IF ...  00   ID bub  00   EX bub  00   MEM bub  00   WB bub  00   IF: MISS, waiting for main memory
+cycle 12   IF ...  00   ID bub  00   EX bub  00   MEM bub  00   WB bub  00   IF: MISS, waiting for main memory
+cycle 13   IF addi 00   ID bub  00   EX bub  00   MEM bub  00   WB bub  00
+cycle 14   IF addi 04   ID addi 00   EX bub  00   MEM bub  00   WB bub  00
+cycle 15   IF addi 08   ID addi 04   EX addi 00   MEM bub  00   WB bub  00
+cycle 16   IF add  0c   ID addi 08   EX addi 04   MEM addi 00   WB bub  00
+cycle 17   IF ...  10   ID add  0c   EX addi 08   MEM addi 04   WB addi 00   IF: MISS, waiting for main memory
+cycle 18   IF ...  10   ID bub  00   EX add  0c   MEM addi 08   WB addi 04   IF: MISS, waiting for main memory
+cycle 19   IF ...  10   ID bub  00   EX bub  00   MEM add  0c   WB addi 08   IF: MISS, waiting for main memory
+cycle 20   IF ...  10   ID bub  00   EX bub  00   MEM bub  00   WB add  0c   IF: MISS, waiting for main memory
+...
+cycle 29   IF sw   10   ID bub  00   EX bub  00   MEM bub  00   WB bub  00
+cycle 30   IF bne  14   ID sw   10   EX bub  00   MEM bub  00   WB bub  00
+----
+
+* Takte 1–12: Schon der allererste Abruf ist ein Fehlzugriff - der Cache ist leer (zwangsläufiger Fehlzugriff).
+  Dann kommt die ganze erste Zeile an: `addi`, `addi`, `addi`, `add` (0x00–0x0C) kommen einer pro Takt heraus.
+* Takt 17: `sw` an 0x10 liegt in der zweiten Zeile - der zweite zwangsläufige Fehlzugriff.
+  Die Pipeline arbeitet in der Zeit weiter: In den Takten 17–20 wandern `add` und die drei `addi` noch bis WB.
+* Ab Takt 29 steht das ganze Programm im Cache - die Schleife läuft ohne einen einzigen Fehlzugriff.
+
+Am Ende vergleicht die Testbench die beiden CPUs:
+
+----
+main memory: 10 cycles latency
+with cache:      63 cycles (12.6 ns)   instruction fetches: 37 hits, 2 misses, 24 cycles waiting
+without cache:  446 cycles (89.2 ns)   every fetch waits for main memory
+for comparison: chapter 35 with ideal 1-cycle memory: 39 cycles (7.8 ns)
+the cache makes the CPU 7.1 times faster
+PASSED: both CPUs counted to 10; with cache only 2 misses (one per cache line of the program)
+----
+
+Nur zwei Fehlzugriffe - einer pro Cache-Zeile des Programms - und beide sind zwangsläufig. Sie kosten 24 Takte;
+das ist genau der Unterschied zwischen den 63 Takten und den 39 Takten aus Kapitel 35.
+
+=== Performance: Hat es sich gelohnt?
+
+Zählprogramm mit langsamem Hauptspeicher (10 Takte), gemessen:
+
+[width="100%",options="header"]
+|===
+| Variante | Takte | Zeit
+| Kapitel 35, idealer 1-Takt-Speicher | 39 | 7,8 ns
+| langsamer Speicher, ohne Cache | 446 | 89,2 ns
+| langsamer Speicher, mit Befehls-Cache | 63 | 12,6 ns
+|===
+
+Der „ideale Speicher“ der Kapitel 31–35 war eine Annahme - erst der Cache macht sie (fast) wahr.
+
+=== Caches in echten Prozessoren
+
+Echte Prozessoren haben mehrere Cache-Ebenen - die Bücherregale aus Kapitel 13.
+Als Beispiel ein Kern von AMDs Zen 5 (Ryzen 9000, 2024):
+
+[width="100%",options="header"]
+|===
+| Ebene | Größe | Organisation | Zugriffszeit
+| L1 Befehle | 32 KB | pro Kern | -
+| L1 Daten | 48 KB | pro Kern, 12-fach assoziativ | 4 Takte
+| L2 | 1 MB | pro Kern, 16-fach assoziativ | wenige ns
+| L3 | 32 MB | gemeinsam für 8 Kerne | noch länger
+| Hauptspeicher (DRAM) | viele GB | - | etwa 70 ns = fast 400 Takte bei 5,7 GHz
+|===
+
+* Der L1-Cache ist in einen Befehls- und einen Daten-Cache aufgeteilt - genau wie unsere zwei Speicher seit Kapitel 26.
+* Die höheren Ebenen sind größer, langsamer und werden von mehr Kernen geteilt.
+* Die Zeilen sind 64 Byte lang, und alle Ebenen sind satzassoziativ.
+* Zum Vergleich mit unserem Beispiel: Unser Hauptspeicher braucht 10 Takte - ein echter etwa 400.
+  Ohne Caches würde eine moderne CPU fast ihre ganze Zeit mit Warten verbringen.
+
+Caches sind auch der Grund, warum die Reihenfolge von Schleifen in Programmen eine Rolle spielt: Wer eine Matrix zeilenweise durchläuft,
+nutzt jedes Byte jeder geholten Zeile (räumliche Lokalität); wer sie spaltenweise durchläuft, holt für fast jedes Element eine neue Zeile.
+
+=== Probier es selbst
+
+- Ändere die Adressfolge in `00-direct-mapped` so, dass jeder Zugriff ein Konflikt-Fehlzugriff ist.
+- Verdopple die Zeilengröße und halbiere die Zahl der Zeilen (gleiche Gesamtgröße): Wie ändert sich die Trefferquote des Zählprogramms?
+- Mach den Hauptspeicher langsamer (mehr Takte Latenz): Wie viel hilft der Cache jetzt?
+- Skizziere eine 2-fach assoziative Version von `cache.v`: Was wird zusätzlich gebraucht (zweiter Vergleicher, LRU-Bit, Multiplexer)?
+- Berechne die AMAT für die gemessene Trefferquote von Hand und vergleiche sie mit der Testbench.
+
+=== Zusammenfassung
+
+- Der Hauptspeicher ist viel langsamer als die CPU; Caches halten kürzlich benutzte Daten nah an der CPU.
+- Sie funktionieren wegen der Lokalität (zeitlich und räumlich).
+- Direct-mapped: Tag | Index | Offset, Valid-Bit, ein Vergleicher; Konflikte sind seine Schwäche.
+- Satzassoziative Caches verringern Konflikte; LRU entscheidet, was verdrängt wird.
+- Schreiben: Write-through oder Write-back.

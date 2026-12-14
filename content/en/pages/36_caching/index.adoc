@@ -1,0 +1,352 @@
+---
+title: "Accelerate the CPU: Caches and caching"
+date: 2026-12-16
+weight: 360
+tags: ["RISC-V", "cache", "memory hierarchy", "locality", "direct-mapped", "set-associative"]
+category: "digital_logic_4"
+link:
+description: "Keeping instructions and data close to the CPU: locality, cache organisation and the memory hierarchy."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logic_4"
+---
+
+{{< katex />}}
+
+== Caches and caching
+
+Recap of chapter 35: Exactly 39 clock cycles are needed for the counter program, close to the ideal 37. 
+There is a hidden assumption made in chapters 31-35: Every memory access takes ONE clock cycle (200 ps).
+Real main memory (DRAM) is much slower - an access costs many clock cycles (as the table below shows).
+
+Without help, the fast pipeline would stand still at every IF and every lw/sw.
+Back to the bookshelf example from chapter link:/pages/13_memory[Memory]: registers equal the book on the desk, while caches are the bookshelves, 
+RAM equals to the public library. That early chapter already promised caches, now finally we redeem this promise.
+Side note: The same idea holds for software - link:/posts/web/12-caches-and-caching/[Caching in software] (see browser cache and Python's lru_cache).
+
+
+[TIP]
+====
+All examples of this chapter are in the folder `36_caching` of our repository link:https://github.com/wehrend/hdl-training[hdl-training]:
+`00-direct-mapped`, `01-cpu-with-cache`.
+If you cloned it earlier, `git pull` fetches the latest version.
+====
+
+=== Why caches work: locality
+
+A cache can only help if programs access the same data again - and they do:
+    * temporal locality: what was used just now will be used again soon
+    (counter program; the 3 loop instructions are fetched 10 times, sw writes the same address 10 times)
+    * spatial locality: what is next to it will be used soon
+    (instructions are fetched one after the other; arrays are walked through element by element)
+Therefore: keep recently used data close to the CPU, and fetch its neightbours along with it.
+
+=== Hits, misses and the average access time
+
+Terms:
+
+    - hit (the data is in the cache), 
+    - miss (it is not - fetch it from main memory),
+    - hit rate, miss rate = 1 - hit rate, miss penalty (the extra time of a miss).  
+    - Average memory access time (AMAT):
+
+++++
+\[ \text{AMAT} = t_\text{hit} + \text{miss rate} \times t_\text{miss penalty} \]
+++++
+
+Small example: 
+hit time 1 clock cycle, miss penalty 50 clock cycley: 95 %  hits => 1 + 0.05 x 50 = 3.5 cloick cycles;
+99 % hits => 1.5 clock cycles. A few percent of hit rate make a big difference.
+Connection to link:/pages/31_performance/[chapter 31] : 
+misses and stall cycles => the CPI grows, 
+the performance equation tells by how much.
+
+=== The direct-mapped cache
+
+The simplest organisation: every memory address has exactly ONE place in the cache.
+The address is split into three fields:
+tag | index | offset
+    * offset: which byte inside the cache line (block)
+    * index: which line of the cache
+    * tag: which of all the memory blocks that share this line is stored there right now
+
+image:files/cache_direct_mapped.svg[cache direct mapped, width="100%"]
+
+Our example (as in the Verilog code): 
+    8 lines of 4 words = 16 bytes per line, 128 bytes in total.
+    32-bit address: offset 4 bits, index 3 bits, tag 25 bits.
+
+Worked example: a short sequence to addresses, table with index, tag, hit/miss and cache contents after each access
+(same table is printed by the testbench of 00-direct-mapped).
+
+
+=== Block size and conflicts
+
+Larger lines exploit spatial locality better (one miss brings several neighbours along) - but with the same total size
+there are fewer lines, and a miss takes longer.
+Conflict: two addresses with the same index but different tags push each other out - a loop that alternates between them misses EVERY time (trashing),
+although the cache is almost empty. 
+The three kinds of misses (the "three Cs"):
+   * compulsory: the first access (cold start) - cannot be avoided
+   * capacity: the cache is simply too small for the working set
+   * conflict: two blocks compete for the same line
+
+=== Associativity and replacement
+
+Set-associative: each address may go to one of n lines (n-way); a set of n lines shares one index.
+The tags of all n lines are compared at the same time (n comparators).
+
+Fully associative: any line - no conflicts, but one comparator per line (only for very small caches, like our BTB).
+
+image:files/cache_associativity.svg[cache associativity, width="100%"]
+
+Which line to evict? LRU (least recently used) - the same strategy as Python's lru_cache in the software post.
+With 2 ways, LRU needs only one bit per set.
+Connection to chapter 35: the BTB is a small cache for branch targets - with tag, valid bit and index.
+
+=== Writing: write-through and write-back
+
+The command sw changes data that may also be in the cache - what happens to main memory?
+    * write-through: write cache AND main memory every time - simple, but every sw waits for the slow memory
+    (unless a write buffer takes the data and the CPU continues)
+    * write-back: write only the cache, mark the line as "dirty"; write it back to main memory when it is evicted
+Miss on a write: fetch the line first (write-allocate) or write directly to main memory (no-write-allocate).
+Our Verilog example only reads (an instruction cache) - writing is explained here, not built.
+A data cache would need one of these strategies; that is a good exercise.
+
+
+=== Verilog
+
+The code comes in two steps: first the cache on its own, so that we can watch single accesses,
+then the cache inside the pipeline of chapter 35.
+
+==== 00-direct-mapped: the cache on its own
+
+`cache.v` is exactly the cache from the figure above: 8 lines of 4 words each, with valid bit and tag.
+It only reads - it is meant for instructions; writing works as described in the previous section,
+but we do not build it here.
+
+On a hit, the word comes out in the same cycle. On a miss, the cache fetches the whole line from main memory
+(the state "filling"). As soon as the line arrives, the cache passes the requested word through directly and stores the line.
+
+[source,verilog]
+----
+include::./files/cache.v[]
+----
+
+Behind the cache sits `main_mem.v`, a deliberately slow main memory: it delivers a whole line, but only
+`LATENCY` = 10 cycles after the request. It stands for the DRAM, which is many times slower than the CPU.
+So that the testbench can check the data, every word contains its own address.
+
+.The complete main_mem.v
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/main_mem.v[]
+----
+====
+
+The testbench `cache_tb.v` reads 12 addresses one after the other and prints for each access how the address
+is split, whether it was a hit or a miss, and how many cycles it took:
+
+----
+0x00   tag 0  index 0  word 0   MISS  13 cycles   data 0x00
+0x04   tag 0  index 0  word 1   hit    1 cycle    data 0x04
+0x08   tag 0  index 0  word 2   hit    1 cycle    data 0x08
+0x0c   tag 0  index 0  word 3   hit    1 cycle    data 0x0c
+0x00   tag 0  index 0  word 0   hit    1 cycle    data 0x00
+0x10   tag 0  index 1  word 0   MISS  13 cycles   data 0x10
+0x14   tag 0  index 1  word 1   hit    1 cycle    data 0x14
+0x80   tag 1  index 0  word 0   MISS  13 cycles   data 0x80
+0x00   tag 0  index 0  word 0   MISS  13 cycles   data 0x00
+0x84   tag 1  index 0  word 1   MISS  13 cycles   data 0x84
+0x04   tag 0  index 0  word 1   MISS  13 cycles   data 0x04
+0x14   tag 0  index 1  word 1   hit    1 cycle    data 0x14
+
+6 hits, 6 misses, hit rate 50 %
+average access time: 84 cycles / 12 accesses = 7.00 cycles
+----
+
+All the cases from this chapter can be seen here:
+
+* *Spatial locality:* `0x00` is a miss - but it brings the whole line along, so `0x04`, `0x08` and `0x0C` are hits.
+* *Temporal locality:* `0x00` a second time - hit.
+* *Conflict:* `0x80` has the same index as `0x00` (line 0), but a different tag. From then on, the two addresses
+  push each other out of line 0 - every access is a miss, although the other 7 lines are almost empty.
+  Line 1 is not affected: `0x14` at the end is still a hit.
+
+A miss costs 13 cycles: one cycle to notice the miss, one to send the request, 10 cycles of memory latency,
+and one cycle to take over the line. With a hit rate of only 50 %, the average access time is 7 cycles -
+compare this with the AMAT formula above.
+
+==== 01-cpu-with-cache: the cache in the pipeline
+
+Now the cache goes into the CPU of chapter 35 (with forwarding, load-use stall and branch prediction).
+The instructions no longer come from the ideal 1-cycle memory, but from the slow main memory - through the cache.
+On a miss, IF has no instruction: the PC stays where it is, and a bubble moves into ID.
+The rest of the pipeline keeps working.
+
+`cpu.v` changes in three places (marked CACHE in the code):
+
+[source,diff]
+----
+ module cpu #(
+-    parameter PROGRAM = "program.hex"
++    parameter PROGRAM = "program.hex",
++    parameter LATENCY = 10,                      // CACHE: cycles of main memory
++    parameter CACHE   = 1                        // CACHE: 0 = no cache (for comparison)
+ ) (
+ ...
+-    instr_mem #(.PROGRAM(PROGRAM)) imem (.addr(pc), .inst(inst));
++    // CACHE: instruction cache in front of the slow main memory
++    wire         fetch_ready, fetch_hit;
++    wire         mem_req, mem_valid;
++    wire [31:0]  mem_addr;
++    wire [127:0] mem_line;
++
++    cache #(.ENABLE(CACHE)) icache (
++        .clk(clk), .rst(rst),
++        .addr(pc), .req(1'b1), .data(inst), .ready(fetch_ready), .hit(fetch_hit),
++        .mem_req(mem_req), .mem_addr(mem_addr), .mem_valid(mem_valid), .mem_line(mem_line)
++    );
++
++    main_mem #(.LATENCY(LATENCY), .PROGRAM(PROGRAM)) imem (
++        .clk(clk), .rst(rst), .req(mem_req), .addr(mem_addr), .valid(mem_valid), .line(mem_line)
++    );
+ ...
+         else if (flush)  pc <= correct_pc;         // PRED: correct a wrong prediction
+-        else if (!stall) pc <= pc_predicted;       // PRED: follow the prediction
++        else if (!stall && fetch_ready)            // CACHE: wait while the cache fetches a line
++                         pc <= pc_predicted;       // PRED: follow the prediction
+ ...
+         end else if (!stall) begin               // STALL: keep the instruction in ID
+-            if_id_pc   <= pc;
+-            if_id_inst <= inst;
+-            if_id_pred <= predict_taken;         // PRED
++            if (fetch_ready) begin
++                if_id_pc   <= pc;
++                if_id_inst <= inst;
++                if_id_pred <= predict_taken;     // PRED
++            end else begin                       // CACHE: no instruction yet - bubble
++                if_id_pc   <= 0;
++                if_id_inst <= 0;
++                if_id_pred <= 0;
++            end
+         end
+----
+
+. The instruction memory is replaced by the cache and the slow main memory behind it.
+  The parameter `CACHE = 0` switches the cache off - every instruction fetch then waits for main memory.
+. The PC only moves on when the cache has delivered the instruction (`fetch_ready`).
+  A misprediction still has priority: the correction must not get lost while the cache is waiting.
+. While the cache is waiting, IF/ID receives a bubble - the same trick as for the stall and the flush.
+
+The data memory stays the ideal 1-cycle memory of the previous chapters. A data cache would work the same way,
+with the additional question of how to handle writes.
+
+.The complete cpu.v (01-cpu-with-cache)
+[%collapsible]
+====
+[source,verilog]
+----
+include::./files/cpu_cache.v[]
+----
+====
+
+The testbench `cpu_tb.v` runs the counter program on two CPUs at the same time: one with cache, one without
+(`CACHE = 0`). For the CPU with cache, it prints the pipeline per cycle; `...` in IF means: no instruction yet.
+
+----
+cycle 11   IF ...  00   ID bub  00   EX bub  00   MEM bub  00   WB bub  00   IF: MISS, waiting for main memory
+cycle 12   IF ...  00   ID bub  00   EX bub  00   MEM bub  00   WB bub  00   IF: MISS, waiting for main memory
+cycle 13   IF addi 00   ID bub  00   EX bub  00   MEM bub  00   WB bub  00
+cycle 14   IF addi 04   ID addi 00   EX bub  00   MEM bub  00   WB bub  00
+cycle 15   IF addi 08   ID addi 04   EX addi 00   MEM bub  00   WB bub  00
+cycle 16   IF add  0c   ID addi 08   EX addi 04   MEM addi 00   WB bub  00
+cycle 17   IF ...  10   ID add  0c   EX addi 08   MEM addi 04   WB addi 00   IF: MISS, waiting for main memory
+cycle 18   IF ...  10   ID bub  00   EX add  0c   MEM addi 08   WB addi 04   IF: MISS, waiting for main memory
+cycle 19   IF ...  10   ID bub  00   EX bub  00   MEM add  0c   WB addi 08   IF: MISS, waiting for main memory
+cycle 20   IF ...  10   ID bub  00   EX bub  00   MEM bub  00   WB add  0c   IF: MISS, waiting for main memory
+...
+cycle 29   IF sw   10   ID bub  00   EX bub  00   MEM bub  00   WB bub  00
+cycle 30   IF bne  14   ID sw   10   EX bub  00   MEM bub  00   WB bub  00
+----
+
+* Cycles 1-12: the very first fetch is a miss - the cache is empty (compulsory miss).
+  Then the whole first line arrives: `addi`, `addi`, `addi`, `add` (0x00-0x0C) come out one per cycle.
+* Cycle 17: `sw` at 0x10 is in the second line - the second compulsory miss.
+  Meanwhile, the pipeline keeps working: in cycles 17-20, `add` and the three `addi` still move on to WB.
+* From cycle 29 on, the whole program is in the cache - the loop runs without a single miss.
+
+At the end, the testbench compares the two CPUs:
+
+----
+main memory: 10 cycles latency
+with cache:      63 cycles (12.6 ns)   instruction fetches: 37 hits, 2 misses, 24 cycles waiting
+without cache:  446 cycles (89.2 ns)   every fetch waits for main memory
+for comparison: chapter 35 with ideal 1-cycle memory: 39 cycles (7.8 ns)
+the cache makes the CPU 7.1 times faster
+PASSED: both CPUs counted to 10; with cache only 2 misses (one per cache line of the program)
+----
+
+Only two misses - one per cache line of the program - and both are compulsory. They cost 24 cycles;
+that is exactly the difference between the 63 cycles and the 39 cycles of chapter 35.
+
+
+=== Performance: was it worth it?
+
+Counter program with slow main memory (10 cycles), measured:
+
+[width="100%"]
+|===
+| type | clock cycles | time
+| chapter 35, ideal one clock cycle memory | 39 | 7.8ns
+| slow memory, no cache | 446 | 89.2ns
+| slow memory, with instruction cache | 63| 12.6ns
+|===
+
+The "ideal memory" of chapters 31-35 was an assumption - the cache is what makes it (almost) true.
+
+=== Caches in real processors
+
+Real processors have several levels of cache - the bookshelves of chapter 13.
+As an example, one core of AMD's Zen 5 (Ryzen 9000, 2024):
+
+[width="100%",options="header"]
+|===
+| Level | Size | Organisation | Access time
+| L1 instructions | 32 KB | per core | -
+| L1 data | 48 KB | per core, 12-way set-associative | 4 cycles
+| L2 | 1 MB | per core, 16-way set-associative | a few ns
+| L3 | 32 MB | shared by 8 cores | longer again
+| main memory (DRAM) | many GB | - | about 70 ns = almost 400 cycles at 5.7 GHz
+|===
+
+* The L1 cache is split into an instruction and a data cache - just like our two memories since chapter 26.
+* The higher levels are larger, slower and shared between more cores.
+* The lines are 64 bytes long, and all levels are set-associative.
+* Compare with our example: our main memory needs 10 cycles - a real one needs around 400.
+  Without caches, a modern CPU would spend almost all of its time waiting.
+
+Caches are also the reason why the order of loops matters in programs: walking through a matrix row by row
+uses every byte of each fetched line (spatial locality), walking column by column fetches a new line for almost every element.
+
+=== Try it yourself
+
+- Change the address sequence in 00-direct-mapped so that every access is a conflict miss.
+- Double the line size and halve the number of lines (same total size): how does the hit rate of the counter program change?
+- Make the main memory slower (more latency cycles): how much does the cache help now?
+- Sketch a 2-way set-associative version of cache.v: what is needed in addition (second comparator, LRU bit, multiplexer)?
+- Compute the AMAT for the measured hit rate by hand and compare it with the testbench.
+
+=== Summary
+
+- Main memory is much slower than the CPU; caches keep recently used data close to the CPU.
+- They work because of locality (temporal and spatial).
+- Direct-mapped: tag | index | offset, valid bit, one comparator; conflicts are its weakness.
+- Set-associative caches reduce conflicts; LRU decides what to evict.
+- Writes: write-through or write-back.
+- Outlook: chapter 37 looks back at parts 1-4 and ahead to part 5 (out-of-order execution, speculation).
