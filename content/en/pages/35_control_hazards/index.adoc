@@ -344,4 +344,5 @@ Chapter 37 comes back to this - including why it led to security problems (Spect
 - Deciding earlier makes it cheaper: penalty 3 (MEM) => 2 (EX) => 1 (ID).
 - Prediction makes it fast: with 2-bit counters and a BTB, only a few branches cost anything.
 - Outlook: the pipeline is now fast - but it is waiting for the memory. Chapter 36: caches.
-- Outlook: the pipeline is now fast - but it is waiting for the memory. Chapter 36: caches.
+
+(Outlined with Claude AI, written by Sven Wehrend)

@@ -348,3 +348,5 @@ In Takt 10 steht `add` in EX und bekommt x4 aus MEM/WB (`B W`).
 - Load-Use: Der geladene Wert kommt sogar für Forwarding zu spät => ein Stall-Takt (Blase), erkannt in ID.
 - Das Programm braucht keine nops für Daten-Hazards mehr: 85 => 64 Takte für das Zählprogramm.
 - Ausblick: Kapitel 35 nimmt sich die nops hinter Sprüngen vor (Steuer-Hazards).
+
+(Gegliedert mit Claude AI, geschrieben von Sven Wehrend)

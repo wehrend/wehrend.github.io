@@ -342,3 +342,5 @@ Kapitel 37 kommt darauf zurück - auch darauf, warum das zu Sicherheitsproblemen
 - Früher entscheiden macht es billiger: Penalty 3 (MEM) => 2 (EX) => 1 (ID).
 - Vorhersage macht es schnell: Mit 2-Bit-Zählern und einem BTB kosten nur noch wenige Sprünge etwas.
 - Ausblick: Die Pipeline ist jetzt schnell - aber sie wartet auf den Speicher. Kapitel 36: Caches.
+
+(Gegliedert mit Claude AI, geschrieben von Sven Wehrend)

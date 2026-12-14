@@ -353,3 +353,5 @@ In cycle 10, `add` is in EX and gets x4 from MEM/WB (`B W`).
 - Load-use: the loaded value comes too late even for forwarding => one stall cycle (bubble), detected in ID.
 - The program no longer needs data-hazard nops: 85 => 64 cycles for the counter program.
 - Outlook: chapter 35 tackles the branch nops (control hazards).
+
+(Outlined with Claude AI, written by Sven Wehrend)
