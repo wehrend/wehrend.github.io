@@ -1,0 +1,142 @@
+---
+title: "Recap and Outlook"
+date: 2026-12-19
+weight: 370
+tags: ["RISC-V", "computer architecture", "performance", "pipelining", "cache", "out-of-order", "speculation"]
+category: "digital_logic_4"
+link:
+description: "Looking back at parts 1 to 4 - one program on six CPUs - and ahead to the techniques of part 5, such as out-of-order execution and speculation."
+type: text
+bookHidden: true
+menu:
+  docs:
+    parent: "digital_logic_4"
+---
+
+{{< katex />}}
+
+== Recap and Outlook
+
+Four parts, more than thirty chapters: we started with a light switch and ended with a pipelined RISC-V CPU
+with branch prediction and a cache. This last chapter of part 4 looks back at the way we came,
+puts the numbers of the last chapters side by side - and looks ahead at what real processors do on top.
+
+=== Where we started, where we are
+
+Every station of the course builds on the one before:
+
+. *Part 1 - combinational logic:* switches and Boolean algebra (link:/pages/01_boolean_algebra/[chapter 01]),
+  XOR and adders (link:/pages/02_xor/[02], link:/pages/03_binary_system/[03]), signed numbers
+  (link:/pages/04_signs/[04]) and finally the ALU (link:/pages/05_alu/[05]).
+. *Part 2 - sequential logic and the CPU:* flip-flops and registers (link:/pages/12_clocks_and_registers/[12]),
+  memory (link:/pages/13_memory/[13]), automata (link:/pages/14_automata/[14]), the RISC-V instruction set
+  (link:/pages/15_risc_v/[15]), the data path (link:/pages/16_datapath/[16]) and the control unit
+  (link:/pages/17_cpu_control/[17]) - a complete single-cycle CPU.
+. *Part 3 - from schematic to chip:* hardware description languages, simulation and Verilog
+  (link:/pages/21_hdl/[21] to link:/pages/25_arithmetic_units/[25]), the CPU in Verilog
+  (link:/pages/26_cpu_verilog/[26]) and on a real FPGA (link:/pages/27_code_to_chip/[27]).
+. *Part 4 - making it fast:* measuring performance (link:/pages/31_performance/[31]), the multi-cycle CPU
+  (link:/pages/32_multicycle/[32]), pipelining (link:/pages/33_pipelining/[33]), data hazards
+  (link:/pages/34_data_hazards/[34]), control hazards (link:/pages/35_control_hazards/[35]) and caches
+  (link:/pages/36_caching/[36]).
+
+
+image:./files/course_path.svg["learning path"]
+
+=== One program, many CPUs
+
+The counter program from link:/pages/15_risc_v/[chapter 15] has accompanied us through the whole of part 4:
+3 `addi` instructions and 10 iterations of a loop with `add`, `sw` and `bne` - 33 useful instructions.
+Here are the measured results of all chapters in one table (clock period 800 ps for the single-cycle CPU, 200 ps for all others):
+
+[width="100%",options="header"]
+|===
+| CPU | chapter | cycles | CPU time | speedup
+| single-cycle | 31 | 33 | 26.4 ns | 1.0
+| multi-cycle | 32 | 122 | 24.4 ns | 1.08
+| pipeline with nops | 33 | 85 | 17.0 ns | 1.55
+| pipeline with forwarding, branch nops | 34 | 64 | 12.8 ns | 2.06
+| flush, branch decision in EX | 35 | 55 | 11.0 ns | 2.4
+| 2-bit prediction + BTB | 35 | 39 | 7.8 ns | 3.4
+| ideal pipeline | 33 | 37 | 7.4 ns | 3.6
+|===
+
+All of these numbers assume an ideal memory that answers in one clock cycle.
+link:/pages/36_caching/[Chapter 36] dropped that assumption: with a main memory of 10 cycles, the same program
+needs 446 cycles (89.2 ns) - slower than the single-cycle CPU. The instruction cache brings it back to 63 cycles (12.6 ns).
+
+What made the difference? The performance equation from link:/pages/31_performance/[chapter 31]:
+
+\[ \text{CPU time} = \text{instructions} \times \text{CPI} \times \text{clock period} \]
+
+* The multi-cycle CPU shortened the clock period - but raised the CPI by almost the same factor.
+* The pipeline kept the short clock period _and_ brought the CPI back towards 1 - but only once
+  forwarding and branch prediction removed the nops.
+* The cache made sure that the memory does not destroy all of this again.
+
+The number of instructions never changed: all improvements were made in hardware, invisible to the program.
+
+=== What we left out
+
+Our CPU is a teaching CPU. To keep it understandable, we left out a few things that every real processor needs:
+
+* *Exceptions and interrupts:* what happens on an illegal instruction, a division by zero or a key press?
+* *Multiplication and division in the pipeline:* the arithmetic units from link:/pages/25_arithmetic_units/[chapter 25]
+  take many cycles - how does a pipeline deal with instructions of different lengths?
+* *A data cache:* chapter 36 built only an instruction cache.
+* *Input and output:* apart from the LEDs and the 7-segment display of chapter 27.
+* *Support for an operating system:* privilege levels, protected memory, system calls.
+
+=== What real processors do on top
+
+Our pipeline is close to the processors of the late 1980s. Since then, a lot has been added -
+each of the following could fill a chapter of its own:
+
+* *Superscalar execution:* more than one pipeline side by side, so that several instructions start
+  in every clock cycle. The CPI drops below 1.
+* *Out-of-order execution:* instructions wait for their operands, not for their neighbours.
+  Tomasulo's algorithm, register renaming and the reorder buffer make sure that the result is
+  the same as if everything had been executed in order.
+* *Speculation:* the processor executes instructions after a branch before it knows whether the branch is taken -
+  and throws the results away if the prediction was wrong. That this can leak secrets through the cache
+  was shown in 2018 by Spectre and Meltdown.
+* *Better branch prediction:* from the 2-bit counter of chapter 35 to predictors that use the history of
+  many branches (correlating predictors, TAGE) and hit well above 95 %.
+* *A deeper memory hierarchy:* L1, L2 and L3 caches (chapter 36), and virtual memory with page tables
+  and the TLB - a cache for address translations.
+* *Many cores:* around 2005 the clock frequency stopped rising, because the power consumption became too high
+  (the "power wall"). Since then, processors get more cores instead - and the caches of all cores have to
+  agree on the content of the memory (cache coherence).
+* *Data parallelism:* SIMD and vector instructions process many values with one instruction -
+  in RISC-V the "V" extension.
+
+=== Part 5
+
+// TODO: list the topics of part 5 and their order once the plan is fixed.
+Part 5 takes up some of these topics, starting with out-of-order execution and speculation.
+We stay with the same approach as before: first the idea and the theory, then a Verilog model in
+link:https://github.com/wehrend/hdl-training[hdl-training].
+
+=== Try it yourself
+
+- Run the counter program on all CPU variants in link:https://github.com/wehrend/hdl-training[hdl-training]
+  (folders `31_performance` to `36_caching`) and compare the cycle counts with the table above.
+- Write a program of your own with a `lw` directly followed by a dependent instruction and a loop.
+  Which of the CPUs from part 4 suffers most, which one least?
+- Look at a real open-source RISC-V core and find the concepts from this course in its source code:
+  ** link:https://github.com/YosysHQ/picorv32[PicoRV32] - small, multi-cycle,
+  ** link:https://github.com/olofk/serv[SERV] - bit-serial, one of the smallest RISC-V cores,
+  ** link:https://github.com/SpinalHDL/VexRiscv[VexRiscv] - pipelined and configurable.
+- Further reading: Patterson & Hennessy, _Computer Organization and Design (RISC-V Edition)_ - the companion to parts 2 to 4;
+  Harris & Harris, _Digital Design and Computer Architecture (RISC-V Edition)_ - from gates to the pipeline;
+  Hennessy & Patterson, _Computer Architecture: A Quantitative Approach_ - the topics of part 5.
+
+=== Summary
+
+- CPU time = instructions × CPI × clock period - every improvement in part 4 attacked one of these factors.
+- Pipelining overlaps instructions; hazards break the overlap, forwarding and branch prediction restore it.
+- The counter program went from 26.4 ns on the single-cycle CPU to 7.8 ns - almost the ideal pipeline.
+- Caches make the fast pipeline possible in the first place, because main memory is much slower than the CPU.
+- Real processors go further: superscalar, out-of-order, speculative and with many cores - the topics of part 5.
+
+(Created with Claude AI)
