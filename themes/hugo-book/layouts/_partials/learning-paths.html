@@ -41,7 +41,7 @@
             </summary>
 
             <div class="learning-path__body">
-              {{ with $course.Params.summary }}<p class="book-card__summary">{{ . }}</p>{{ end }}
+              {{ with $course.RawSummary }}<p class="book-card__summary">{{ . }}</p>{{ end }}
               {{ with $lessons }}
                 <ol class="learning-path__lessons">
                   {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}

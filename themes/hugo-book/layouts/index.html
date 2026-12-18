@@ -50,7 +50,7 @@
 
       <div class="book-card__title">{{ .LinkTitle }}</div>
 
-      {{ with .Params.summary }}
+      {{ with .RawSummary }}
       <div class="book-card__summary">{{ . }}</div>
       {{ else }} {{ with .Summary }}
       <div class="book-card__summary">{{ . | plainify | truncate 120 }}</div>
