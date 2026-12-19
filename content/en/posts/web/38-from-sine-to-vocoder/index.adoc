@@ -25,9 +25,9 @@ of writing — see the current status section near the end.
 
 == The Plan
 
-I'm building a small hardware vocoder on a generic Raspberry Pi Pico
-(RP2040) — as a hardware port of my browser-based software vocoder
-(Tone.js/Web Audio). Ingredients:
+// TODO: photo of the finished module
+image:./vocoder-module.jpg[Vocoder module, 700px]
+
 
 * An electret microphone with a MAX4466 preamp as the modulator input
 * A PCM5102A I2S DAC for audio output

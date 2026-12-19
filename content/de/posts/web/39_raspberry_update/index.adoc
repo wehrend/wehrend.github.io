@@ -1,0 +1,45 @@
+---
+title: "Raspberry Pi 400 auf Trixie aktualisieren"
+date: 2026-12-19
+tags: ["Raspberry Pi", "Trixie"]
+type: blog
+---
+
+= Eine einfache Lösung: Ein Raspberry Pi
+:toc:
+
+Auf der Suche nach einer unkomplizierten Lösung für Online-Banking und einfach zu bedienende Technik für meine Eltern habe ich mich für einen Raspberry Pi 400 entschieden. Da auf der bestehenden Installation noch ein älteres Raspbian „Bullseye“ lief – das seit Ende August dieses Jahres keine Sicherheitsupdates mehr erhält –, war es endlich Zeit für ein Update.
+
+Mein ursprünglicher Plan war es, ein frisches Image auf einen einfachen USB-Stick zu flashen, was jedoch nicht ganz wie geplant funktionierte. Aber eins nach dem anderen: Hier ist der chronologische Rückblick darauf, was passiert ist.
+
+== 1. Browser-Backup, bevor man das System anfasst
+
+Theoretisch sollte man vor einer Neuinstallation sein Home-Verzeichnis sichern. Da meine Mutter den Pi 400 hauptsächlich für Online-Banking genutzt hat, war ein vollständiges Backup des Home-Ordners hier nicht zwingend nötig – die Sicherung des Browsers ist aber trotzdem wichtig. In meinem Fall habe ich die gespeicherten Passwörter in eine CSV-Datei exportiert. Ich wollte eigentlich auch die Lesezeichen exportieren, bin aber nicht mehr rechtzeitig dazu gekommen (dazu gleich mehr).
+
+[WARNING]
+====
+Exportierte Passwort-CSV-Dateien sind unverschlüsselt. Bewahre sie während des Umzugs nur offline auf, importiere sie in das neue System oder einen Passwort-Manager und lösche die Datei anschließend wieder.
+====
+
+== 2. Der Versuch über den USB-Stick
+
+Als Nächstes habe ich den Raspberry Pi Imager installiert, um einen USB-Stick mit einem aktuellen Image (Raspberry Pi OS „Trixie“) vorzubereiten. Kurz gesagt: Dieser Umweg lief nicht so reibungslos wie erhofft.
+
+== 3. Die `pi`-Login-Hürde
+
+Nach einem Neustart fragte die Sitzung unerwartet nach einem Login-Passwort für den Benutzer `pi` – an das ich mich nicht mehr erinnern konnte. Anstatt noch mehr Zeit in die Rettung der alten Installation zu stecken, bin ich direkt zum Netzwerk-Installer übergegangen.
+
+== 4. Die Netzwerkinstallation als Rettung
+
+Glücklicherweise funktionierte der Weg über die Netzwerkinstallation:
+
+. Den Raspberry Pi 400 ausschalten und sicherstellen, dass ein LAN-Kabel (Ethernet) angeschlossen ist (WLAN ist hier nicht die richtige Wahl).
+. Beim erneuten Einschalten die *Shift*-Taste gedrückt halten, um den Netzwerk-Installer zu starten.
+. Das aktuelle Image auf den Zielspeicher flashen und während der Installation direkt einen neuen Benutzer samt Passwort einrichten.
+
+== Kurze Checkliste für das nächste Mal
+
+* [ ] Lesezeichen (HTML) und Passwörter (CSV) vor dem Flashen auf einen separaten Datenträger exportieren.
+* [ ] Vorhandene Boot-Medien entfernen, wenn man einen sauberen Shift-Netzwerk-Boot starten möchte.
+* [ ] Im Imager direkt einen bekannten Benutzernamen und ein Passwort festlegen, statt sich auf alte `pi`-Standardwerte zu verlassen.
+* [ ] Temporäre Klartext-Exporte löschen, sobald der Import erfolgreich überprüft wurde.
