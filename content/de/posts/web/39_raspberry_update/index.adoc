@@ -1,0 +1,45 @@
+---
+title: "Update Raspberry Pi 400 to Trixie"
+date: 2026-12-19
+tags: ["Raspberry Pi", Trixie"]
+type: blog
+---
+
+= An easy solution: A Raspberry Pi
+:toc:
+
+As I searched for a simple solution for online banking and easy tech for my parents, I decided to buy a Raspberry Pi 400. Because the existing installation was still running an older Raspbian "Bullseye" build—out of security support since the end of August this year—it was finally time for an update.
+
+My original plan was to flash a fresh image onto a simple USB stick, which didn't pan out quite as intended. First things first, though: here is the chronological recap of what happened.
+
+== 1. Browser backup before touching the system
+
+In theory, you want to back up your home directory before reinstalling. Since my mother mainly used the Pi 400 for online banking, a full home backup wasn't strictly necessary here—but backing up the browser still matters. In my case, I exported the saved passwords into a CSV file. I also planned to export the bookmarks, though I didn't get around to it in time (more on that in a moment).
+
+[WARNING]
+====
+Exported password CSV files are unencrypted. Store them offline only during the migration, import them into the new setup or a password manager, and delete the file afterwards.
+====
+
+== 2. Trying the USB-stick route
+
+Next, I installed Raspberry Pi Imager to prepare a USB stick with a current image (Raspberry Pi OS "Trixie"). Long story short: that detour didn't go as smoothly as hoped.
+
+== 3. The `pi` login roadblock
+
+After a reboot, the session unexpectedly asked for a login password for user `pi`—one I no longer remembered. Rather than burning more time chasing the old installation, I moved on to the network installer.
+
+== 4. Network install to the rescue
+
+Fortunately, the network-install path worked:
+
+. Power down the Raspberry Pi 400 and make sure a wired Ethernet connection is plugged in (Wi-Fi isn't the right bet here).
+. Hold *Shift* while powering it back on to launch the network installer.
+. Flash the current image onto the target storage and set up a fresh user/password during installation.
+
+== Quick checklist for next time
+
+* [ ] Export bookmarks (HTML) and passwords (CSV) to a separate drive before flashing.
+* [ ] Remove existing boot media if you want a clean Shift network-boot attempt.
+* [ ] Set a known username and password in the imager instead of relying on old `pi` defaults.
+* [ ] Delete temporary plaintext exports once the import is verified.
