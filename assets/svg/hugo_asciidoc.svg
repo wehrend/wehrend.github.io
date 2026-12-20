@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-label="Hugo and AsciiDoc icon" role="img">
+  <!-- page -->
+  <path d="M14 8h26l10 10v38H14z" fill="#fff" stroke="#2d3748" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 8v10h10" fill="none" stroke="#2d3748" stroke-width="2" stroke-linejoin="round"/>
+  <!-- AsciiDoc heading marker "==" -->
+  <path d="M20 24h8M20 28h8" stroke="#ed8936" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M32 26h12" stroke="#2d3748" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- text lines -->
+  <path d="M20 35h24M20 40h18" stroke="#cbd5e0" stroke-width="2" stroke-linecap="round"/>
+  <!-- code block -->
+  <rect x="19" y="44" width="26" height="8" rx="1.5" fill="#4299e1" opacity=".9"/>
+  <path d="M23 48l-2 0M26 46.5l-2 1.5 2 1.5M38 46.5l2 1.5-2 1.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

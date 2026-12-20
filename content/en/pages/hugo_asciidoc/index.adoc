@@ -1,0 +1,123 @@
+---
+title: "Hugo and AsciiDoc - a reference"
+slug: hugo_asciidoc
+date: 2026-12-20
+tags: ["Hugo", "AsciiDoc", "Asciidoctor", "Rouge"]
+category:
+link:
+description: "Setting up AsciiDoc in Hugo with Asciidoctor and Rouge, and the pitfalls that differ from Markdown: security settings, includes, syntax highlighting, render hooks and replaced characters."
+type: text
+bookHidden: true
+overview: true
+icon: "svg/hugo_asciidoc.svg"
+---
+
+This site is written almost entirely in AsciiDoc - mainly because of tables, admonitions and includes,
+which AsciiDoc handles much better than Markdown. Hugo supports AsciiDoc, but not out of the box:
+it calls the external `asciidoctor` program, and several things behave differently from Markdown.
+This page collects the setup that works here and the pitfalls I ran into. It is written in AsciiDoc itself
+and grows whenever I run into something new.
+
+== Setup
+
+=== Install Asciidoctor and Rouge
+
+Hugo does not render AsciiDoc itself. It calls the `asciidoctor` command, which must be on your `PATH`.
+Rouge is the syntax highlighter used below:
+
+[source,bash]
+----
+gem install asciidoctor rouge
+----
+
+In CI (e.g. GitHub Actions), install both before running `hugo`.
+
+=== Allow Hugo to run it
+
+For security reasons, Hugo only executes external programs from an allow list - and `asciidoctor`
+is not part of the default list. Without it, the build fails as soon as it meets the first `.adoc` file.
+Add it to `security.exec.allow` in your site configuration, keeping the other entries you need:
+
+[source,toml]
+----
+[security]
+  [security.exec]
+    allow = ['^(dart-)?sass(-embedded)?$', '^go$', '^npx$', '^postcss$', '^asciidoctor$']
+----
+
+=== Configure Asciidoctor
+
+The Asciidoctor settings live under `markup.asciidocExt`:
+
+[source,toml]
+----
+[markup]
+  [markup.asciidocExt]
+    workingFolderCurrent = true
+    [markup.asciidocExt.attributes]
+      source-highlighter = "rouge"
+      rouge-css = "style"
+      rouge-style = "github"
+----
+
+* *`workingFolderCurrent = true`* sets Asciidoctor's working directory to the folder of the `.adoc` file.
+  Only then do `include::` directives with relative paths work - for example, pulling a Verilog file
+  from the page bundle into a code block:
++
+[source,asciidoc]
+------
+[source,verilog]
+----
+\include::counter.v[]
+----
+------
++
+Without it, includes are resolved relative to the directory you run `hugo` in, and fail.
+
+* *`source-highlighter = "rouge"`* turns on syntax highlighting for `[source,...]` blocks.
+
+* *`rouge-css = "style"`* writes the colours as inline styles directly into the HTML.
+  The alternative is `rouge-css = "class"`: then Rouge only emits CSS classes, and you generate a stylesheet
+  yourself with `rougify style github > assets/css/highlight.css` and include it in your theme.
+  Inline styles need no extra file - but they are hard to override, which I found out when adding a dark mode
+  (every token carries the light theme's colours and even a white background).
+  If you plan a dark mode, prefer `class` and two stylesheets.
+
+NOTE: By default, Hugo removes the table of contents that Asciidoctor generates.
+Themes build their own from the page's `.TableOfContents`, so the `toc` attribute usually has no visible effect.
+
+== Pitfalls
+
+=== Render hooks do not apply
+
+Hugo's render hooks (`layouts/_markup/render-image.html`, `render-link.html`, ...) are a feature
+of Hugo's Markdown renderer. AsciiDoc pages are rendered by Asciidoctor, so these hooks are simply ignored.
+If your theme relies on them - for example to add `loading="lazy"` to images or to rewrite links -
+AsciiDoc pages will not get that behaviour. Set image attributes directly in AsciiDoc instead:
+
+[source,asciidoc]
+----
+image::./files/datapath.svg[width=100%,alt="The data path"]
+----
+
+=== `+<=+` turns into an arrow
+
+Asciidoctor replaces some character sequences with typographic symbols: `+->+` becomes ->, `+=>+` becomes => -
+and `+<=+` becomes <=. That is fine in prose, but fatal when writing about Verilog, where `+<=+` is the
+non-blocking assignment. Even inside backticks the replacement happens.
+The fix is a passthrough: a pair of plus signs (`{plus}...{plus}`) around the text disables all substitutions:
+
+[source,asciidoc]
+----
+Use `+<=+` in clocked blocks and `=` in combinational blocks.
+----
+
+Code blocks (`----`) are not affected - only inline text.
+
+=== Relative image paths in summaries
+
+List pages (tag pages, post overviews) show the beginning of each article - Hugo's `.Summary`.
+In AsciiDoc articles this summary often contains images with relative paths like `./op-amp.svg`.
+On the article they work, but on `/tags/analog/` they resolve against the tag page and break.
+The fix is a small partial that rewrites relative `src` and `href` attributes in the summary
+to the article's permalink - see `layouts/_partials/docs/summary.html` in this site's repository.
