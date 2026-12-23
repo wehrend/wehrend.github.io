@@ -1,0 +1,153 @@
+<!doctype html><html lang=en-us dir=ltr><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content=" This article describes my hardware vocoder as it exists today: a 12HP Eurorack module built around a Raspberry Pi Pico 2 (RP2350), a digital MEMS microphone and a PCM5102A DAC, running a 10-band filter-bank vocoder in fixed-point on both cores. It is a hardware port of the vocoder from my browser-based modular synthesizer.
+Firmware and hardware are open source:
+Firmware: wehrend/vocoder-pico
+Hardware (KiCad 9): wehrend/vocoder-pico-hardware
+1. How a Filter-Bank Vocoder Works A vocoder combines two signals. The modulator is a voice; the carrier is a harmonically rich tone. Both are split into the same set of frequency bands. For each band, the vocoder measures only the loudness (the envelope) of the voice and uses it to set the volume of the corresponding carrier band. Summed back together, the carrier takes on the spectral shape of the voice: the vowel colour and the articulation of speech, at the pitch and timbre of the carrier. The result is the familiar robot voice.
+"><meta name=theme-color media="(prefers-color-scheme: light)" content="#ffffff"><meta name=theme-color media="(prefers-color-scheme: dark)" content="#343a40"><meta name=color-scheme content="light dark"><meta property="og:url" content="https://wehrend.github.io/posts/web/38-from-sine-to-vocoder/"><meta property="og:site_name" content="Bits & pieces - Sven Wehrend"><meta property="og:title" content="A Vocoder for Eurorack on the Raspberry Pi Pico 2"><meta property="og:description" content="This article describes my hardware vocoder as it exists today: a 12HP Eurorack module built around a Raspberry Pi Pico 2 (RP2350), a digital MEMS microphone and a PCM5102A DAC, running a 10-band filter-bank vocoder in fixed-point on both cores. It is a hardware port of the vocoder from my browser-based modular synthesizer.
+Firmware and hardware are open source:
+Firmware: wehrend/vocoder-pico
+Hardware (KiCad 9): wehrend/vocoder-pico-hardware
+1. How a Filter-Bank Vocoder Works A vocoder combines two signals. The modulator is a voice; the carrier is a harmonically rich tone. Both are split into the same set of frequency bands. For each band, the vocoder measures only the loudness (the envelope) of the voice and uses it to set the volume of the corresponding carrier band. Summed back together, the carrier takes on the spectral shape of the voice: the vowel colour and the articulation of speech, at the pitch and timbre of the carrier. The result is the familiar robot voice."><meta property="og:locale" content="en_us"><meta property="og:type" content="article"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-23T00:00:00+01:00"><meta property="article:modified_time" content="2026-12-23T00:00:00+01:00"><meta property="article:tag" content="Vocoder"><meta property="article:tag" content="RP2350"><meta property="article:tag" content="FreeRTOS"><meta property="article:tag" content="Audio"><meta property="article:tag" content="Eurorack"><meta property="article:tag" content="KiCad"><meta itemprop=name content="A Vocoder for Eurorack on the Raspberry Pi Pico 2"><meta itemprop=description content="This article describes my hardware vocoder as it exists today: a 12HP Eurorack module built around a Raspberry Pi Pico 2 (RP2350), a digital MEMS microphone and a PCM5102A DAC, running a 10-band filter-bank vocoder in fixed-point on both cores. It is a hardware port of the vocoder from my browser-based modular synthesizer.
+Firmware and hardware are open source:
+Firmware: wehrend/vocoder-pico
+Hardware (KiCad 9): wehrend/vocoder-pico-hardware
+1. How a Filter-Bank Vocoder Works A vocoder combines two signals. The modulator is a voice; the carrier is a harmonically rich tone. Both are split into the same set of frequency bands. For each band, the vocoder measures only the loudness (the envelope) of the voice and uses it to set the volume of the corresponding carrier band. Summed back together, the carrier takes on the spectral shape of the voice: the vowel colour and the articulation of speech, at the pitch and timbre of the carrier. The result is the familiar robot voice."><meta itemprop=datePublished content="2026-12-23T00:00:00+01:00"><meta itemprop=dateModified content="2026-12-23T00:00:00+01:00"><meta itemprop=wordCount content="1602"><meta itemprop=keywords content="Vocoder,RP2350,FreeRTOS,Audio,Eurorack,KiCad"><title>A Vocoder for Eurorack on the Raspberry Pi Pico 2 | Bits & pieces - Sven Wehrend</title><link rel=icon href=/svg/cpu.svg><link rel=manifest href=/manifest.json><link rel=canonical href=https://wehrend.github.io/posts/web/38-from-sine-to-vocoder/><link rel=stylesheet href=/book.min.38699337623e3117a734388c9c43f649750b7a604092bde2a4ded9b66af61607.css integrity="sha256-OGmTN2I+MRenNDiMnEP2SXULemBAkr3ipN7Ztmr2Fgc=" crossorigin=anonymous><script defer src=/fuse.min.js></script><script defer src=/en.search.min.9f1285aa2aca61e6ced75bd2c51196377922a3f2fd667dd787159157296c4696.js integrity="sha256-nxKFqirKYebO11vSxRGWN3kio/L9Zn3XhxWRVylsRpY=" crossorigin=anonymous></script><script>(function(){try{var e=localStorage.getItem("theme");(e==="light"||e==="dark")&&document.documentElement.setAttribute("data-theme",e)}catch{}})()</script></head><body dir=ltr class="book-kind-page book-type-blog"><input type=checkbox class="hidden toggle" id=menu-control>
+<input type=checkbox class="hidden toggle" id=toc-control><main class="container flex"><aside class=book-menu><div class=book-menu-content><nav><h2 class=book-brand><a class="flex align-center" href=/><span>Bits & pieces - Sven Wehrend</span></a></h2><div class="book-search hidden"><input id=book-search-input type=text placeholder=Search aria-label=Search maxlength=64 data-hotkeys=s/><div class="book-search-spinner hidden"></div><ul id=book-search-results></ul></div><script>document.querySelector(".book-search").classList.remove("hidden")</script><ul class=book-languages><li><input type=checkbox id=languages class=toggle>
+<label for=languages class=flex><a role=button><img src=/icons/translate.svg class=book-icon alt=Languages>
+English
+</a><img src=/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><span class=book-languages-missing aria-disabled=true title="Noch nicht auf Deutsch verfügbar">Deutsch <small>(Noch nicht auf Deutsch verfügbar)</small></span></li></ul></li></ul><div class=book-theme-toggle><button type=button id=theme-toggle title="Change colour scheme" data-label-auto=Auto data-label-light=Light data-label-dark=Dark>
+<svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>
+<svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+<svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5.0 019.5 4 8.5 8.5.0 1020 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+<span class=theme-label>Auto</span></button></div><script>(function(){var t,n,e=document.getElementById("theme-toggle");if(!e)return;t=document.documentElement,n=["auto","light","dark"];function s(){return t.getAttribute("data-theme")||"auto"}function o(){var t=s();e.querySelector(".theme-label").textContent=e.getAttribute("data-label-"+t),e.setAttribute("aria-label",e.title+": "+e.getAttribute("data-label-"+t))}e.addEventListener("click",function(){var e=n[(n.indexOf(s())+1)%n.length];e==="auto"?t.removeAttribute("data-theme"):t.setAttribute("data-theme",e);try{e==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",e)}catch{}o()}),o()})()</script><ul><li><a href=/sitemap/>Sitemap (EN)</a></li><li><a href=/about/>About</a></li><li><a href=/til/>Today I Learned</a></li><li><a href=/downloads>Download Archive</a></li></ul><ul></ul><ul><li><a href=/impressum/>Legal notice (Impressum)</a></li><li><a href=/privacy/>Privacy policy</a></li></ul></nav><script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script></div></aside><div class=book-page><header class="book-header hidden"><div class="flex align-center justify-between"><label for=menu-control><img src=/icons/menu.svg class=book-icon alt=Menu></label><h3>A Vocoder for Eurorack on the Raspberry Pi Pico 2</h3><label for=toc-control><img src=/icons/toc.svg class=book-icon alt="Table of Contents"></label></div><aside class=hidden><nav id=TableOfContents><ul><li><a href=#_how_a_filter_bank_vocoder_works>1. How a Filter-Bank Vocoder Works</a></li><li><a href=#_hardware>2. Hardware</a><ul><li><a href=#_overview>2.1. Overview</a></li><li><a href=#_power>2.2. Power</a></li><li><a href=#_microphone_digital_from_the_start>2.3. Microphone: Digital from the Start</a></li><li><a href=#_audio_output>2.4. Audio Output</a></li><li><a href=#_display_and_controls>2.5. Display and Controls</a></li><li><a href=#_usb_on_the_front_panel>2.6. USB on the Front Panel</a></li></ul></li><li><a href=#_firmware>3. Firmware</a><ul><li><a href=#_structure>3.1. Structure</a></li><li><a href=#_signal_chain>3.2. Signal Chain</a></li><li><a href=#_fixed_point_arithmetic>3.3. Fixed-Point Arithmetic</a></li><li><a href=#_controls>3.4. Controls</a></li><li><a href=#_diagnostics>3.5. Diagnostics</a></li></ul></li><li><a href=#_building_and_flashing>4. Building and Flashing</a></li><li><a href=#_outlook>5. Outlook</a></li></ul></nav></aside></header><article class="markdown book-article"><header class=book-header-icon style=margin-bottom:2rem><h1>A Vocoder for Eurorack on the Raspberry Pi Pico 2</h1></header><div class=page-content><div id=preamble><div class=sectionbody><div class=paragraph><p>This article describes my hardware vocoder as it exists today: a
+12HP Eurorack module built around a Raspberry Pi Pico 2 (RP2350), a
+digital MEMS microphone and a PCM5102A DAC, running a 10-band
+filter-bank vocoder in fixed-point on both cores. It is a hardware
+port of the vocoder from my browser-based modular synthesizer.</p></div><div class=paragraph><p>Firmware and hardware are open source:</p></div><div class=ulist><ul><li><p>Firmware: <a href=https://github.com/wehrend/vocoder-pico>wehrend/vocoder-pico</a></p></li><li><p>Hardware (KiCad 9): <a href=https://github.com/wehrend/vocoder-pico-hardware>wehrend/vocoder-pico-hardware</a></p></li></ul></div><div class=paragraph><p><span class=image><img src=./vocoder-module.jpg alt="Vocoder module" width=700px></span></p></div></div></div><div class=sect1><h2 id=_how_a_filter_bank_vocoder_works>1. How a Filter-Bank Vocoder Works</h2><div class=sectionbody><div class=paragraph><p>A vocoder combines two signals. The <strong>modulator</strong> is a voice; the
+<strong>carrier</strong> is a harmonically rich tone. Both are split into the same set
+of frequency bands. For each band, the vocoder measures only the
+loudness (the envelope) of the voice and uses it to set the volume of
+the corresponding carrier band. Summed back together, the carrier takes
+on the spectral shape of the voice: the vowel colour and the
+articulation of speech, at the pitch and timbre of the carrier. The
+result is the familiar robot voice.</p></div></div></div><div class=sect1><h2 id=_hardware>2. Hardware</h2><div class=sectionbody><div class=sect2><h3 id=_overview>2.1. Overview</h3><table class="tableblock frame-all grid-all stretch"><col style=width:25%><col style=width:75%><thead><tr><th class="tableblock halign-left valign-top">Component</th><th class="tableblock halign-left valign-top">Role</th></tr></thead><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Raspberry Pi Pico 2 (RP2350)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Signal processing, controls, display; plugged into socket headers</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>INMP441</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Digital I2S MEMS microphone (modulator input)</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>PCM5102A</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>I2S DAC (audio output)</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>TL072</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Output stage to Eurorack level</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>LM7805, 3× 1N5817</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>5 V supply from the +12 V rail, reverse-polarity protection,
+decoupling from USB power</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>4× SC39-11GWA</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>4-digit 7-segment display, multiplexed directly from the Pico</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>2× pot, 3× button</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Formant shift, carrier waveform, a spare button, BOOTSEL</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>USB-C (front panel)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Flashing and serial diagnostics</p></td></tr></tbody></table><div class=paragraph><p>The PCB is 108 mm high and sits parallel to a 12HP front panel. Pots,
+jacks, buttons, display and the USB-C socket are mounted on the front
+side; the Pico, the regulator and the protection diodes are on the
+back.</p></div></div><div class=sect2><h3 id=_power>2.2. Power</h3><div class=paragraph><p>The module is powered from the standard 10-pin Eurorack header. Two
+1N5817 Schottky diodes in the ±12 V lines protect against a reversed
+ribbon cable. An LM7805 derives 5 V from the +12 V rail and feeds the
+Pico’s <code>VSYS</code> input through a third 1N5817, so the module can be
+connected to USB and to the rack at the same time without the two
+supplies fighting each other. The Pico’s onboard regulator in turn
+supplies 3.3 V to the DAC and the microphone. The output op-amp runs
+directly on ±12 V.</p></div></div><div class=sect2><h3 id=_microphone_digital_from_the_start>2.3. Microphone: Digital from the Start</h3><div class=paragraph><p>The modulator input is an INMP441, a MEMS microphone with an I2S
+output. Because the signal is digitized inside the microphone, there is
+no analog preamp, no ADC and no long analog trace on the board that
+could pick up noise from the digital side. The RP2350 reads it with a
+small PIO program acting as an I2S receiver; a DMA channel writes the
+samples into a ring buffer, so the CPU never waits on individual
+samples.</p></div><div class=paragraph><p>The front panel has a pattern of seven 1.5 mm holes in front of the
+microphone instead of a single large opening.</p></div></div><div class=sect2><h3 id=_audio_output>2.4. Audio Output</h3><div class=paragraph><p>The PCM5102A receives I2S from the Pico (BCK = GP16, LRCK = GP17,
+DIN = GP18). Its mute pin (<code>XSMT</code>) is tied high and its <code>SCK</code> pin to
+ground, so the DAC generates its own master clock from the bit clock
+with its internal PLL. A TL072 brings the left channel up to Eurorack
+level at the output jack.</p></div><div class=paragraph><p>The module runs at 44.1 kHz. That is not only a matter of quality: on
+this board, the PCM5102A stays silent at 22.05 kHz, while it plays
+cleanly at 44.1 kHz.</p></div></div><div class=sect2><h3 id=_display_and_controls>2.5. Display and Controls</h3><div class=paragraph><p>The display consists of four single-digit, common-cathode 7-segment
+displays. The Pico drives the eight segment lines directly (GP2–GP9,
+220 Ω each) and switches the four digits through BC547 transistors
+(GP19–GP22). A timer interrupt multiplexes the digits at 250 Hz. To
+keep the peak current per GPIO low, each digit’s time slot is split
+into two halves (segments A–D, then E–DP), so no more than four
+segments are lit at once.</p></div><div class=paragraph><p>The display shows the selected carrier waveform (<code>PULS</code>, <code>SAuu</code>,
+<code>SqrE</code>, <code>nOIS</code>) and the current formant shift.</p></div></div><div class=sect2><h3 id=_usb_on_the_front_panel>2.6. USB on the Front Panel</h3><div class=paragraph><p>The Pico sits on the back of the board, so its micro-USB socket is not
+reachable in the case. Instead, a USB-C socket on the front panel
+connects to the Pico through spring-loaded pogo pins that touch the
+USB test pads on the underside of the Pico. A third pogo pin reaches
+the BOOTSEL pad, which is wired to the <code>BOOT</code> button on the front
+panel. The USB path is protected by a USBLC6 ESD array, a 500 mA PTC
+fuse and a Schottky diode on VBUS.</p></div></div></div></div><div class=sect1><h2 id=_firmware>3. Firmware</h2><div class=sectionbody><div class=sect2><h3 id=_structure>3.1. Structure</h3><div class=paragraph><p>The firmware is written in C++ on the Pico SDK with <code>pico-extras</code>
+(for the I2S output) and FreeRTOS. The work is split between the two
+Cortex-M33 cores:</p></div><div class=ulist><ul><li><p><strong>Core 0</strong> runs FreeRTOS with a high-priority audio task and a
+low-priority control task (pots, buttons, display, LED).</p></li><li><p><strong>Core 1</strong> runs outside FreeRTOS as a plain <code>pico_multicore</code> loop and
+computes half of the filter bank.</p></li></ul></div><div class=paragraph><p>The two cores synchronize only twice per audio buffer, not per
+sample:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=cpp><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+</pre></td><td class=code><pre><span style=color:#6e7781>// Core 0: prepare the buffer (microphone, carrier), then</span>
+<span style=color:#24292f;background-color:#f6f8fa>multicore_fifo_push_blocking</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>);</span>   <span style=color:#6e7781>// start Core 1 on bands 5..9</span>
+<span style=color:#6e7781>// ... compute bands 0..4 at the same time ...</span>
+<span style=color:#24292f;background-color:#f6f8fa>multicore_fifo_pop_blocking</span><span style=color:#24292f;background-color:#f6f8fa>();</span>     <span style=color:#6e7781>// wait until Core 1 is done</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Audio is processed in buffers of 256 samples, which gives a budget of
+5.8 ms per buffer at 44.1 kHz. The complete signal chain needs about
+2.1 ms of that.</p></div></div><div class=sect2><h3 id=_signal_chain>3.2. Signal Chain</h3><div class=paragraph><p>For each buffer, the audio task runs through these stages:</p></div><div class="olist arabic"><ol class=arabic><li><p><strong>Microphone input</strong>: 24-bit samples from the DMA ring buffer, with a
+slow DC tracker removing any offset.</p></li><li><p><strong>Pre-filtering</strong>: an 80 Hz high-pass against rumble and a 6 dB treble
+shelf at 2 kHz, matching the software reference.</p></li><li><p><strong>Voiced/unvoiced detection</strong>: the voice is split at 1.5 kHz, and the
+ratio of the smoothed high and low levels decides whether a sound is
+voiced (vowels) or unvoiced (sibilants such as "s" and "f"). The
+carrier crossfades smoothly between the selected waveform and noise
+accordingly, so consonants stay intelligible.</p></li><li><p><strong>Filter bank</strong>: 10 bands spaced geometrically from 90 Hz to 6 kHz.
+Each band has an analysis bandpass (Q = 5) on the voice, an envelope
+follower (50 Hz cutoff, symmetric attack and release) and a synthesis
+bandpass (Q = 2) on the carrier.</p></li><li><p><strong>Dynamics</strong>: a compressor (threshold −35 dB, ratio 8:1, 5 ms attack,
+150 ms release, with make-up gain), a noise gate with separate open
+and close thresholds, and a gentle 3 kHz low-pass on the output.</p></li></ol></div><div class=paragraph><p>The analysis and synthesis filters deliberately use different Q
+values. A narrow analysis filter separates the formants cleanly. On
+the synthesis side, a narrow filter would often catch only a single
+harmonic of the carrier, or none at all, depending on the carrier
+pitch; the wider synthesis filters make sure every band has carrier
+energy to shape.</p></div></div><div class=sect2><h3 id=_fixed_point_arithmetic>3.3. Fixed-Point Arithmetic</h3><div class=paragraph><p>All sample-rate processing uses fixed-point arithmetic. Signals and
+envelopes are Q16.16; the biquad filters keep their state in Q8.24
+with 30-bit fractional coefficients, so that even the low bands, whose
+filter poles sit very close to the unit circle, keep enough precision:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=cpp><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+5
+6
+</pre></td><td class=code><pre><span style=color:#cf222e>using</span> <span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#0550ae>=</span> <span style=color:#cf222e>int32_t</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>constexpr</span> <span style=color:#cf222e>int</span> <span style=color:#24292f;background-color:#f6f8fa>kQ16Frac</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>16</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+<span style=color:#cf222e>inline</span> <span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#8250df>q16_mul</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#24292f;background-color:#f6f8fa>a</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#24292f;background-color:#f6f8fa>b</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>{</span>
+    <span style=color:#cf222e>return</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>q16</span><span style=color:#24292f;background-color:#f6f8fa>)(((</span><span style=color:#cf222e>int64_t</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#24292f;background-color:#f6f8fa>a</span> <span style=color:#0550ae>*</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>int64_t</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#24292f;background-color:#f6f8fa>b</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>&gt;&gt;</span> <span style=color:#24292f;background-color:#f6f8fa>kQ16Frac</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+<span style=color:#24292f;background-color:#f6f8fa>}</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>The bandpass design (RBJ cookbook, constant 0 dB peak gain) allows two
+free optimizations: its coefficient <code>b1</code> is always zero, and <code>b2</code> is
+always <code>-b0</code>, so each filter needs only three multiplications per
+sample. Floating point is used only once at startup, to compute the
+coefficients.</p></div></div><div class=sect2><h3 id=_controls>3.4. Controls</h3><table class="tableblock frame-all grid-all stretch"><col style=width:25%><col style=width:75%><thead><tr><th class="tableblock halign-left valign-top">Control</th><th class="tableblock halign-left valign-top">Function</th></tr></thead><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Pot 1 (formant)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Shifts the formants by up to ±3 bands: each synthesis band takes its
+envelope from a neighbouring analysis band. Upwards, the voice
+sounds smaller and brighter; downwards, bigger and darker. A small
+dead zone around the centre gives a clean "no shift" position.</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Button 1 (wave)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Cycles the carrier through pulse train, sawtooth, square and noise
+(noise alone gives a whispering voice). The display shows the name,
+the onboard LED blinks 1–4 times.</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Button 2</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Reserved for future functions.</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>BOOT</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Puts the Pico into its bootloader for flashing over the front USB.</p></td></tr></tbody></table><div class=paragraph><p>The carrier pitch is currently fixed at 110 Hz; the second pot input
+is prepared for a pitch control.</p></div></div><div class=sect2><h3 id=_diagnostics>3.5. Diagnostics</h3><div class=paragraph><p>Over USB serial, the firmware prints a status block about once per
+second: processing time per buffer, microphone levels and buffer fill,
+gate and compressor state, the share of unvoiced samples, the load on
+both cores and the level of each band. During development, these
+numbers were the main tool for tuning the vocoder; they are still the
+first thing to look at when something sounds wrong.</p></div></div></div></div><div class=sect1><h2 id=_building_and_flashing>4. Building and Flashing</h2><div class=sectionbody><div class=paragraph><p>The firmware needs the Pico SDK, <code>pico-extras</code> and the FreeRTOS kernel
+from Raspberry Pi’s fork, which contains the port for the RP2350:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=bash><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+5
+6
+7
+</pre></td><td class=code><pre><span style=color:#953800>export </span><span style=color:#0550ae>PICO_SDK_PATH</span><span style=color:#0550ae>=</span>/path/to/pico-sdk
+<span style=color:#953800>export </span><span style=color:#0550ae>PICO_EXTRAS_PATH</span><span style=color:#0550ae>=</span>/path/to/pico-extras
+<span style=color:#953800>export </span><span style=color:#0550ae>FREERTOS_KERNEL_PATH</span><span style=color:#0550ae>=</span>/path/to/FreeRTOS-Kernel   <span style=color:#6e7781># github.com/raspberrypi/FreeRTOS-Kernel</span>
+
+<span style=color:#953800>mkdir </span>build <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#953800>cd </span>build
+cmake <span style=color:#116329>-DPICO_BOARD</span><span style=color:#0550ae>=</span>pico2 ..
+make <span style=color:#116329>-j4</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>To flash, hold <code>BOOT</code> on the front panel, connect USB-C and copy
+<code>vocoder.uf2</code> to the <code>RP2350</code> drive that appears.</p></div></div></div><div class=sect1><h2 id=_outlook>5. Outlook</h2><div class=sectionbody><div class=paragraph><p>The first board revision works, with a few corrections already
+planned for the next one: wider holes for the pot footprints, the
+correct row spacing for the microphone module, and a check of the
+height of the parts between PCB and front panel. On the firmware side,
+the next steps are a pitch control for the carrier, using the line
+input on the board as an alternative to the microphone, and making
+more of the band swap, which I consider the module’s main feature.</p></div></div></div></div><hr style=margin-top:3rem><nav class=book-navigation style="display:flex;justify-content:space-between;padding:1rem 0"><div class=prev></div><div class=next style=text-align:right></div></nav></article><footer class=book-footer><div class="flex flex-wrap justify-between"><div></div><div></div></div><div class=book-comments></div><script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script></footer><label for=menu-control class="hidden book-menu-overlay"></label></div><aside class=book-toc><div class=book-toc-content><nav id=TableOfContents><ul><li><a href=#_how_a_filter_bank_vocoder_works>1. How a Filter-Bank Vocoder Works</a></li><li><a href=#_hardware>2. Hardware</a><ul><li><a href=#_overview>2.1. Overview</a></li><li><a href=#_power>2.2. Power</a></li><li><a href=#_microphone_digital_from_the_start>2.3. Microphone: Digital from the Start</a></li><li><a href=#_audio_output>2.4. Audio Output</a></li><li><a href=#_display_and_controls>2.5. Display and Controls</a></li><li><a href=#_usb_on_the_front_panel>2.6. USB on the Front Panel</a></li></ul></li><li><a href=#_firmware>3. Firmware</a><ul><li><a href=#_structure>3.1. Structure</a></li><li><a href=#_signal_chain>3.2. Signal Chain</a></li><li><a href=#_fixed_point_arithmetic>3.3. Fixed-Point Arithmetic</a></li><li><a href=#_controls>3.4. Controls</a></li><li><a href=#_diagnostics>3.5. Diagnostics</a></li></ul></li><li><a href=#_building_and_flashing>4. Building and Flashing</a></li><li><a href=#_outlook>5. Outlook</a></li></ul></nav></div></aside></main><script src=/js/code-annotation-tooltips.js></script><script src=/js/copy-button.js></script></body></html>

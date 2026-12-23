@@ -1,0 +1,110 @@
+<svg width="226px" height="136px" viewBox="0 0 226 136" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:c2pa="http://c2pa.org/manifest">
+    <defs>
+            <g id="alu" transform="scale(0.9)">
+                <polyline points="10,5 10,10 10,15 12.5,17.5 10,20 10,25 10,30 20,25 20,10 10,5 10,10" style="fill:white;stroke:black;stroke-width:0.5px;"/>
+                <text x="12" y="20" font-size="3">Add</text>
+            </g>
+            <g id="alu2" transform="scale(1.2)">
+                <polyline points="10,5 10,10 10,15 12.5,17.5 10,20 10,25 10,30 20,25 20,10 10,5 10,10" style="fill:white;stroke:black;stroke-width:0.5px;"/>
+                <text x="13" y="18.5" font-size="3">ALU</text>
+            </g>
+            <g id="mux">
+                <rect x="10" y="10" rx="5" ry="5" width="6" height="15" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+                <text x="12" y="15" font-size="3">M</text>
+                <text x="12" y="17.5" font-size="3">U</text>
+                <text x="12" y="20" font-size="3">X</text>
+            </g>
+             <marker id="arrow" markerWidth="10" markerHeight="10" refX="0" refY="1.5" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,3 L4.5,2 z" fill="black" />
+            </marker>
+        <marker id="arrow_o" markerWidth="10" markerHeight="10" refX="0" refY="1.5" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,3 L4.5,2 z" fill="#e07000" />
+            </marker>
+            <g id="mux3">
+                <rect x="10" y="10" rx="5" ry="5" width="6" height="22" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+                <text x="12" y="18.5" font-size="3">M</text>
+                <text x="12" y="21" font-size="3">U</text>
+                <text x="12" y="23.5" font-size="3">X</text>
+            </g>
+        <marker id="arrow_g" markerWidth="10" markerHeight="10" refX="0" refY="1.5" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,3 L4.5,1.5 z" fill="#1a9e3a" />
+            </marker>
+    </defs>
+    <rect x="10" y="8" width="4" height="92" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <polyline points="10.6,100 12,97.6 13.4,100" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+    <text x="12" y="6.5" font-size="3" text-anchor="middle">ID/EX</text>
+    <rect x="120" y="8" width="4" height="92" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <polyline points="120.6,100 122,97.6 123.4,100" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+    <text x="122" y="6.5" font-size="3" text-anchor="middle">EX/MEM</text>
+    <rect x="176" y="8" width="4" height="92" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <polyline points="176.6,100 178,97.6 179.4,100" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+    <text x="178" y="6.5" font-size="3" text-anchor="middle">MEM/WB</text>
+    <use x="26" y="14" href="#mux3"/>
+    <use x="26" y="44" href="#mux3"/>
+    <use x="48" y="46" href="#mux"/>
+    <use x="66" y="34.5" href="#alu2"/>
+    <polyline points="14,28 33.5,28" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="15" y="26.8" font-size="2.6">Reg[rs1]</text>
+    <polyline points="14,58 33.5,58" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="15" y="56.8" font-size="2.6">Reg[rs2]</text>
+    <polyline points="14,48 50,48 50,63 55.5,63" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="15" y="46.8" font-size="2.6">imm</text>
+    <polyline points="42,35 48,35 48,46.5 75.5,46.5" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="42,65 46,65 46,68 55.5,68" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <circle cx="46" cy="68" r="0.6" style="fill:black"/>
+    <polyline points="46,68 46,80 117.5,80" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="100" y="79" font-size="2.4">sw data</text>
+    <polyline points="64,63.5 75.5,63.5" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="90,55.5 117.5,55.5" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="14,86 173.5,86" style="fill:none;stroke:#e07000;stroke-width:0.5px;" marker-end="url(#arrow_o)"/>
+    <text x="15" y="84.8" font-size="2.6" style="fill:#e07000">rd</text>
+    <polyline points="14,91 20,91 20,114 37.5,114" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="15" y="89.8" font-size="2.6">rs1</text>
+    <polyline points="14,95 18,95 18,119 37.5,119" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="15" y="93.8" font-size="2.6">rs2</text>
+    <rect x="136" y="40" width="24" height="32" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+    <text x="138" y="56.5" font-size="2.6">Address</text>
+    <text x="138" y="66" font-size="2.6">Data</text>
+    <text x="148" y="47.0" font-size="2.6" text-anchor="middle">Data</text>
+    <text x="148" y="50.2" font-size="2.6" text-anchor="middle">memory</text>
+    <polyline points="124,55.5 133.5,55.5" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <circle cx="128" cy="55.5" r="0.6" style="fill:black"/>
+    <polyline points="128,55.5 128,34 173.5,34" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="124,80 130,80 130,65 133.5,65" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="160,50 173.5,50" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <use x="182" y="30" href="#mux"/>
+    <polyline points="180,34 186,34 186,47 189.5,47" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="180,50 184,50 184,52 189.5,52" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <polyline points="198,47.5 222,47.5" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="212" y="45.5" font-size="2.4" text-anchor="middle">to register file</text>
+    <polyline points="180,86 222,86" style="fill:none;stroke:#e07000;stroke-width:0.5px;" marker-end="url(#arrow_o)"/>
+    <text x="212" y="84.5" font-size="2.4" text-anchor="middle" style="fill:#e07000">to register file</text>
+    <polyline points="128,55.5 128,104 30,104 30,72 33.5,72" style="fill:none;stroke:#1a9e3a;stroke-width:0.6px;" marker-end="url(#arrow_g)"/>
+    <circle cx="30" cy="72" r="0.6" style="fill:#1a9e3a"/>
+    <polyline points="30,72 30,42 33.5,42" style="fill:none;stroke:#1a9e3a;stroke-width:0.6px;" marker-end="url(#arrow_g)"/>
+    <circle cx="210" cy="47.5" r="0.6" style="fill:#1a9e3a"/>
+    <polyline points="210,47.5 210,108 27,108 27,65 33.5,65" style="fill:none;stroke:#1a9e3a;stroke-width:0.6px;" marker-end="url(#arrow_g)"/>
+    <circle cx="27" cy="65" r="0.6" style="fill:#1a9e3a"/>
+    <polyline points="27,65 27,35 33.5,35" style="fill:none;stroke:#1a9e3a;stroke-width:0.6px;" marker-end="url(#arrow_g)"/>
+    <text x="31.3" y="41.2" font-size="2.3" style="fill:#1a9e3a" font-weight="bold">M</text>
+    <text x="31.3" y="71.2" font-size="2.3" style="fill:#1a9e3a" font-weight="bold">M</text>
+    <text x="31.3" y="34.2" font-size="2.3" style="fill:#1a9e3a" font-weight="bold">W</text>
+    <text x="31.3" y="64.2" font-size="2.3" style="fill:#1a9e3a" font-weight="bold">W</text>
+    <rect x="40" y="110" width="110" height="14" style="fill:#eef8f0;stroke:#1a9e3a;stroke-width:0.7px;"/>
+    <text x="95" y="116.5" font-size="3.6" text-anchor="middle" style="fill:#1a9e3a" font-weight="bold">forwarding unit</text>
+    <text x="95" y="121.5" font-size="2.4" text-anchor="middle" style="fill:#1a9e3a">ForwardA, ForwardB → multiplexer select</text>
+    <circle cx="132" cy="86" r="0.6" style="fill:#e07000"/>
+    <polyline points="132,86 132,107.5" style="fill:none;stroke:#e07000;stroke-width:0.5px;" marker-end="url(#arrow_o)"/>
+    <text x="133" y="95" font-size="2.3" style="fill:#e07000">EX/MEM.rd</text>
+    <circle cx="184" cy="86" r="0.6" style="fill:#e07000"/>
+    <polyline points="184,86 184,117 152.5,117" style="fill:none;stroke:#e07000;stroke-width:0.5px;" marker-end="url(#arrow_o)"/>
+    <text x="154" y="115.8" font-size="2.3" style="fill:#e07000">MEM/WB.rd</text>
+    <text x="42" y="114.8" font-size="2.3">rs1</text>
+    <text x="42" y="119.8" font-size="2.3">rs2</text>
+    <polyline points="39,18 39,21.5" style="fill:none;stroke:#1a9e3a;stroke-width:0.6px;" marker-end="url(#arrow_g)"/>
+    <text x="39" y="16.5" font-size="2.4" text-anchor="middle" style="fill:#1a9e3a" font-weight="bold">ForwardA</text>
+    <polyline points="39,82 39,78.5" style="fill:none;stroke:#1a9e3a;stroke-width:0.6px;" marker-end="url(#arrow_g)"/>
+    <text x="39" y="85.2" font-size="2.4" text-anchor="middle" style="fill:#1a9e3a" font-weight="bold">ForwardB</text>
+    <text x="222" y="128" font-size="2.6" text-anchor="end" style="fill:#1a9e3a">M = from EX/MEM,  W = from MEM/WB</text>
+    <text x="222" y="132.5" font-size="2.4" text-anchor="end" style="fill:#666">simplified: only the parts that matter for forwarding</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmNTdmZTlmMC0yMWRmLTQ0NGItOTI3Zi01ZDA4NTk2YzVlYTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFeZEdwLz/YlB9o+ldzC/fEAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjMWE3YTAxYy1kNTNhLTQxNTAtOTE2NS0xZTU3MDNhYmE3MjNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo53O/G7hv05fpt5UXNEn5ZwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggCsy5TJwwGsbpbDjr+e3h/WIVd5iLKGAh6yIEjTOY0tWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHtC1TpP1d0/dRkIl0qY2nYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEi8XaCpbbM1vHsR030y3ayTwVDcq3CENbIjmwzQwwCLZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSSwZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY1N2ZlOWYwLTIxZGYtNDQ0Yi05MjdmLTVkMDg1OTZjNWVhNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmZhMjdlOTlhLTQ5OGItNDE3NC05NGVlLTk0MzNlYzlmYjAzOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAKzLlMnDAaxulsOOv57eH9YhV3mIsoYCHrIgSNM5jS1aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgghPFKj6rt8yuEeSXOuqFpu69/wMF5rsesRkb2MUWRMyuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg2K6h6ZoqwHKi0lUMLAoKsqm9szAslLrTDWlsDTzWSCV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCxpEpW/sa6QIDtY7JPSOFmxbvSGIjai9DPn7IcXVDxwwYNg007De+wbBm9haJ4hapR6Gp249cPIu/QH8RELv1Y=</c2pa:manifest></metadata></svg>
