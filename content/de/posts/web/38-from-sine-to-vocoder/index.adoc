@@ -1,0 +1,296 @@
+---
+title: "Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2"
+date: 2026-12-23
+tags: ["Vocoder", "RP2350", "FreeRTOS", "Audio", "Eurorack", "KiCad"]
+type: blog
+---
+
+= Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2
+:toc:
+:toc-title: Inhalt
+:toclevels: 2
+:icons: font
+:source-highlighter: rouge
+:sectnums:
+
+Dieser Artikel beschreibt meinen Hardware-Vocoder auf dem heutigen
+Stand: ein 12HP breites Eurorack-Modul mit einem Raspberry Pi Pico 2
+(RP2350), einem digitalen MEMS-Mikrofon und einem PCM5102A-DAC. Darauf
+läuft ein Filterbank-Vocoder mit 10 Bändern in Festkomma-Arithmetik,
+verteilt auf beide Kerne. Er ist eine Hardware-Portierung des Vocoders
+aus meinem modularen Synthesizer im Browser.
+
+Firmware und Hardware sind Open Source:
+
+* Firmware: https://github.com/wehrend/vocoder-pico[wehrend/vocoder-pico]
+* Hardware (KiCad 9): https://github.com/wehrend/vocoder-pico-hardware[wehrend/vocoder-pico-hardware]
+
+// TODO: Foto des fertigen Moduls
+image:./vocoder-module.jpg[Vocoder-Modul, 700px]
+
+== Wie ein Filterbank-Vocoder funktioniert
+
+Ein Vocoder verknüpft zwei Signale. Der *Modulator* ist eine Stimme,
+der *Träger* (engl. _carrier_) ein obertonreicher Klang. Beide werden
+in dieselben Frequenzbänder zerlegt. Für jedes Band misst der Vocoder
+nur die Lautstärke der Stimme (die Hüllkurve) und stellt damit die
+Lautstärke des zugehörigen Trägerbands ein. Wieder zusammengemischt,
+nimmt der Träger die spektrale Form der Stimme an: die Klangfarbe der
+Vokale und die Artikulation der Sprache, aber mit der Tonhöhe und dem
+Timbre des Trägers. Das Ergebnis ist die bekannte Roboterstimme.
+
+== Hardware
+
+=== Überblick
+
+[cols="1,3"]
+|===
+| Bauteil | Aufgabe
+
+| Raspberry Pi Pico 2 (RP2350)
+| Signalverarbeitung, Bedienung, Anzeige; in Buchsenleisten gesteckt
+
+| INMP441
+| Digitales I2S-MEMS-Mikrofon (Modulator-Eingang)
+
+| PCM5102A
+| I2S-DAC (Audioausgang)
+
+| TL072
+| Ausgangsstufe für Eurorack-Pegel
+
+| LM7805, 3× 1N5817
+| 5-V-Versorgung aus der +12-V-Schiene, Verpolungsschutz,
+  Entkopplung von der USB-Versorgung
+
+| 4× SC39-11GWA
+| 4-stellige 7-Segment-Anzeige, direkt vom Pico gemultiplext
+
+| 2× Poti, 3× Taster
+| Formantverschiebung, Wellenform des Trägers, ein Taster in Reserve,
+  BOOTSEL
+
+| USB-C (Frontplatte)
+| Flashen und serielle Diagnose
+|===
+
+Die Platine ist 108 mm hoch und sitzt parallel zu einer 12HP breiten
+Frontplatte. Potis, Klinkenbuchsen, Taster, Anzeige und die
+USB-C-Buchse sind auf der Vorderseite montiert, der Pico, der
+Spannungsregler und die Schutzdioden auf der Rückseite.
+
+=== Stromversorgung
+
+Das Modul wird über den üblichen 10-poligen Eurorack-Anschluss
+versorgt. Zwei Schottky-Dioden vom Typ 1N5817 in den ±12-V-Leitungen
+schützen vor einem verpolt angesteckten Flachbandkabel. Ein LM7805
+erzeugt aus der +12-V-Schiene 5 V und speist über eine dritte 1N5817
+den `VSYS`-Eingang des Pico. So kann das Modul gleichzeitig an USB und
+am Rack hängen, ohne dass die beiden Versorgungen gegeneinander
+arbeiten. Der Spannungsregler auf dem Pico versorgt seinerseits den DAC
+und das Mikrofon mit 3,3 V. Der Operationsverstärker am Ausgang läuft
+direkt an ±12 V.
+
+=== Mikrofon: von Anfang an digital
+
+Als Modulator-Eingang dient ein INMP441, ein MEMS-Mikrofon mit
+I2S-Ausgang. Weil das Signal schon im Mikrofon digitalisiert wird, gibt
+es auf der Platine keinen analogen Vorverstärker, keinen ADC und keine
+lange analoge Leiterbahn, die Störungen aus dem Digitalteil einfangen
+könnte. Der RP2350 liest das Mikrofon mit einem kleinen PIO-Programm
+aus, das als I2S-Empfänger arbeitet. Ein DMA-Kanal schreibt die Samples
+in einen Ringpuffer, sodass die CPU nie auf einzelne Samples wartet.
+
+In der Frontplatte sitzt vor dem Mikrofon ein Muster aus sieben
+1,5-mm-Löchern statt einer einzelnen großen Öffnung.
+
+=== Audioausgang
+
+Der PCM5102A bekommt vom Pico I2S-Daten (BCK = GP16, LRCK = GP17,
+DIN = GP18). Sein Mute-Pin (`XSMT`) liegt fest auf High und sein
+`SCK`-Pin auf Masse. Dadurch erzeugt der DAC seinen Master-Takt mit der
+internen PLL selbst aus dem Bit-Takt. Ein TL072 hebt den linken Kanal
+an der Ausgangsbuchse auf Eurorack-Pegel an.
+
+Das Modul läuft mit 44,1 kHz. Das ist nicht nur eine Frage der
+Qualität: Auf dieser Platine bleibt der PCM5102A bei 22,05 kHz stumm,
+während er bei 44,1 kHz sauber spielt.
+
+=== Anzeige und Bedienelemente
+
+Die Anzeige besteht aus vier einstelligen 7-Segment-Anzeigen mit
+gemeinsamer Kathode. Der Pico steuert die acht Segmentleitungen direkt
+an (GP2–GP9, je 220 Ω) und schaltet die vier Stellen über
+BC547-Transistoren (GP19–GP22). Ein Timer-Interrupt multiplext die
+Stellen mit 250 Hz. Damit der Spitzenstrom pro GPIO klein bleibt, ist
+das Zeitfenster jeder Stelle in zwei Hälften geteilt (Segmente A–D,
+dann E–DP), sodass nie mehr als vier Segmente gleichzeitig leuchten.
+
+Die Anzeige zeigt die gewählte Wellenform des Trägers (`PULS`, `SAuu`,
+`SqrE`, `nOIS`) und die aktuelle Formantverschiebung.
+
+=== USB an der Frontplatte
+
+Der Pico sitzt auf der Rückseite der Platine, seine Micro-USB-Buchse
+ist im Gehäuse also nicht erreichbar. Stattdessen ist eine
+USB-C-Buchse in der Frontplatte über gefederte Kontaktstifte (Pogo-Pins)
+mit dem Pico verbunden, die auf die USB-Testpads an seiner Unterseite
+drücken. Ein dritter Pogo-Pin erreicht das BOOTSEL-Pad, das mit dem
+Taster `BOOT` an der Frontplatte verbunden ist. Den USB-Pfad schützen
+ein USBLC6-ESD-Array, eine 500-mA-PTC-Sicherung und eine
+Schottky-Diode an VBUS.
+
+== Firmware
+
+=== Aufbau
+
+Die Firmware ist in C++ geschrieben und nutzt das Pico SDK mit
+`pico-extras` (für die I2S-Ausgabe) sowie FreeRTOS. Die Arbeit ist auf
+die beiden Cortex-M33-Kerne aufgeteilt:
+
+* *Kern 0* führt FreeRTOS aus, mit einem Audio-Task hoher Priorität
+  und einem Steuerungs-Task niedriger Priorität (Potis, Taster, Anzeige,
+  LED).
+* *Kern 1* läuft außerhalb von FreeRTOS als einfache
+  `pico_multicore`-Schleife und berechnet die Hälfte der Filterbank.
+
+Die beiden Kerne synchronisieren sich nur zweimal pro Audiopuffer,
+nicht bei jedem Sample:
+
+[source,cpp]
+----
+// Kern 0: Puffer vorbereiten (Mikrofon, Träger), dann
+multicore_fifo_push_blocking(1);   // Kern 1 mit den Bändern 5..9 starten
+// ... gleichzeitig die Bänder 0..4 berechnen ...
+multicore_fifo_pop_blocking();     // warten, bis Kern 1 fertig ist
+----
+
+Die Audiodaten werden in Puffern von 256 Samples verarbeitet. Bei
+44,1 kHz stehen damit pro Puffer 5,8 ms zur Verfügung. Die komplette
+Signalkette braucht davon etwa 2,1 ms.
+
+=== Signalkette
+
+Für jeden Puffer durchläuft der Audio-Task diese Stufen:
+
+. *Mikrofoneingang*: 24-Bit-Samples aus dem DMA-Ringpuffer; ein träger
+  DC-Tracker entfernt einen möglichen Gleichanteil.
+. *Vorfilterung*: ein 80-Hz-Hochpass gegen Rumpeln und eine
+  6-dB-Höhenanhebung (Shelf-Filter) bei 2 kHz, passend zur
+  Software-Referenz.
+. *Stimmhaft/stimmlos-Erkennung*: Die Stimme wird bei 1,5 kHz
+  aufgeteilt. Das Verhältnis der geglätteten Pegel oberhalb und
+  unterhalb entscheidet, ob ein Laut stimmhaft (Vokale) oder stimmlos
+  ist (Zischlaute wie „s“ und „f“). Entsprechend blendet der Träger
+  weich zwischen der gewählten Wellenform und Rauschen über, sodass
+  Konsonanten verständlich bleiben.
+. *Filterbank*: 10 Bänder, geometrisch verteilt von 90 Hz bis 6 kHz.
+  Jedes Band hat einen Analyse-Bandpass (Q = 5) für die Stimme, einen
+  Hüllkurvenfolger (50 Hz Grenzfrequenz, Attack und Release
+  symmetrisch) und einen Synthese-Bandpass (Q = 2) für den Träger.
+. *Dynamik*: ein Kompressor (Schwelle −35 dB, Verhältnis 8:1, 5 ms
+  Attack, 150 ms Release, mit Aufholverstärkung), ein Noise Gate mit
+  getrennten Schwellen zum Öffnen und Schließen und ein sanfter
+  3-kHz-Tiefpass am Ausgang.
+
+Analyse- und Synthesefilter haben absichtlich unterschiedliche Q-Werte.
+Ein schmales Analysefilter trennt die Formanten sauber. Auf der
+Syntheseseite würde ein schmales Filter je nach Tonhöhe des Trägers
+oft nur einen einzigen Oberton erfassen oder gar keinen. Die breiteren
+Synthesefilter sorgen dafür, dass jedes Band genug Energie des Trägers
+bekommt, die es formen kann.
+
+=== Festkomma-Arithmetik
+
+Alles, was mit der Abtastrate läuft, rechnet in Festkomma-Arithmetik.
+Signale und Hüllkurven liegen in Q16.16 vor. Die Biquad-Filter
+speichern ihren Zustand in Q8.24 und verwenden Koeffizienten mit 30
+Nachkommabits. So bleiben auch die tiefen Bänder genau genug, deren
+Pole sehr nahe am Einheitskreis liegen:
+
+[source,cpp]
+----
+using q16 = int32_t;
+constexpr int kQ16Frac = 16;
+
+inline q16 q16_mul(q16 a, q16 b) {
+    return (q16)(((int64_t)a * (int64_t)b) >> kQ16Frac);
+}
+----
+
+Der Entwurf der Bandpässe (RBJ-Cookbook, konstante Spitzenverstärkung
+von 0 dB) bringt zwei Optimierungen gratis mit: Der Koeffizient `b1`
+ist immer null und `b2` immer `-b0`. Jedes Filter braucht deshalb nur
+drei Multiplikationen pro Sample. Gleitkommazahlen kommen nur einmal
+beim Start vor, um die Koeffizienten zu berechnen.
+
+=== Bedienung
+
+[cols="1,3"]
+|===
+| Bedienelement | Funktion
+
+| Poti 1 (Formant)
+| Verschiebt die Formanten um bis zu ±3 Bänder: Jedes Syntheseband
+  übernimmt seine Hüllkurve von einem benachbarten Analyseband. Nach
+  oben klingt die Stimme kleiner und heller, nach unten größer und
+  dunkler. Eine kleine Totzone um die Mitte sorgt für eine eindeutige
+  Stellung „keine Verschiebung“.
+
+| Taster 1 (Wellenform)
+| Schaltet den Träger durch: Pulsfolge, Sägezahn, Rechteck und
+  Rauschen (Rauschen allein ergibt eine Flüsterstimme). Die Anzeige
+  zeigt den Namen, die LED auf dem Pico blinkt 1- bis 4-mal.
+
+| Taster 2
+| Reserviert für künftige Funktionen.
+
+| BOOT
+| Versetzt den Pico in den Bootloader, um ihn über den USB-Anschluss
+  an der Frontplatte zu flashen.
+|===
+
+Die Tonhöhe des Trägers ist derzeit fest auf 110 Hz eingestellt. Der
+zweite Poti-Eingang ist für eine Tonhöhenregelung vorbereitet.
+
+=== Diagnose
+
+Über die serielle USB-Schnittstelle gibt die Firmware etwa einmal pro
+Sekunde einen Statusblock aus: Rechenzeit pro Puffer, Mikrofonpegel und
+Pufferfüllstand, Zustand von Gate und Kompressor, Anteil der
+stimmlosen Samples, Auslastung beider Kerne und den Pegel jedes Bands.
+Während der Entwicklung waren diese Zahlen das wichtigste Werkzeug, um
+den Vocoder abzustimmen. Noch heute sehe ich dort zuerst nach, wenn
+etwas falsch klingt.
+
+== Bauen und Flashen
+
+Die Firmware braucht das Pico SDK, `pico-extras` und den
+FreeRTOS-Kernel aus dem Fork von Raspberry Pi, der die Portierung für
+den RP2350 enthält:
+
+[source,bash]
+----
+export PICO_SDK_PATH=/pfad/zu/pico-sdk
+export PICO_EXTRAS_PATH=/pfad/zu/pico-extras
+export FREERTOS_KERNEL_PATH=/pfad/zu/FreeRTOS-Kernel   # github.com/raspberrypi/FreeRTOS-Kernel
+
+mkdir build && cd build
+cmake -DPICO_BOARD=pico2 ..
+make -j4
+----
+
+Zum Flashen `BOOT` an der Frontplatte gedrückt halten, USB-C
+anschließen und `vocoder.uf2` auf das Laufwerk `RP2350` kopieren, das
+dann erscheint.
+
+== Ausblick
+
+Die erste Platinenversion funktioniert. Für die nächste sind schon
+einige Korrekturen geplant: größere Bohrungen in den Poti-Footprints,
+der richtige Reihenabstand für das Mikrofonmodul und eine Überprüfung
+der Bauteilhöhen zwischen Platine und Frontplatte. Bei der Firmware
+stehen als Nächstes eine Tonhöhenregelung für den Träger an, der
+Line-Eingang auf der Platine als Alternative zum Mikrofon und ein
+Ausbau des Bändertauschs, den ich für die wichtigste Funktion des
+Moduls halte.
