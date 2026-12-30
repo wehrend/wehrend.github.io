@@ -1,0 +1,168 @@
+<!doctype html><html lang=de dir=ltr><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content=" Dieser Artikel beschreibt meinen Hardware-Vocoder auf dem heutigen Stand: ein 12HP breites Eurorack-Modul mit einem Raspberry Pi Pico 2 (RP2350), einem digitalen MEMS-Mikrofon und einem PCM5102A-DAC. Darauf läuft ein Filterbank-Vocoder mit 10 Bändern in Festkomma-Arithmetik, verteilt auf beide Kerne. Er ist eine Hardware-Portierung des Vocoders aus meinem modularen Synthesizer im Browser.
+Firmware und Hardware sind Open Source:
+Firmware: wehrend/vocoder-pico
+Hardware (KiCad 9): wehrend/vocoder-pico-hardware
+1. Wie ein Filterbank-Vocoder funktioniert Ein Vocoder verknüpft zwei Signale. Der Modulator ist eine Stimme, der Träger (engl. carrier) ein obertonreicher Klang. Beide werden in dieselben Frequenzbänder zerlegt. Für jedes Band misst der Vocoder nur die Lautstärke der Stimme (die Hüllkurve) und stellt damit die Lautstärke des zugehörigen Trägerbands ein. Wieder zusammengemischt, nimmt der Träger die spektrale Form der Stimme an: die Klangfarbe der Vokale und die Artikulation der Sprache, aber mit der Tonhöhe und dem Timbre des Trägers. Das Ergebnis ist die bekannte Roboterstimme.
+"><meta name=theme-color media="(prefers-color-scheme: light)" content="#ffffff"><meta name=theme-color media="(prefers-color-scheme: dark)" content="#343a40"><meta name=color-scheme content="light dark"><meta property="og:url" content="https://wehrend.github.io/de/posts/web/38-from-sine-to-vocoder/"><meta property="og:site_name" content="Bits & pieces - Sven Wehrend"><meta property="og:title" content="Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2"><meta property="og:description" content="Dieser Artikel beschreibt meinen Hardware-Vocoder auf dem heutigen Stand: ein 12HP breites Eurorack-Modul mit einem Raspberry Pi Pico 2 (RP2350), einem digitalen MEMS-Mikrofon und einem PCM5102A-DAC. Darauf läuft ein Filterbank-Vocoder mit 10 Bändern in Festkomma-Arithmetik, verteilt auf beide Kerne. Er ist eine Hardware-Portierung des Vocoders aus meinem modularen Synthesizer im Browser.
+Firmware und Hardware sind Open Source:
+Firmware: wehrend/vocoder-pico
+Hardware (KiCad 9): wehrend/vocoder-pico-hardware
+1. Wie ein Filterbank-Vocoder funktioniert Ein Vocoder verknüpft zwei Signale. Der Modulator ist eine Stimme, der Träger (engl. carrier) ein obertonreicher Klang. Beide werden in dieselben Frequenzbänder zerlegt. Für jedes Band misst der Vocoder nur die Lautstärke der Stimme (die Hüllkurve) und stellt damit die Lautstärke des zugehörigen Trägerbands ein. Wieder zusammengemischt, nimmt der Träger die spektrale Form der Stimme an: die Klangfarbe der Vokale und die Artikulation der Sprache, aber mit der Tonhöhe und dem Timbre des Trägers. Das Ergebnis ist die bekannte Roboterstimme."><meta property="og:locale" content="de"><meta property="og:type" content="article"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-23T00:00:00+01:00"><meta property="article:modified_time" content="2026-12-23T00:00:00+01:00"><meta property="article:tag" content="Vocoder"><meta property="article:tag" content="RP2350"><meta property="article:tag" content="FreeRTOS"><meta property="article:tag" content="Audio"><meta property="article:tag" content="Eurorack"><meta property="article:tag" content="Kicad"><meta itemprop=name content="Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2"><meta itemprop=description content="Dieser Artikel beschreibt meinen Hardware-Vocoder auf dem heutigen Stand: ein 12HP breites Eurorack-Modul mit einem Raspberry Pi Pico 2 (RP2350), einem digitalen MEMS-Mikrofon und einem PCM5102A-DAC. Darauf läuft ein Filterbank-Vocoder mit 10 Bändern in Festkomma-Arithmetik, verteilt auf beide Kerne. Er ist eine Hardware-Portierung des Vocoders aus meinem modularen Synthesizer im Browser.
+Firmware und Hardware sind Open Source:
+Firmware: wehrend/vocoder-pico
+Hardware (KiCad 9): wehrend/vocoder-pico-hardware
+1. Wie ein Filterbank-Vocoder funktioniert Ein Vocoder verknüpft zwei Signale. Der Modulator ist eine Stimme, der Träger (engl. carrier) ein obertonreicher Klang. Beide werden in dieselben Frequenzbänder zerlegt. Für jedes Band misst der Vocoder nur die Lautstärke der Stimme (die Hüllkurve) und stellt damit die Lautstärke des zugehörigen Trägerbands ein. Wieder zusammengemischt, nimmt der Träger die spektrale Form der Stimme an: die Klangfarbe der Vokale und die Artikulation der Sprache, aber mit der Tonhöhe und dem Timbre des Trägers. Das Ergebnis ist die bekannte Roboterstimme."><meta itemprop=datePublished content="2026-12-23T00:00:00+01:00"><meta itemprop=dateModified content="2026-12-23T00:00:00+01:00"><meta itemprop=wordCount content="1469"><meta itemprop=keywords content="Vocoder,RP2350,FreeRTOS,Audio,Eurorack,Kicad"><title>Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2 | Bits & pieces - Sven Wehrend</title><link rel=icon href=/svg/cpu.svg><link rel=manifest href=/manifest.json><link rel=canonical href=https://wehrend.github.io/de/posts/web/38-from-sine-to-vocoder/><link rel=alternate hreflang=en href=https://wehrend.github.io/posts/web/38-from-sine-to-vocoder/ title="A Vocoder for Eurorack on the Raspberry Pi Pico 2"><link rel=stylesheet href=/book.min.38699337623e3117a734388c9c43f649750b7a604092bde2a4ded9b66af61607.css integrity="sha256-OGmTN2I+MRenNDiMnEP2SXULemBAkr3ipN7Ztmr2Fgc=" crossorigin=anonymous><script defer src=/fuse.min.js></script><script defer src=/de.search.min.930f4529792d9ffd590d34c507bc4a773920cd7e70e149eea92d393b960841ca.js integrity="sha256-kw9FKXktn/1ZDTTFB7xKdzkgzX5w4UnuqS05O5YIQco=" crossorigin=anonymous></script><script>(function(){try{var e=localStorage.getItem("theme");(e==="light"||e==="dark")&&document.documentElement.setAttribute("data-theme",e)}catch{}})()</script></head><body dir=ltr class="book-kind-page book-type-blog"><input type=checkbox class="hidden toggle" id=menu-control>
+<input type=checkbox class="hidden toggle" id=toc-control><main class="container flex"><aside class=book-menu><div class=book-menu-content><nav><h2 class=book-brand><a class="flex align-center" href=/><span>Bits & pieces - Sven Wehrend</span></a></h2><div class="book-search hidden"><input id=book-search-input type=text placeholder=Suche aria-label=Suche maxlength=64 data-hotkeys=s/><div class="book-search-spinner hidden"></div><ul id=book-search-results></ul></div><script>document.querySelector(".book-search").classList.remove("hidden")</script><ul class=book-languages><li><input type=checkbox id=languages class=toggle>
+<label for=languages class=flex><a role=button><img src=/icons/translate.svg class=book-icon alt=Languages>
+Deutsch
+</a><img src=/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><a href=/posts/web/38-from-sine-to-vocoder/ class="flex flex-auto" hreflang=en>English</a></li></ul></li></ul><div class=book-theme-toggle><button type=button id=theme-toggle title="Farbschema wechseln" data-label-auto=Automatisch data-label-light=Hell data-label-dark=Dunkel>
+<svg class="theme-icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>
+<svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+<svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5.0 019.5 4 8.5 8.5.0 1020 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+<span class=theme-label>Automatisch</span></button></div><script>(function(){var t,n,e=document.getElementById("theme-toggle");if(!e)return;t=document.documentElement,n=["auto","light","dark"];function s(){return t.getAttribute("data-theme")||"auto"}function o(){var t=s();e.querySelector(".theme-label").textContent=e.getAttribute("data-label-"+t),e.setAttribute("aria-label",e.title+": "+e.getAttribute("data-label-"+t))}e.addEventListener("click",function(){var e=n[(n.indexOf(s())+1)%n.length];e==="auto"?t.removeAttribute("data-theme"):t.setAttribute("data-theme",e);try{e==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",e)}catch{}o()}),o()})()</script><ul><li><a href=/de/sitemap/>Sitemap (DE)</a></li><li><a href=/de/about/>Über</a></li><li><a href=/til/>Today I Learned</a></li><li><a href=/downloads>Download Archiv</a></li></ul><ul></ul><ul><li><a href=/de/impressum/>Impressum</a></li><li><a href=/de/privacy/>Datenschutz</a></li></ul></nav><script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script></div></aside><div class=book-page><header class="book-header hidden"><div class="flex align-center justify-between"><label for=menu-control><img src=/icons/menu.svg class=book-icon alt=Menu></label><h3>Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2</h3><label for=toc-control><img src=/icons/toc.svg class=book-icon alt="Table of Contents"></label></div><aside class=hidden><nav id=TableOfContents><ul><li><a href=#_wie_ein_filterbank_vocoder_funktioniert>1. Wie ein Filterbank-Vocoder funktioniert</a></li><li><a href=#_hardware>2. Hardware</a><ul><li><a href=#_überblick>2.1. Überblick</a></li><li><a href=#_stromversorgung>2.2. Stromversorgung</a></li><li><a href=#_mikrofon_von_anfang_an_digital>2.3. Mikrofon: von Anfang an digital</a></li><li><a href=#_audioausgang>2.4. Audioausgang</a></li><li><a href=#_anzeige_und_bedienelemente>2.5. Anzeige und Bedienelemente</a></li><li><a href=#_usb_an_der_frontplatte>2.6. USB an der Frontplatte</a></li></ul></li><li><a href=#_firmware>3. Firmware</a><ul><li><a href=#_aufbau>3.1. Aufbau</a></li><li><a href=#_signalkette>3.2. Signalkette</a></li><li><a href=#_festkomma_arithmetik>3.3. Festkomma-Arithmetik</a></li><li><a href=#_bedienung>3.4. Bedienung</a></li><li><a href=#_diagnose>3.5. Diagnose</a></li></ul></li><li><a href=#_bauen_und_flashen>4. Bauen und Flashen</a></li><li><a href=#_ausblick>5. Ausblick</a></li></ul></nav></aside></header><article class="markdown book-article"><header class=book-header-icon style=margin-bottom:2rem><h1>Ein Vocoder für Eurorack auf dem Raspberry Pi Pico 2</h1></header><div class=page-content><div id=preamble><div class=sectionbody><div class=paragraph><p>Dieser Artikel beschreibt meinen Hardware-Vocoder auf dem heutigen
+Stand: ein 12HP breites Eurorack-Modul mit einem Raspberry Pi Pico 2
+(RP2350), einem digitalen MEMS-Mikrofon und einem PCM5102A-DAC. Darauf
+läuft ein Filterbank-Vocoder mit 10 Bändern in Festkomma-Arithmetik,
+verteilt auf beide Kerne. Er ist eine Hardware-Portierung des Vocoders
+aus meinem modularen Synthesizer im Browser.</p></div><div class=paragraph><p>Firmware und Hardware sind Open Source:</p></div><div class=ulist><ul><li><p>Firmware: <a href=https://github.com/wehrend/vocoder-pico>wehrend/vocoder-pico</a></p></li><li><p>Hardware (KiCad 9): <a href=https://github.com/wehrend/vocoder-pico-hardware>wehrend/vocoder-pico-hardware</a></p></li></ul></div><div class=paragraph><p><span class=image><img src=./vocoder-module.jpg alt=Vocoder-Modul width=700px></span></p></div></div></div><div class=sect1><h2 id=_wie_ein_filterbank_vocoder_funktioniert>1. Wie ein Filterbank-Vocoder funktioniert</h2><div class=sectionbody><div class=paragraph><p>Ein Vocoder verknüpft zwei Signale. Der <strong>Modulator</strong> ist eine Stimme,
+der <strong>Träger</strong> (engl. <em>carrier</em>) ein obertonreicher Klang. Beide werden
+in dieselben Frequenzbänder zerlegt. Für jedes Band misst der Vocoder
+nur die Lautstärke der Stimme (die Hüllkurve) und stellt damit die
+Lautstärke des zugehörigen Trägerbands ein. Wieder zusammengemischt,
+nimmt der Träger die spektrale Form der Stimme an: die Klangfarbe der
+Vokale und die Artikulation der Sprache, aber mit der Tonhöhe und dem
+Timbre des Trägers. Das Ergebnis ist die bekannte Roboterstimme.</p></div></div></div><div class=sect1><h2 id=_hardware>2. Hardware</h2><div class=sectionbody><div class=sect2><h3 id=_überblick>2.1. Überblick</h3><table class="tableblock frame-all grid-all stretch"><col style=width:25%><col style=width:75%><thead><tr><th class="tableblock halign-left valign-top">Bauteil</th><th class="tableblock halign-left valign-top">Aufgabe</th></tr></thead><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Raspberry Pi Pico 2 (RP2350)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Signalverarbeitung, Bedienung, Anzeige; in Buchsenleisten gesteckt</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>INMP441</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Digitales I2S-MEMS-Mikrofon (Modulator-Eingang)</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>PCM5102A</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>I2S-DAC (Audioausgang)</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>TL072</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Ausgangsstufe für Eurorack-Pegel</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>LM7805, 3× 1N5817</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>5-V-Versorgung aus der +12-V-Schiene, Verpolungsschutz,
+Entkopplung von der USB-Versorgung</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>4× SC39-11GWA</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>4-stellige 7-Segment-Anzeige, direkt vom Pico gemultiplext</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>2× Poti, 3× Taster</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Formantverschiebung, Wellenform des Trägers, ein Taster in Reserve,
+BOOTSEL</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>USB-C (Frontplatte)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Flashen und serielle Diagnose</p></td></tr></tbody></table><div class=paragraph><p>Die Platine ist 108 mm hoch und sitzt parallel zu einer 12HP breiten
+Frontplatte. Potis, Klinkenbuchsen, Taster, Anzeige und die
+USB-C-Buchse sind auf der Vorderseite montiert, der Pico, der
+Spannungsregler und die Schutzdioden auf der Rückseite.</p></div></div><div class=sect2><h3 id=_stromversorgung>2.2. Stromversorgung</h3><div class=paragraph><p>Das Modul wird über den üblichen 10-poligen Eurorack-Anschluss
+versorgt. Zwei Schottky-Dioden vom Typ 1N5817 in den ±12-V-Leitungen
+schützen vor einem verpolt angesteckten Flachbandkabel. Ein LM7805
+erzeugt aus der +12-V-Schiene 5 V und speist über eine dritte 1N5817
+den <code>VSYS</code>-Eingang des Pico. So kann das Modul gleichzeitig an USB und
+am Rack hängen, ohne dass die beiden Versorgungen gegeneinander
+arbeiten. Der Spannungsregler auf dem Pico versorgt seinerseits den DAC
+und das Mikrofon mit 3,3 V. Der Operationsverstärker am Ausgang läuft
+direkt an ±12 V.</p></div></div><div class=sect2><h3 id=_mikrofon_von_anfang_an_digital>2.3. Mikrofon: von Anfang an digital</h3><div class=paragraph><p>Als Modulator-Eingang dient ein INMP441, ein MEMS-Mikrofon mit
+I2S-Ausgang. Weil das Signal schon im Mikrofon digitalisiert wird, gibt
+es auf der Platine keinen analogen Vorverstärker, keinen ADC und keine
+lange analoge Leiterbahn, die Störungen aus dem Digitalteil einfangen
+könnte. Der RP2350 liest das Mikrofon mit einem kleinen PIO-Programm
+aus, das als I2S-Empfänger arbeitet. Ein DMA-Kanal schreibt die Samples
+in einen Ringpuffer, sodass die CPU nie auf einzelne Samples wartet.</p></div><div class=paragraph><p>In der Frontplatte sitzt vor dem Mikrofon ein Muster aus sieben
+1,5-mm-Löchern statt einer einzelnen großen Öffnung.</p></div></div><div class=sect2><h3 id=_audioausgang>2.4. Audioausgang</h3><div class=paragraph><p>Der PCM5102A bekommt vom Pico I2S-Daten (BCK = GP16, LRCK = GP17,
+DIN = GP18). Sein Mute-Pin (<code>XSMT</code>) liegt fest auf High und sein
+<code>SCK</code>-Pin auf Masse. Dadurch erzeugt der DAC seinen Master-Takt mit der
+internen PLL selbst aus dem Bit-Takt. Ein TL072 hebt den linken Kanal
+an der Ausgangsbuchse auf Eurorack-Pegel an.</p></div><div class=paragraph><p>Das Modul läuft mit 44,1 kHz. Das ist nicht nur eine Frage der
+Qualität: Auf dieser Platine bleibt der PCM5102A bei 22,05 kHz stumm,
+während er bei 44,1 kHz sauber spielt.</p></div></div><div class=sect2><h3 id=_anzeige_und_bedienelemente>2.5. Anzeige und Bedienelemente</h3><div class=paragraph><p>Die Anzeige besteht aus vier einstelligen 7-Segment-Anzeigen mit
+gemeinsamer Kathode. Der Pico steuert die acht Segmentleitungen direkt
+an (GP2–GP9, je 220 Ω) und schaltet die vier Stellen über
+BC547-Transistoren (GP19–GP22). Ein Timer-Interrupt multiplext die
+Stellen mit 250 Hz. Damit der Spitzenstrom pro GPIO klein bleibt, ist
+das Zeitfenster jeder Stelle in zwei Hälften geteilt (Segmente A–D,
+dann E–DP), sodass nie mehr als vier Segmente gleichzeitig leuchten.</p></div><div class=paragraph><p>Die Anzeige zeigt die gewählte Wellenform des Trägers (<code>PULS</code>, <code>SAuu</code>,
+<code>SqrE</code>, <code>nOIS</code>) und die aktuelle Formantverschiebung.</p></div></div><div class=sect2><h3 id=_usb_an_der_frontplatte>2.6. USB an der Frontplatte</h3><div class=paragraph><p>Der Pico sitzt auf der Rückseite der Platine, seine Micro-USB-Buchse
+ist im Gehäuse also nicht erreichbar. Stattdessen ist eine
+USB-C-Buchse in der Frontplatte über gefederte Kontaktstifte (Pogo-Pins)
+mit dem Pico verbunden, die auf die USB-Testpads an seiner Unterseite
+drücken. Ein dritter Pogo-Pin erreicht das BOOTSEL-Pad, das mit dem
+Taster <code>BOOT</code> an der Frontplatte verbunden ist. Den USB-Pfad schützen
+ein USBLC6-ESD-Array, eine 500-mA-PTC-Sicherung und eine
+Schottky-Diode an VBUS.</p></div></div></div></div><div class=sect1><h2 id=_firmware>3. Firmware</h2><div class=sectionbody><div class=sect2><h3 id=_aufbau>3.1. Aufbau</h3><div class=paragraph><p>Die Firmware ist in C++ geschrieben und nutzt das Pico SDK mit
+<code>pico-extras</code> (für die I2S-Ausgabe) sowie FreeRTOS. Die Arbeit ist auf
+die beiden Cortex-M33-Kerne aufgeteilt:</p></div><div class=ulist><ul><li><p><strong>Kern 0</strong> führt FreeRTOS aus, mit einem Audio-Task hoher Priorität
+und einem Steuerungs-Task niedriger Priorität (Potis, Taster, Anzeige,
+LED).</p></li><li><p><strong>Kern 1</strong> läuft außerhalb von FreeRTOS als einfache
+<code>pico_multicore</code>-Schleife und berechnet die Hälfte der Filterbank.</p></li></ul></div><div class=paragraph><p>Die beiden Kerne synchronisieren sich nur zweimal pro Audiopuffer,
+nicht bei jedem Sample:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=cpp><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+</pre></td><td class=code><pre><span style=color:#6e7781>// Kern 0: Puffer vorbereiten (Mikrofon, Träger), dann</span>
+<span style=color:#24292f;background-color:#f6f8fa>multicore_fifo_push_blocking</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#0550ae>1</span><span style=color:#24292f;background-color:#f6f8fa>);</span>   <span style=color:#6e7781>// Kern 1 mit den Bändern 5..9 starten</span>
+<span style=color:#6e7781>// ... gleichzeitig die Bänder 0..4 berechnen ...</span>
+<span style=color:#24292f;background-color:#f6f8fa>multicore_fifo_pop_blocking</span><span style=color:#24292f;background-color:#f6f8fa>();</span>     <span style=color:#6e7781>// warten, bis Kern 1 fertig ist</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Die Audiodaten werden in Puffern von 256 Samples verarbeitet. Bei
+44,1 kHz stehen damit pro Puffer 5,8 ms zur Verfügung. Die komplette
+Signalkette braucht davon etwa 2,1 ms.</p></div></div><div class=sect2><h3 id=_signalkette>3.2. Signalkette</h3><div class=paragraph><p>Für jeden Puffer durchläuft der Audio-Task diese Stufen:</p></div><div class="olist arabic"><ol class=arabic><li><p><strong>Mikrofoneingang</strong>: 24-Bit-Samples aus dem DMA-Ringpuffer; ein träger
+DC-Tracker entfernt einen möglichen Gleichanteil.</p></li><li><p><strong>Vorfilterung</strong>: ein 80-Hz-Hochpass gegen Rumpeln und eine
+6-dB-Höhenanhebung (Shelf-Filter) bei 2 kHz, passend zur
+Software-Referenz.</p></li><li><p><strong>Stimmhaft/stimmlos-Erkennung</strong>: Die Stimme wird bei 1,5 kHz
+aufgeteilt. Das Verhältnis der geglätteten Pegel oberhalb und
+unterhalb entscheidet, ob ein Laut stimmhaft (Vokale) oder stimmlos
+ist (Zischlaute wie „s“ und „f“). Entsprechend blendet der Träger
+weich zwischen der gewählten Wellenform und Rauschen über, sodass
+Konsonanten verständlich bleiben.</p></li><li><p><strong>Filterbank</strong>: 10 Bänder, geometrisch verteilt von 90 Hz bis 6 kHz.
+Jedes Band hat einen Analyse-Bandpass (Q = 5) für die Stimme, einen
+Hüllkurvenfolger (50 Hz Grenzfrequenz, Attack und Release
+symmetrisch) und einen Synthese-Bandpass (Q = 2) für den Träger.</p></li><li><p><strong>Dynamik</strong>: ein Kompressor (Schwelle −35 dB, Verhältnis 8:1, 5 ms
+Attack, 150 ms Release, mit Aufholverstärkung), ein Noise Gate mit
+getrennten Schwellen zum Öffnen und Schließen und ein sanfter
+3-kHz-Tiefpass am Ausgang.</p></li></ol></div><div class=paragraph><p>Analyse- und Synthesefilter haben absichtlich unterschiedliche Q-Werte.
+Ein schmales Analysefilter trennt die Formanten sauber. Auf der
+Syntheseseite würde ein schmales Filter je nach Tonhöhe des Trägers
+oft nur einen einzigen Oberton erfassen oder gar keinen. Die breiteren
+Synthesefilter sorgen dafür, dass jedes Band genug Energie des Trägers
+bekommt, die es formen kann.</p></div></div><div class=sect2><h3 id=_festkomma_arithmetik>3.3. Festkomma-Arithmetik</h3><div class=paragraph><p>Alles, was mit der Abtastrate läuft, rechnet in Festkomma-Arithmetik.
+Signale und Hüllkurven liegen in Q16.16 vor. Die Biquad-Filter
+speichern ihren Zustand in Q8.24 und verwenden Koeffizienten mit 30
+Nachkommabits. So bleiben auch die tiefen Bänder genau genug, deren
+Pole sehr nahe am Einheitskreis liegen:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=cpp><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+5
+6
+</pre></td><td class=code><pre><span style=color:#cf222e>using</span> <span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#0550ae>=</span> <span style=color:#cf222e>int32_t</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+<span style=color:#cf222e>constexpr</span> <span style=color:#cf222e>int</span> <span style=color:#24292f;background-color:#f6f8fa>kQ16Frac</span> <span style=color:#0550ae>=</span> <span style=color:#0550ae>16</span><span style=color:#24292f;background-color:#f6f8fa>;</span>
+
+<span style=color:#cf222e>inline</span> <span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#8250df>q16_mul</span><span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#24292f;background-color:#f6f8fa>a</span><span style=color:#24292f;background-color:#f6f8fa>,</span> <span style=color:#24292f;background-color:#f6f8fa>q16</span> <span style=color:#24292f;background-color:#f6f8fa>b</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#24292f;background-color:#f6f8fa>{</span>
+    <span style=color:#cf222e>return</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#24292f;background-color:#f6f8fa>q16</span><span style=color:#24292f;background-color:#f6f8fa>)(((</span><span style=color:#cf222e>int64_t</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#24292f;background-color:#f6f8fa>a</span> <span style=color:#0550ae>*</span> <span style=color:#24292f;background-color:#f6f8fa>(</span><span style=color:#cf222e>int64_t</span><span style=color:#24292f;background-color:#f6f8fa>)</span><span style=color:#24292f;background-color:#f6f8fa>b</span><span style=color:#24292f;background-color:#f6f8fa>)</span> <span style=color:#0550ae>&gt;&gt;</span> <span style=color:#24292f;background-color:#f6f8fa>kQ16Frac</span><span style=color:#24292f;background-color:#f6f8fa>);</span>
+<span style=color:#24292f;background-color:#f6f8fa>}</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Der Entwurf der Bandpässe (RBJ-Cookbook, konstante Spitzenverstärkung
+von 0 dB) bringt zwei Optimierungen gratis mit: Der Koeffizient <code>b1</code>
+ist immer null und <code>b2</code> immer <code>-b0</code>. Jedes Filter braucht deshalb nur
+drei Multiplikationen pro Sample. Gleitkommazahlen kommen nur einmal
+beim Start vor, um die Koeffizienten zu berechnen.</p></div></div><div class=sect2><h3 id=_bedienung>3.4. Bedienung</h3><table class="tableblock frame-all grid-all stretch"><col style=width:25%><col style=width:75%><thead><tr><th class="tableblock halign-left valign-top">Bedienelement</th><th class="tableblock halign-left valign-top">Funktion</th></tr></thead><tbody><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Poti 1 (Formant)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Verschiebt die Formanten um bis zu ±3 Bänder: Jedes Syntheseband
+übernimmt seine Hüllkurve von einem benachbarten Analyseband. Nach
+oben klingt die Stimme kleiner und heller, nach unten größer und
+dunkler. Eine kleine Totzone um die Mitte sorgt für eine eindeutige
+Stellung „keine Verschiebung“.</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Taster 1 (Wellenform)</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Schaltet den Träger durch: Pulsfolge, Sägezahn, Rechteck und
+Rauschen (Rauschen allein ergibt eine Flüsterstimme). Die Anzeige
+zeigt den Namen, die LED auf dem Pico blinkt 1- bis 4-mal.</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>Taster 2</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Reserviert für künftige Funktionen.</p></td></tr><tr><td class="tableblock halign-left valign-top"><p class=tableblock>BOOT</p></td><td class="tableblock halign-left valign-top"><p class=tableblock>Versetzt den Pico in den Bootloader, um ihn über den USB-Anschluss
+an der Frontplatte zu flashen.</p></td></tr></tbody></table><div class=paragraph><p>Die Tonhöhe des Trägers ist derzeit fest auf 110 Hz eingestellt. Der
+zweite Poti-Eingang ist für eine Tonhöhenregelung vorbereitet.</p></div></div><div class=sect2><h3 id=_diagnose>3.5. Diagnose</h3><div class=paragraph><p>Über die serielle USB-Schnittstelle gibt die Firmware etwa einmal pro
+Sekunde einen Statusblock aus: Rechenzeit pro Puffer, Mikrofonpegel und
+Pufferfüllstand, Zustand von Gate und Kompressor, Anteil der
+stimmlosen Samples, Auslastung beider Kerne und den Pegel jedes Bands.
+Während der Entwicklung waren diese Zahlen das wichtigste Werkzeug, um
+den Vocoder abzustimmen. Noch heute sehe ich dort zuerst nach, wenn
+etwas falsch klingt.</p></div></div></div></div><div class=sect1><h2 id=_bauen_und_flashen>4. Bauen und Flashen</h2><div class=sectionbody><div class=paragraph><p>Die Firmware braucht das Pico SDK, <code>pico-extras</code> und den
+FreeRTOS-Kernel aus dem Fork von Raspberry Pi, der die Portierung für
+den RP2350 enthält:</p></div><div class=listingblock><div class=content><pre class="rouge highlight" style=color:#24292f;background-color:#f6f8fa><code data-lang=bash><table class=linenotable><tbody><tr><td class="linenos gl"><pre class=lineno>1
+2
+3
+4
+5
+6
+7
+</pre></td><td class=code><pre><span style=color:#953800>export </span><span style=color:#0550ae>PICO_SDK_PATH</span><span style=color:#0550ae>=</span>/pfad/zu/pico-sdk
+<span style=color:#953800>export </span><span style=color:#0550ae>PICO_EXTRAS_PATH</span><span style=color:#0550ae>=</span>/pfad/zu/pico-extras
+<span style=color:#953800>export </span><span style=color:#0550ae>FREERTOS_KERNEL_PATH</span><span style=color:#0550ae>=</span>/pfad/zu/FreeRTOS-Kernel   <span style=color:#6e7781># github.com/raspberrypi/FreeRTOS-Kernel</span>
+
+<span style=color:#953800>mkdir </span>build <span style=color:#0550ae>&amp;&amp;</span> <span style=color:#953800>cd </span>build
+cmake <span style=color:#116329>-DPICO_BOARD</span><span style=color:#0550ae>=</span>pico2 ..
+make <span style=color:#116329>-j4</span>
+</pre></td></tr></tbody></table></code></pre></div></div><div class=paragraph><p>Zum Flashen <code>BOOT</code> an der Frontplatte gedrückt halten, USB-C
+anschließen und <code>vocoder.uf2</code> auf das Laufwerk <code>RP2350</code> kopieren, das
+dann erscheint.</p></div></div></div><div class=sect1><h2 id=_ausblick>5. Ausblick</h2><div class=sectionbody><div class=paragraph><p>Die erste Platinenversion funktioniert. Für die nächste sind schon
+einige Korrekturen geplant: größere Bohrungen in den Poti-Footprints,
+der richtige Reihenabstand für das Mikrofonmodul und eine Überprüfung
+der Bauteilhöhen zwischen Platine und Frontplatte. Bei der Firmware
+stehen als Nächstes eine Tonhöhenregelung für den Träger an, der
+Line-Eingang auf der Platine als Alternative zum Mikrofon und ein
+Ausbau des Bändertauschs, den ich für die wichtigste Funktion des
+Moduls halte.</p></div></div></div></div><hr style=margin-top:3rem><nav class=book-navigation style="display:flex;justify-content:space-between;padding:1rem 0"><div class=prev></div><div class=next style=text-align:right></div></nav></article><footer class=book-footer><div class="flex flex-wrap justify-between"><div></div><div></div></div><div class=book-comments></div><script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script></footer><label for=menu-control class="hidden book-menu-overlay"></label></div><aside class=book-toc><div class=book-toc-content><nav id=TableOfContents><ul><li><a href=#_wie_ein_filterbank_vocoder_funktioniert>1. Wie ein Filterbank-Vocoder funktioniert</a></li><li><a href=#_hardware>2. Hardware</a><ul><li><a href=#_überblick>2.1. Überblick</a></li><li><a href=#_stromversorgung>2.2. Stromversorgung</a></li><li><a href=#_mikrofon_von_anfang_an_digital>2.3. Mikrofon: von Anfang an digital</a></li><li><a href=#_audioausgang>2.4. Audioausgang</a></li><li><a href=#_anzeige_und_bedienelemente>2.5. Anzeige und Bedienelemente</a></li><li><a href=#_usb_an_der_frontplatte>2.6. USB an der Frontplatte</a></li></ul></li><li><a href=#_firmware>3. Firmware</a><ul><li><a href=#_aufbau>3.1. Aufbau</a></li><li><a href=#_signalkette>3.2. Signalkette</a></li><li><a href=#_festkomma_arithmetik>3.3. Festkomma-Arithmetik</a></li><li><a href=#_bedienung>3.4. Bedienung</a></li><li><a href=#_diagnose>3.5. Diagnose</a></li></ul></li><li><a href=#_bauen_und_flashen>4. Bauen und Flashen</a></li><li><a href=#_ausblick>5. Ausblick</a></li></ul></nav></div></aside></main><script src=/js/code-annotation-tooltips.js></script><script src=/js/copy-button.js></script></body></html>

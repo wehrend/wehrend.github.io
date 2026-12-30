@@ -1,0 +1,256 @@
+<svg width="930px" height="800px" viewBox="0 0 930 800" xmlns="http://www.w3.org/2000/svg" version="1.1"
+     font-family="sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="black"/>
+    </marker>
+    <marker id="arrow-small" markerWidth="8" markerHeight="8" refX="6" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L7,2.5 z" fill="#333"/>
+    </marker>
+    <!-- one FPGA logic block: LUT + flip-flop -->
+    <g id="lb">
+      <rect x="0" y="0" width="34" height="26" fill="#e8f0fb" stroke="#1f5fa8" stroke-width="1"/>
+      <text x="17" y="11" font-size="8" text-anchor="middle" fill="#1f5fa8">LUT</text>
+      <text x="17" y="21" font-size="8" text-anchor="middle" fill="#1f5fa8">FF</text>
+    </g>
+    <!-- rating dots -->
+    <g id="dot-on"><circle r="6" fill="black"/></g>
+    <g id="dot-off"><circle r="6" fill="none" stroke="black" stroke-width="1.2"/></g>
+  </defs>
+
+  <!-- ===================== title ===================== -->
+  <text x="465" y="32" font-size="22" font-weight="bold" text-anchor="middle">DSP, FPGA and ASIC compared</text>
+
+  <!-- ===================== spectrum ===================== -->
+  <line x1="190" y1="72" x2="905" y2="72" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="905" y1="72" x2="190" y2="72" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="190" y="96" font-size="12" fill="#333">more flexible</text>
+  <text x="905" y="96" font-size="12" fill="#333" text-anchor="end">more efficient</text>
+  <text x="20" y="77" font-size="13" font-weight="bold">Spectrum</text>
+  <!-- CPU as reference -->
+  <circle cx="230" cy="72" r="6" fill="#bbb"/>
+  <text x="230" y="58" font-size="12" text-anchor="middle" fill="#888">CPU</text>
+  <circle cx="400" cy="72" r="7" fill="black"/>
+  <text x="400" y="58" font-size="13" text-anchor="middle" font-weight="bold">DSP</text>
+  <circle cx="610" cy="72" r="7" fill="black"/>
+  <text x="610" y="58" font-size="13" text-anchor="middle" font-weight="bold">FPGA</text>
+  <circle cx="820" cy="72" r="7" fill="black"/>
+  <text x="820" y="58" font-size="13" text-anchor="middle" font-weight="bold">ASIC</text>
+
+  <!-- column separators -->
+  <line x1="290" y1="115" x2="290" y2="785" stroke="#ccc" stroke-width="1"/>
+  <line x1="500" y1="115" x2="500" y2="785" stroke="#ccc" stroke-width="1"/>
+  <line x1="710" y1="115" x2="710" y2="785" stroke="#ccc" stroke-width="1"/>
+
+  <!-- ===================== headers ===================== -->
+  <text x="20" y="140" font-size="13" font-weight="bold">Inside</text>
+  <!-- legend -->
+  <g font-size="11">
+    <rect x="20" y="190" width="16" height="12" fill="#e8f0fb" stroke="#1f5fa8"/>
+    <text x="44" y="200">configurable logic (LUT + flip-flop)</text>
+    <rect x="20" y="215" width="16" height="12" fill="#e6f4e6" stroke="#2e7d32"/>
+    <text x="44" y="225">memory</text>
+    <rect x="20" y="240" width="16" height="12" fill="#fdeedd" stroke="#c0661a"/>
+    <text x="44" y="250">multiply-accumulate (MAC) unit</text>
+    <rect x="20" y="265" width="16" height="12" fill="#f3e8f8" stroke="#7b3fa0"/>
+    <text x="44" y="275">fixed, custom-made logic</text>
+    <rect x="20" y="290" width="16" height="12" fill="#ddd" stroke="#777"/>
+    <text x="44" y="300">inputs and outputs (I/O)</text>
+    <line x1="20" y1="321" x2="36" y2="321" stroke="#9bb8dc" stroke-width="1.5"/>
+    <text x="44" y="325">programmable wiring</text>
+  </g>
+
+  <text x="400" y="140" font-size="17" font-weight="bold" text-anchor="middle">DSP</text>
+  <text x="400" y="157" font-size="11" text-anchor="middle" fill="#555">Digital Signal Processor</text>
+  <text x="610" y="140" font-size="17" font-weight="bold" text-anchor="middle">FPGA</text>
+  <text x="610" y="157" font-size="11" text-anchor="middle" fill="#555">Field-Programmable Gate Array</text>
+  <text x="820" y="140" font-size="17" font-weight="bold" text-anchor="middle">ASIC</text>
+  <text x="820" y="157" font-size="10" text-anchor="middle" fill="#555">Application-Specific Integrated Circuit</text>
+
+  <!-- ===================== DSP: processor with MAC unit ===================== -->
+  <g transform="translate(305,172)">
+    <rect x="0" y="0" width="180" height="165" fill="none" stroke="black" stroke-width="1.5" rx="4"/>
+    <!-- program memory and control -->
+    <rect x="10" y="10" width="75" height="30" fill="white" stroke="black"/>
+    <text x="47" y="22" font-size="9" text-anchor="middle">program</text>
+    <text x="47" y="33" font-size="9" text-anchor="middle">memory</text>
+    <rect x="95" y="10" width="75" height="30" fill="white" stroke="black"/>
+    <text x="132" y="28" font-size="9" text-anchor="middle">control</text>
+    <line x1="85" y1="25" x2="93" y2="25" stroke="#333" marker-end="url(#arrow-small)"/>
+    <!-- two data memories (Harvard) -->
+    <rect x="10" y="55" width="75" height="25" fill="white" stroke="black"/>
+    <text x="47" y="71" font-size="9" text-anchor="middle">data X</text>
+    <rect x="95" y="55" width="75" height="25" fill="white" stroke="black"/>
+    <text x="132" y="71" font-size="9" text-anchor="middle">data Y</text>
+    <!-- MAC unit -->
+    <rect x="35" y="98" width="110" height="55" fill="#fdeedd" stroke="#c0661a" stroke-width="1.2"/>
+    <text x="40" y="150" font-size="9" fill="#c0661a" font-weight="bold">MAC</text>
+    <circle cx="65" cy="129" r="9" fill="white" stroke="#c0661a"/>
+    <text x="65" y="133" font-size="11" text-anchor="middle" fill="#c0661a">×</text>
+    <circle cx="95" cy="129" r="9" fill="white" stroke="#c0661a"/>
+    <text x="95" y="133" font-size="11" text-anchor="middle" fill="#c0661a">+</text>
+    <rect x="113" y="120" width="26" height="18" fill="white" stroke="#c0661a"/>
+    <text x="126" y="132" font-size="8" text-anchor="middle" fill="#c0661a">acc</text>
+    <line x1="74" y1="129" x2="84" y2="129" stroke="#c0661a" marker-end="url(#arrow-small)"/>
+    <line x1="104" y1="129" x2="111" y2="129" stroke="#c0661a" marker-end="url(#arrow-small)"/>
+    <path d="M126,138 L126,147 L95,147 L95,140" fill="none" stroke="#c0661a" marker-end="url(#arrow-small)"/>
+    <line x1="47" y1="80" x2="60" y2="118" stroke="#333" marker-end="url(#arrow-small)"/>
+    <line x1="132" y1="80" x2="70" y2="118" stroke="#333" marker-end="url(#arrow-small)"/>
+  </g>
+  <text x="400" y="355" font-size="11" text-anchor="middle" fill="#555">a processor, specialised for</text>
+  <text x="400" y="369" font-size="11" text-anchor="middle" fill="#555">sum += a × b in one cycle</text>
+
+  <!-- ===================== FPGA: grid of logic blocks ===================== -->
+  <g transform="translate(515,172)">
+    <rect x="0" y="0" width="180" height="165" fill="none" stroke="black" stroke-width="1.5" rx="4"/>
+    <!-- I/O cells around the edge -->
+    <g fill="#ddd" stroke="#777" stroke-width="0.8">
+      <rect x="20" y="3" width="10" height="6"/><rect x="50" y="3" width="10" height="6"/>
+      <rect x="80" y="3" width="10" height="6"/><rect x="110" y="3" width="10" height="6"/>
+      <rect x="140" y="3" width="10" height="6"/>
+      <rect x="20" y="156" width="10" height="6"/><rect x="50" y="156" width="10" height="6"/>
+      <rect x="80" y="156" width="10" height="6"/><rect x="110" y="156" width="10" height="6"/>
+      <rect x="140" y="156" width="10" height="6"/>
+      <rect x="3" y="30" width="6" height="10"/><rect x="3" y="75" width="6" height="10"/>
+      <rect x="3" y="120" width="6" height="10"/>
+      <rect x="171" y="30" width="6" height="10"/><rect x="171" y="75" width="6" height="10"/>
+      <rect x="171" y="120" width="6" height="10"/>
+    </g>
+    <!-- routing channels -->
+    <g stroke="#9bb8dc" stroke-width="1">
+      <line x1="14" y1="18" x2="14" y2="148"/><line x1="54" y1="18" x2="54" y2="148"/>
+      <line x1="94" y1="18" x2="94" y2="148"/><line x1="134" y1="18" x2="134" y2="148"/>
+      <line x1="14" y1="18" x2="166" y2="18"/><line x1="14" y1="61" x2="166" y2="61"/>
+      <line x1="14" y1="104" x2="166" y2="104"/><line x1="14" y1="148" x2="166" y2="148"/>
+    </g>
+    <!-- logic blocks -->
+    <use href="#lb" x="17" y="27"/><use href="#lb" x="57" y="27"/><use href="#lb" x="97" y="27"/>
+    <use href="#lb" x="17" y="70"/><use href="#lb" x="57" y="70"/><use href="#lb" x="97" y="70"/>
+    <use href="#lb" x="17" y="113"/><use href="#lb" x="57" y="113"/><use href="#lb" x="97" y="113"/>
+    <!-- block RAM column -->
+    <rect x="140" y="27" width="22" height="112" fill="#e6f4e6" stroke="#2e7d32"/>
+    <text x="151" y="80" font-size="8" text-anchor="middle" fill="#2e7d32">RAM</text>
+    <!-- switch points -->
+    <g fill="#1f5fa8">
+      <circle cx="54" cy="61" r="2"/><circle cx="94" cy="104" r="2"/><circle cx="14" cy="104" r="2"/>
+      <circle cx="134" cy="18" r="2"/><circle cx="94" cy="61" r="2"/>
+    </g>
+  </g>
+  <text x="610" y="355" font-size="11" text-anchor="middle" fill="#555">many small logic blocks;</text>
+  <text x="610" y="369" font-size="11" text-anchor="middle" fill="#555">function and wiring are configurable</text>
+
+  <!-- ===================== ASIC: custom blocks, fixed wiring ===================== -->
+  <g transform="translate(725,172)">
+    <rect x="0" y="0" width="180" height="165" fill="none" stroke="black" stroke-width="1.5" rx="4"/>
+    <rect x="12" y="12" width="70" height="48" fill="#f3e8f8" stroke="#7b3fa0"/>
+    <text x="47" y="34" font-size="9" text-anchor="middle" fill="#7b3fa0">custom</text>
+    <text x="47" y="45" font-size="9" text-anchor="middle" fill="#7b3fa0">datapath</text>
+    <rect x="95" y="12" width="73" height="30" fill="#e6f4e6" stroke="#2e7d32"/>
+    <text x="131" y="31" font-size="9" text-anchor="middle" fill="#2e7d32">RAM</text>
+    <rect x="95" y="52" width="73" height="40" fill="#f3e8f8" stroke="#7b3fa0"/>
+    <text x="131" y="70" font-size="9" text-anchor="middle" fill="#7b3fa0">filter</text>
+    <text x="131" y="81" font-size="9" text-anchor="middle" fill="#7b3fa0">(fixed)</text>
+    <rect x="12" y="72" width="70" height="35" fill="white" stroke="black"/>
+    <text x="47" y="93" font-size="9" text-anchor="middle">CPU core</text>
+    <rect x="12" y="120" width="156" height="32" fill="#ddd" stroke="#777"/>
+    <text x="90" y="140" font-size="9" text-anchor="middle">I/O, interfaces</text>
+    <!-- fixed wires -->
+    <g stroke="#333" stroke-width="1.2" fill="none">
+      <line x1="82" y1="27" x2="95" y2="27"/>
+      <line x1="82" y1="50" x2="95" y2="65"/>
+      <line x1="47" y1="60" x2="47" y2="72"/>
+      <line x1="47" y1="107" x2="47" y2="120"/>
+      <line x1="131" y1="92" x2="131" y2="120"/>
+      <line x1="82" y1="90" x2="95" y2="85"/>
+    </g>
+  </g>
+  <text x="820" y="355" font-size="11" text-anchor="middle" fill="#555">exactly the circuit that is needed,</text>
+  <text x="820" y="369" font-size="11" text-anchor="middle" fill="#555">fixed in silicon</text>
+
+  <!-- ===================== comparison table ===================== -->
+  <g font-size="12">
+    <!-- row lines -->
+    <g stroke="#ccc" stroke-width="1">
+      <line x1="15" y1="390" x2="915" y2="390"/>
+      <line x1="15" y1="435" x2="915" y2="435"/>
+      <line x1="15" y1="480" x2="915" y2="480"/>
+      <line x1="15" y1="525" x2="915" y2="525"/>
+      <line x1="15" y1="560" x2="915" y2="560"/>
+      <line x1="15" y1="595" x2="915" y2="595"/>
+      <line x1="15" y1="640" x2="915" y2="640"/>
+      <line x1="15" y1="685" x2="915" y2="685"/>
+      <line x1="15" y1="730" x2="915" y2="730"/>
+      <line x1="15" y1="785" x2="915" y2="785"/>
+    </g>
+
+    <!-- 1: function defined by -->
+    <text x="20" y="408" font-weight="bold">Function</text>
+    <text x="20" y="424" font-weight="bold">defined by</text>
+    <text x="400" y="417" text-anchor="middle">a program (software)</text>
+    <text x="610" y="417" text-anchor="middle">a configuration (bitstream)</text>
+    <text x="820" y="408" text-anchor="middle">the masks used to</text>
+    <text x="820" y="424" text-anchor="middle">manufacture the chip</text>
+
+    <!-- 2: change later -->
+    <text x="20" y="453" font-weight="bold">Change after</text>
+    <text x="20" y="469" font-weight="bold">production?</text>
+    <text x="400" y="462" text-anchor="middle">yes: load a new program</text>
+    <text x="610" y="462" text-anchor="middle">yes: load a new bitstream</text>
+    <text x="820" y="462" text-anchor="middle">no: a new chip is needed</text>
+
+    <!-- 3: how it computes -->
+    <text x="20" y="498" font-weight="bold">How it</text>
+    <text x="20" y="514" font-weight="bold">computes</text>
+    <text x="400" y="498" text-anchor="middle">instructions one after the</text>
+    <text x="400" y="514" text-anchor="middle">other (in time)</text>
+    <text x="610" y="498" text-anchor="middle">many circuits side by side</text>
+    <text x="610" y="514" text-anchor="middle">(in space, in parallel)</text>
+    <text x="820" y="498" text-anchor="middle">in parallel, with a circuit</text>
+    <text x="820" y="514" text-anchor="middle">made for exactly this task</text>
+
+    <!-- 4: throughput (dots) -->
+    <text x="20" y="547" font-weight="bold">Throughput</text>
+    <use href="#dot-on" x="382" y="543"/><use href="#dot-off" x="400" y="543"/><use href="#dot-off" x="418" y="543"/>
+    <use href="#dot-on" x="592" y="543"/><use href="#dot-on" x="610" y="543"/><use href="#dot-off" x="628" y="543"/>
+    <use href="#dot-on" x="802" y="543"/><use href="#dot-on" x="820" y="543"/><use href="#dot-on" x="838" y="543"/>
+
+    <!-- 5: energy efficiency (dots) -->
+    <text x="20" y="582" font-weight="bold">Energy efficiency</text>
+    <use href="#dot-on" x="382" y="578"/><use href="#dot-on" x="400" y="578"/><use href="#dot-off" x="418" y="578"/>
+    <use href="#dot-on" x="592" y="578"/><use href="#dot-off" x="610" y="578"/><use href="#dot-off" x="628" y="578"/>
+    <use href="#dot-on" x="802" y="578"/><use href="#dot-on" x="820" y="578"/><use href="#dot-on" x="838" y="578"/>
+
+    <!-- 6: development cost -->
+    <text x="20" y="613" font-weight="bold">One-time</text>
+    <text x="20" y="629" font-weight="bold">development cost</text>
+    <text x="400" y="622" text-anchor="middle">low</text>
+    <text x="610" y="622" text-anchor="middle">low to medium</text>
+    <text x="820" y="613" text-anchor="middle">very high</text>
+    <text x="820" y="629" text-anchor="middle">(design, masks, tests)</text>
+
+    <!-- 7: from design to hardware -->
+    <text x="20" y="658" font-weight="bold">From design to</text>
+    <text x="20" y="674" font-weight="bold">running hardware</text>
+    <text x="400" y="667" text-anchor="middle">minutes</text>
+    <text x="610" y="667" text-anchor="middle">minutes to hours</text>
+    <text x="820" y="667" text-anchor="middle">months</text>
+
+    <!-- 8: price per chip -->
+    <text x="20" y="703" font-weight="bold">Price</text>
+    <text x="20" y="719" font-weight="bold">per chip</text>
+    <text x="400" y="712" text-anchor="middle">low</text>
+    <text x="610" y="703" text-anchor="middle">medium to high</text>
+    <text x="610" y="719" text-anchor="middle">(depends on size)</text>
+    <text x="820" y="703" text-anchor="middle">lowest, but only</text>
+    <text x="820" y="719" text-anchor="middle">at large quantities</text>
+
+    <!-- 9: typical use -->
+    <text x="20" y="753" font-weight="bold">Typical use</text>
+    <text x="400" y="750" text-anchor="middle">audio, filters, modems,</text>
+    <text x="400" y="766" text-anchor="middle">motor control</text>
+    <text x="610" y="750" text-anchor="middle">prototypes, small series,</text>
+    <text x="610" y="766" text-anchor="middle">interfaces, our CPU</text>
+    <text x="820" y="750" text-anchor="middle">smartphone chips, AI</text>
+    <text x="820" y="766" text-anchor="middle">accelerators, mass products</text>
+  </g>
+</svg>

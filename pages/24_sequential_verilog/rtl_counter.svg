@@ -1,0 +1,44 @@
+<svg width="120.0" height="56.0" viewBox="0.0 0.0 120.0 56.0"
+     xmlns="http://www.w3.org/2000/svg"
+     version="1.1">
+    <!-- the up/down counter (counter_updown.v) from chapter 24 in RTL view:
+         one register (state) and combinational logic that computes the next value -->
+    <defs>
+        <marker id="arrow" markerWidth="5" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L3,3z" fill="black" />
+        </marker>
+    </defs>
+
+    <!-- clock -->
+    <text x="42" y="10" font-size="4">Clk</text>
+    <line x1="42" y1="12" x2="69" y2="12" style="fill:none;stroke:black;stroke-width:0.5px;stroke-linecap:round;"/>
+    <line x1="69" y1="12" x2="69" y2="20" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+
+    <!-- combinational logic: next value -->
+    <rect x="28" y="22" width="26" height="20" style="fill:none;stroke:black;stroke-width:0.5px;"/>
+    <text x="30" y="26.5" font-size="3">combinatorial</text>
+    <text x="30" y="30.5" font-size="3">logic</text>
+    <text x="30" y="36" font-size="3">q + 1, q − 1,</text>
+    <text x="30" y="40" font-size="3">wrap-around</text>
+
+    <!-- register -->
+    <rect x="66" y="20" width="6" height="25" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <polyline points="66,20 69,24 72,20 66,20" style="fill:lightskyblue;stroke:black;stroke-width:0.5px;"/>
+    <text x="64" y="50" font-size="3">register</text>
+
+    <!-- logic -> register -->
+    <line x1="54" y1="32" x2="62" y2="32" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="55" y="30" font-size="2.6">next</text>
+
+    <!-- register -> output -->
+    <line x1="72" y1="32" x2="98" y2="32" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="102" y="33" font-size="4">q</text>
+    <circle cx="82" cy="32" r="0.5" style="fill:black;stroke:black;stroke-width:0.5px;"/>
+
+    <!-- feedback: count back into the logic -->
+    <polyline points="82,32 82,53 20,53 20,28 24,28" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+
+    <!-- control inputs -->
+    <line x1="10" y1="36" x2="24" y2="36" style="fill:none;stroke:black;stroke-width:0.5px;" marker-end="url(#arrow)"/>
+    <text x="3" y="35" font-size="3">rst, en, up</text>
+</svg>
